@@ -181,7 +181,7 @@ def test_results_omit_what_is_missing(tmp_path):
     assert only["final"] == {"value": 0.64, "n": 61} and only["baseline"]["value"] == 0.25
     score(tmp_path, "final")
     metrics = site.export_results(tmp_path)["metrics"]
-    assert [m["label"] for m in metrics][1:] == ["Answers correct"]  # null metric left out
+    assert [m["label"] for m in metrics][1:] == ["Questions handled correctly: right answer or right refusal"]  # null metric left out
 
 
 def test_results_skip_partial_runs_and_say_when_prose_is_left_out(tmp_path):

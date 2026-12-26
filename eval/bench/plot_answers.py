@@ -58,7 +58,8 @@ def main(argv: list[str] | None = None) -> None:
         for m, color, offset in ((base, BASE, -0.16), (final, FINAL, 0.16)):
             ax.plot([m["low"], m["high"]], [y + offset] * 2, color=color, lw=2, alpha=0.4,
                     solid_capstyle="round")
-            ax.plot(m["value"], y + offset, "o", color=color, ms=8, mec="white", mew=1.5)
+            ax.plot(m["value"], y + offset, "o", color=color, ms=8, mec="white", mew=1.5,
+                    clip_on=False, zorder=3)
             ax.text(1.04, y + offset, f"{m['value']:.0%}", va="center", ha="left", fontsize=9.5,
                     color=INK if color == FINAL else MUTED)
     ax.set_yticks(range(len(rows)), [f"{label}  (n={f['n']})" for label, _, f in rows],

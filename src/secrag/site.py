@@ -208,7 +208,7 @@ def _answer_numbers(results_dir: Path, split: str) -> list[dict]:
     no_prose = bool(base.get("headline_excludes_prose") or final.get("headline_excludes_prose"))
     wanted = (
         ("accuracy (errors count as wrong)",
-         "Answers correct" + (", written-text questions left out" if no_prose else "")),
+         "Questions handled correctly: right answer or right refusal" + (", written-text questions left out" if no_prose else "")),
         ("abstention recall", "Questions that should be refused, and were"),
         ("false refusals (answerable)", "Answerable questions wrongly refused"),
     )
