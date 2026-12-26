@@ -21,33 +21,21 @@
  "judge_model": "gemini-2.5-flash",
  "benchmark_changed_since_run": false,
  "evaluated": 76,
- "skipped": {
-  "dev-prose-002": "not judged",
-  "dev-prose-004": "not judged",
-  "dev-prose-007": "not judged",
-  "dev-prose-008": "not judged",
-  "dev-prose-009": "not judged",
-  "dev-prose-015": "not judged",
-  "dev-prose-016": "not judged",
-  "dev-prose-017": "not judged",
-  "dev-prose-018": "not judged",
-  "dev-prose-021": "not judged",
-  "dev-prose-022": "not judged"
- },
- "prose_pending": 11,
- "headline_excludes_prose": true,
+ "skipped": {},
+ "prose_pending": 0,
+ "headline_excludes_prose": false,
  "metrics": {
   "accuracy (errors count as wrong)": {
-   "value": 0.8035714285714286,
-   "n": 56,
-   "low": 0.6815514267252283,
-   "high": 0.8866151998355589
+   "value": 0.7236842105263158,
+   "n": 76,
+   "low": 0.6142442230029846,
+   "high": 0.8115989464725769
   },
   "accuracy (errors excluded)": {
-   "value": 0.8035714285714286,
-   "n": 56,
-   "low": 0.6815514267252283,
-   "high": 0.8866151998355589
+   "value": 0.7236842105263158,
+   "n": 76,
+   "low": 0.6142442230029846,
+   "high": 0.8115989464725769
   },
   "accuracy, non-prose": {
    "value": 0.8035714285714286,
@@ -86,10 +74,10 @@
    "high": 1.0
   },
   "prose correct (judged)": {
-   "value": null,
-   "n": 0,
-   "low": null,
-   "high": null
+   "value": 0.9090909090909091,
+   "n": 11,
+   "low": 0.6226353745137962,
+   "high": 0.9837682477371741
   },
   "faithful (judged)": {
    "value": null,
@@ -182,10 +170,10 @@
    "high": 0.9385006600107053
   },
   "accuracy: prose": {
-   "value": null,
-   "n": 0,
-   "low": null,
-   "high": null
+   "value": 0.5,
+   "n": 20,
+   "low": 0.2992949144298199,
+   "high": 0.7007050855701801
   },
   "accuracy: unanswerable": {
    "value": 1.0,
@@ -1290,10 +1278,10 @@
    "id": "dev-prose-002",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1321,10 +1309,10 @@
    "id": "dev-prose-004",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1352,10 +1340,10 @@
    "id": "dev-prose-007",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1372,10 +1360,10 @@
    "id": "dev-prose-008",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1392,10 +1380,10 @@
    "id": "dev-prose-009",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": false,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": false,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1467,10 +1455,10 @@
    "id": "dev-prose-015",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1487,10 +1475,10 @@
    "id": "dev-prose-016",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1507,10 +1495,10 @@
    "id": "dev-prose-017",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1527,10 +1515,10 @@
    "id": "dev-prose-018",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1569,10 +1557,10 @@
    "id": "dev-prose-021",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
@@ -1589,10 +1577,10 @@
    "id": "dev-prose-022",
    "type": "prose",
    "error": null,
-   "correct": null,
+   "correct": true,
    "abstained": false,
    "diagnoses": [],
-   "judged": null,
+   "judged": true,
    "faithful": null,
    "refusal_class": "answer",
    "citations": {
