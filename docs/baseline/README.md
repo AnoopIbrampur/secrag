@@ -1,8 +1,13 @@
-# Baseline (recorded 2026-12-25, not to be edited)
+# Baseline (recorded 2026-12-25; metrics are not edited)
+
+> Correction, 2026-12-26: the first version said `main` lacked the n=11 results. That came from a
+> stale local copy. `main` (`921e32f`) publishes the same run (hit@5 0.46 is 0.455 rounded) and a
+> static in-browser search demo at https://anoopibrampur.github.io/secrag/ over the original six
+> filings. The retrieval code on `main` is the same as at `484e122`.
 
 | | |
 |---|---|
-| Commit | `484e122` (branch `eval-refresh`; PR 1 was closed unmerged, so `main` at `c81c360` lacks it) |
+| Commit | `484e122` (branch `eval-refresh`); same retrieval code as `main` at `921e32f` |
 | Corpus | 6 filings: AAPL 2025-10-31, AMZN 2026-02-06, JPM 2026-02-13, MSFT 2025-07-30, NVDA 2026-02-25, XOM 2026-02-18; 3,340 chunks |
 | Retrieval | dense only, `bge-small-en-v1.5`, Chroma cosine, k=5, 1000-character chunks |
 | Questions | `eval/questions.jsonl`, 17 rows: JPM 12, NVDA 3, MSFT 1, AMZN 1 |

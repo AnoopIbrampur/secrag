@@ -7,6 +7,11 @@
 A question-answering system over real SEC 10-K filings that cites its sources and
 ships with an evaluation harness I can defend line by line.
 
+**[Try the search demo →](https://anoopibrampur.github.io/secrag/)** Retrieval over all six
+filings, running in your browser with the same embedding model, next to the stored answers
+and scores from the latest eval run. Generation needs a Gemini key, so the demo doesn't
+generate new answers.
+
 Most RAG demos stop at "look, it answers questions." The part that matters in
 production is whether retrieval finds the right passage and whether the answer is
 grounded in it, so this repo measures both. Ask a
@@ -19,35 +24,35 @@ faithfulness, and latency on a labeled question set.
 ## Results
 
 Evaluated on labeled questions, each tagged with the filing chunk that contains
-the answer, so retrieval can be scored against ground truth. Numbers below are a
-free-tier-limited sample (see the note under the table) but every one is
+the answer, so retrieval can be scored against ground truth. These are the numbers
+from the latest eval run, the same run the [live demo](https://anoopibrampur.github.io/secrag/)
+shows. The sample is small (see the note under the table), but every number is
 reproducible from `eval/run_eval.py`.
 
 | Metric | Value | Reading |
 |---|---|---|
-| `hit@5` (exact gold chunk) | 0.45 | the exact labeled chunk lands in the top 5 |
+| `hit@5` (exact gold chunk) | 0.46 | the exact labeled chunk lands in the top 5 |
 | `soft hit@5` (gold section) | **0.91** | the right filing + section lands in the top 5 |
 | `faithfulness` | **0.82** | answers stay grounded in the retrieved text |
-| `correctness` | **0.73** | answer matches the gold answer |
-| retrieval latency (p50) | **112 ms** | local embeddings, no API round-trip |
-| total latency (p50 / p95) | 2.0 s / 13.9 s | generation dominates; p95 is one slow call |
+| `correctness` | 0.73 | answer matches the gold answer |
+| retrieval latency (p50 / p95) | **112 ms** / 187 ms | local embeddings, no API round-trip |
+| total latency (p50 / p95) | 2.0 s / 13.9 s | generation dominates |
 
-The gap between `hit@5` (0.45) and `soft hit@5` (0.91) is the interesting part.
-The retriever almost always finds the right section of the right filing; it just
+The gap between `hit@5` (0.46) and `soft hit@5` (0.91) is the interesting part.
+The retriever reliably finds the right section of the right filing; it just
 often returns a neighboring chunk rather than the one exact chunk a question was
-written from, because adjacent chunks in a section overlap and look nearly
+written from, because adjacent chunks in a section overlap and look almost
 identical to the embedder. So `soft hit@5` is the fairer read of retrieval, and
-answer correctness (0.73) tracks it: when the right section makes the top 5, the
-model usually gets the answer right. Faithfulness at 0.82 means most answers stay
-grounded in the retrieved text, with the occasional claim the judge couldn't tie
-back to a source — the per-question `unsupported_claims` in `results.json` make
-those easy to spot-check. The clearest lever from here is finer chunk granularity
-(or hybrid lexical + dense retrieval) rather than more prompt tuning.
+the clearest lever for lifting answer correctness is chunk granularity (or hybrid
+lexical and dense retrieval) rather than more prompt tuning. Faithfulness at 0.82
+means the judge found unsupported claims in about 2 of the 11 answers, so the
+grounding prompt mostly, but not always, keeps the model to the retrieved text.
 
-> **On sample size.** The eval ran on n=11 — 6 of the 17 labeled questions were
-> skipped when a model hit Google's Gemini free-tier cap of 20 requests/day/model
-> (a full pass needs three calls per question, spread across three models). The
-> harness itself runs at any N: point it at a larger labeled set or wire in more
+> **On sample size.** This run scored 11 of the 17 labeled questions; the other 6
+> were skipped when their API calls failed, because Google's Gemini free tier caps
+> usage at 20 requests/day/model and a full pass needs three calls per question
+> (answer + two judges). The harness itself runs at any N: point it at a larger
+> labeled set, or spread the answer/faithfulness/correctness calls across separate
 > models, and it scales. The methodology is the deliverable, and the numbers
 > refresh with one command.
 
@@ -149,6 +154,15 @@ why each question already knows its gold chunk for retrieval scoring.
   judgments can be spot-checked.
 - **Demo corpus.** Six filings here; scaling to thousands is more tickers through
   `ingest` (respecting EDGAR's ~10 req/s limit).
+
+## Demo site
+
+`python -m secrag.site` exports the built index to `site/`: chunk text and citation
+metadata in `chunks.json`, embeddings as int8 in `vectors.bin` (same top-5 as full
+precision 97% of the time on 200 sampled queries), and the latest `eval/results.json`
+in `meta.json`. `site/index.html` embeds the query in the browser with transformers.js
+and ranks by dot product, falling back to keyword matching if the model can't load.
+`.github/workflows/pages.yml` publishes `site/` to GitHub Pages.
 
 ## License
 
