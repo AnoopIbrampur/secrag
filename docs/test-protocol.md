@@ -28,11 +28,20 @@ support, faithfulness, latency, tokens. Also accuracy on companies never seen in
 - Prose answers and faithfulness are judged by `gemini-2.5-flash`, blind to the system.
 
 ## How far to trust the judge
-On dev, 18 of 19 correctness verdicts agreed with a manual read. The first faithfulness prompt was
-unusable: it often contradicted its own reasons. The second passed everything. The current one quotes
-a source row for each statement. On 11 disputed answers it caught 2 of 3 known errors with no false
-alarms, and missed an average balance presented as a year-end balance. Faithfulness is therefore a
-supporting measure, not a headline.
+**Correctness of prose.** On all 19 dev answers the current prompt agreed with a manual read by the
+author of the prompt (15 right, 4 wrong). That is a small sample and not an independent one.
+
+**Faithfulness.** The first prompt was unusable: it often contradicted its own reasons. The second
+passed everything. The current one quotes a source row for each statement. On 11 disputed answers it
+caught 2 of 3 known errors with no false alarms, and missed an average balance presented as a year-end
+balance. Faithfulness is therefore a supporting measure, not a headline.
+
+**Amendment, 2026-12-26, 14:25 EST.** The first version of this file reported 18 of 19 agreement for
+correctness. That was measured before the prompt was reordered to give reasons first, and the reordered
+prompt was broken: it passed answers that said the information was missing. This was noticed on dev
+while the test answers were still being generated, before any test answer had been read, scored or
+judged. The prompt now states that a missing fact is a wrong answer, and was checked again as above.
+No other rule changed.
 
 ## Changes made on dev after its first answer run
 Three defects, each general: figures listed in the order of the years were tied to the wrong year; a
