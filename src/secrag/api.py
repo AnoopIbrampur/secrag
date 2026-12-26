@@ -34,7 +34,7 @@ from . import answering, config, llm, obs, retrieve, store
 
 MAX_BODY_BYTES = 8 * 1024
 FRONTEND_DIR = config.ROOT / "frontend"
-DEFAULT_PRESET = "hybrid_filter"
+DEFAULT_PRESET = "dense_filter"
 # Selectable per request. All must share the default preset's index variant.
 PUBLIC_METHODS = ("hybrid_filter", "dense_filter", "bm25_filter", "hybrid_filter_rerank")
 Method = Literal["hybrid_filter", "dense_filter", "bm25_filter", "hybrid_filter_rerank"]

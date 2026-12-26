@@ -1,12 +1,15 @@
 # Retrieval ablations (dev split only)
 
-**Shipped: dense + BM25 with reciprocal rank fusion, inside a company/year filing filter.** All
-evidence reached the top 5 on 41 of 61 questions, against 15 of 61 for the original system
-(0.672 vs 0.246, +0.426 [+0.279, +0.574]), at the same latency (12.0 vs 13.2 ms median).
+**Shipped: dense retrieval over chunks with a company/year/section header, inside a company/year filing
+filter.** All evidence reached the top 5 on 39 of 61 questions, against 15 of 61 for the original
+system (0.639 vs 0.246, +0.393 [+0.262, +0.525]), at the same latency (11.9 vs 13.2 ms median).
 
-These are development numbers, chosen as the best of 18 configurations, so they are optimistic. The
-locked test split has not been run. New chunks are longer than the original ones, so the comparison was
-also made at an equal 6,000 characters of context: evidence recall 0.705 against 0.262.
+These are development numbers from 18 configurations, so they are optimistic. The locked test split
+has not been run. New chunks are longer than the original ones, so the comparison was also made at an
+equal 6,000 characters of context: evidence recall 0.713 against 0.262.
+
+Labels: figures come from the filings' XBRL tags. Prose questions were drafted by a language model
+and checked by a second, separate model pass that answered them blind. No human has reviewed them yet.
 
 ![Ablation results](ablations.png)
 
@@ -24,21 +27,22 @@ Run once, 2026-12-26, after the benchmark was frozen.
 | BM25 (with header) | 0.279 | 0.256 | 0.534 | +0.033 [-0.115, +0.180] |
 | dense + BM25, RRF | 0.508 | 0.444 | 0.341 | +0.262 [+0.115, +0.410] |
 | baseline + filing filter | 0.344 | 0.284 | 0.010 | +0.098 [+0.016, +0.197] |
-| header dense + filter | 0.639 | 0.506 | 0.007 | +0.393 [+0.262, +0.525] |
+| **header dense + filter (shipped)** | **0.639** | 0.506 | 0.007 | +0.393 [+0.262, +0.525] |
 | BM25 + filter | 0.525 | 0.375 | 0.003 | +0.279 [+0.115, +0.443] |
-| **RRF + filter** | **0.672** | 0.550 | 0.007 | +0.426 [+0.279, +0.574] |
+| RRF + filter | 0.672 | 0.550 | 0.007 | +0.426 [+0.279, +0.574] |
 | RRF + filter + per-target split | 0.639 | 0.583 | 0.010 | +0.393 [+0.246, +0.541] |
 | RRF + filter + reranker | 0.590 | 0.437 | 0.010 | +0.344 [+0.180, +0.492] |
 | RRF + filter + reranker + per-target split | 0.541 | 0.449 | 0.010 | +0.295 [+0.131, +0.459] |
 
 What this says:
 - **Better parsing alone made retrieval worse.** A clean table without its company and year looks
-  like the same table in 41 other filings. The header fixes that, and is the largest single gain.
+  like the same table in 41 other filings. The header fixes that, and is the largest single gain
+  when there is no filing filter.
 - **The reranker did not earn its place.** MRR fell by 0.113 [0.014, 0.213] against RRF + filter,
   for about 200 ms per query. It helped prose (0.80 vs 0.70, n=20) and hurt figures (0.58 vs 0.73, n=26).
 - **Per-target splitting did not help** comparisons (n=12).
 - RRF + filter over dense + filter is +0.033 [-0.082, +0.148]: **not distinguishable** on 61
-  questions.
+  questions. Fusion did better on prose (0.70 vs 0.50, n=20) and worse on figures (0.73 vs 0.81, n=26).
 - The filter's year and company come from the question text. Questions that name neither get less
   from it.
 
@@ -67,34 +71,50 @@ Run once, 2026-12-26. Each row is compared with the same configuration without q
 | RRF + filter, no header in the index | 0.656 | 0.494 | not run unfocused |
 
 - Focusing clearly helped only the original index, whose chunks carry no company or year.
-- With the header, removing company and year from the query left it mismatched with chunks that still
-  contain them. Dense retrieval on figures fell from 0.81 to 0.35 (n=26), while prose rose from 0.50
-  to 0.85 (n=20).
-- **Decision, by the rule above:** three configurations are within 0.02 of the best (0.672 plain,
-  0.656 focused with reranker, 0.656 focused without header). Plain RRF + filter needs neither the
-  query rewriting nor a second model, so it ships. The focused reranker gained 0.033 over the same
-  configuration without it, below the required 0.05.
+- With the header in the index, focusing hurt dense retrieval on figures (0.81 to 0.35, n=26) and helped
+  prose (0.50 to 0.85, n=20). A likely reason is that chunks still carry the company and year that the
+  query no longer mentions, but this was not isolated.
+- Is the header still needed once the filter is on? Not shown. With focused queries, header minus no
+  header is -0.033 [-0.098, +0.033]. The unfocused case was not run.
+
+## Decision
+The [upgrade plan](upgrade-plan.md), written before any scoring, says a step ships only if its gain
+exceeds what the paired interval suggests is noise. Applied in order:
+
+| step | change in complete@5 (95% CI) | ships |
+|---|---|---|
+| new parser alone, over baseline | -0.148 [-0.246, -0.049] | not alone |
+| new parser + header, over baseline | +0.328 [+0.197, +0.459] | yes |
+| filing filter, over header dense | +0.066 [+0.016, +0.131] | yes |
+| BM25 fusion, over dense + filter | +0.033 [-0.082, +0.148] | no |
+| reranker, over RRF + filter | -0.082 [-0.197, +0.033] | no |
+| per-target split, over RRF + filter | -0.033 [-0.082, +0.000] | no |
+| query focusing, over dense + filter | -0.148 [-0.311, +0.016] | no |
+
+The "within 0.02 of the best" rule in round 2 was added after round 1 results were known, and by it
+RRF + filter would ship. The two rules conflict, so the earlier one governs. RRF + filter does have the
+highest point estimate and stays selectable (`RETRIEVAL_PRESET=hybrid_filter`).
 
 ## What this does not show
 - **That the new parser is needed for retrieval.** The original parser with the filter and a focused
-  query reaches 0.607, and the shipped configuration's lead over it is +0.066 [-0.066, +0.197]. The
+  query reaches 0.607, and the shipped configuration's lead over it is +0.033 [-0.131, +0.197]. The
   parser's benefit to answers (labelled table rows) has to be shown by the answer evaluation.
-- **That RRF beats dense + filter.** See round 1.
+- **That BM25 fusion is useless.** 61 questions cannot settle a difference this small.
 - Anything firm about comparisons (n=12) or questions with no stated year (n=3).
 
 ## Remaining misses
-20 of 61 questions still lack some evidence in the top 5. In 9 of them at least one needed passage is
-outside the top 20. Typical: "bottom-line profit" for net earnings, statement totals such as total
-liabilities outranked by average-balance tables, and one side of a two-company comparison.
+22 of 61 questions still lack some evidence in the top 5. In 11 of them at least one needed passage is
+outside the top 20. Typical: statement totals such as JPMorgan's total liabilities or dividends paid,
+one side of a two-company comparison, and prose details buried in long sections.
 
-Prose wants the focused reranker (0.90 vs 0.70) and figures want the plain query (0.73 vs 0.65).
-Routing by question type is a plausible next step, but it was suggested by these 61 questions, so it
-needs new questions to test it.
+Prose wants focused queries (0.85 vs 0.50) and figures want the plain query (0.81 vs 0.35). Routing by
+question type is a plausible next step, but it was suggested by these 61 questions, so it needs new
+questions to test it.
 
 ## Reproduce
     export PYTHONPATH=src
     for v in v1 v2 v2h; do python -m secrag.store build --variant $v; done
-    python -m eval.bench.run_retrieval --split dev --configs baseline,hybrid_filter
+    python -m eval.bench.run_retrieval --split dev --configs baseline,dense_filter
     python -m eval.bench.plot_ablations
 
 Rankings were identical when rerun. Latency is local, on an Apple M4, one query at a time.

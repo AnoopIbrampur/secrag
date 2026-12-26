@@ -107,7 +107,7 @@ def test_answer_keeps_old_fields_and_flat_sources(logs):
     assert body["request_id"] == response.headers["x-request-id"] == "abc-123"
     record = json.loads(logs[-1])
     assert record["request_id"] == "abc-123" and record["sources"] == 1
-    assert record["question_length"] == len(QUESTION) and record["preset"] == "hybrid_filter"
+    assert record["question_length"] == len(QUESTION) and record["preset"] == "dense_filter"
     assert record["rejected_claims"] == 0 and record["status"] == 200
 
 

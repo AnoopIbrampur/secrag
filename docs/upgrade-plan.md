@@ -14,7 +14,7 @@ Starting point and evidence: [baseline report](baseline/README.md).
 | 6 | Grounding | invented citation IDs never reach the user as valid; wrong-period and missing-company questions refused before generation | code and tests done; measured in 9 |
 | 7 | API | typed errors, readiness separate from liveness, offline mode, tests without network | code and tests done, Docker smoke test in CI |
 | 8 | Demo | cited answer with exact evidence, refusal reasons, recorded answers labeled as recorded | not started |
-| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | not started; scripts written |
+| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | not started |
 | 10 | Docs | every number traces to a saved result file | not started |
 
 ## Decisions

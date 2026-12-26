@@ -11,7 +11,7 @@ from pathlib import Path
 from . import metrics
 
 ROOT = Path(__file__).resolve().parents[2]
-SHIPPED = "hybrid_filter"
+SHIPPED = "dense_filter"
 LABELS = {
     "baseline": "Original system (dense)",
     "parse": "New parser, dense",
@@ -26,11 +26,11 @@ LABELS = {
     "baseline_filter_focus": "Original + filter, focused query",
     "hybrid_filter_focus": "Dense + BM25 + filter, focused query",
     "hybrid_filter_per_target": "Dense + BM25 + filter, split per target",
-    "dense_filter": "Dense + filter",
+    "dense_filter": "Dense + filter (shipped)",
     "hybrid_filter_rerank_per_target": "Dense + BM25 + filter + reranker, split",
     "hybrid_filter_focus_rerank": "Dense + BM25 + filter + reranker, focused",
     "hybrid_filter_focus_nohdr": "Dense + BM25 + filter, focused, no header",
-    "hybrid_filter": "Dense + BM25 + filter (shipped)",
+    "hybrid_filter": "Dense + BM25 + filter",
 }
 
 
