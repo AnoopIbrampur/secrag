@@ -1,0 +1,5986 @@
+{
+ "config": {
+  "variant": "v1",
+  "method": "dense",
+  "filter": false,
+  "rerank": false,
+  "per_target": false,
+  "focus": false,
+  "pool": 50,
+  "rrf_k": 60,
+  "name": "baseline",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "rerank_model": null,
+  "corpus_manifest_sha": "2137b08958a71def2e0d4ff7a25aadad4c6561577073182e5761ca1cb4d4fd2f",
+  "chunks": 22158
+ },
+ "split": "test",
+ "k": 5,
+ "benchmark_sha256": "dcc9c883379dcc843c250549daa3f23e77bc39f798e9778ecf5e71eb4c71b81a",
+ "corpus_manifest_sha": "2137b08958a71def2e0d4ff7a25aadad4c6561577073182e5761ca1cb4d4fd2f",
+ "index_meta": {
+  "variant": "v1",
+  "corpus_manifest_sha": "2137b08958a71def2e0d4ff7a25aadad4c6561577073182e5761ca1cb4d4fd2f",
+  "parser_version": null,
+  "code_sha": "43cde1b9a435",
+  "tokenizer_version": 1,
+  "chunk_params": {
+   "size": 1000,
+   "overlap": 150
+  },
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "counts": {
+   "filings": 42,
+   "chunks": 22158,
+   "embedded_new": 0
+  },
+  "dim": 384,
+  "embed_seconds": 0.1
+ },
+ "index_size": {
+  "vectors_bytes": 34034688,
+  "bm25_bytes": 11301936,
+  "text_chars": 18808239,
+  "disk_bytes": 57241337
+ },
+ "git_commit": "45165529ad3bd335c83ac78da536029ad5a1396b",
+ "summary": {
+  "n": 114,
+  "hit@5": 0.24561403508771928,
+  "recall@5": 0.23684210526315788,
+  "complete@5": 0.22807017543859648,
+  "precision@5": 0.05263157894736842,
+  "mrr@10": 0.15891116680590367,
+  "ndcg@10": 0.1303921153444252,
+  "budget_recall": 0.24561403508771928,
+  "section_recall@5": 0.34210526315789475,
+  "wrong_filing@5": 0.5017543859649123
+ },
+ "by_type": {
+  "ambiguous_period": {
+   "n": 6,
+   "hit@5": 0.3333333333333333,
+   "recall@5": 0.3333333333333333,
+   "complete@5": 0.3333333333333333,
+   "precision@5": 0.06666666666666667,
+   "mrr@10": 0.075,
+   "ndcg@10": 0.12680188759317976,
+   "budget_recall": 0.3333333333333333,
+   "section_recall@5": null,
+   "wrong_filing@5": 0.7000000000000001
+  },
+  "compare_companies": {
+   "n": 8,
+   "hit@5": 0.125,
+   "recall@5": 0.0625,
+   "complete@5": 0.0,
+   "precision@5": 0.025,
+   "mrr@10": 0.17098214285714286,
+   "ndcg@10": 0.060568785460762,
+   "budget_recall": 0.0625,
+   "section_recall@5": null,
+   "wrong_filing@5": 0.17500000000000002
+  },
+  "compare_years": {
+   "n": 14,
+   "hit@5": 0.07142857142857142,
+   "recall@5": 0.03571428571428571,
+   "complete@5": 0.0,
+   "precision@5": 0.014285714285714287,
+   "mrr@10": 0.05257936507936508,
+   "ndcg@10": 0.02806209732785,
+   "budget_recall": 0.03571428571428571,
+   "section_recall@5": null,
+   "wrong_filing@5": 0.38571428571428573
+  },
+  "numeric": {
+   "n": 48,
+   "hit@5": 0.2708333333333333,
+   "recall@5": 0.2708333333333333,
+   "complete@5": 0.2708333333333333,
+   "precision@5": 0.0625,
+   "mrr@10": 0.1819940476190476,
+   "ndcg@10": 0.12669792411663594,
+   "budget_recall": 0.2708333333333333,
+   "section_recall@5": null,
+   "wrong_filing@5": 0.4666666666666666
+  },
+  "prose": {
+   "n": 38,
+   "hit@5": 0.2894736842105263,
+   "recall@5": 0.2894736842105263,
+   "complete@5": 0.2894736842105263,
+   "precision@5": 0.05789473684210527,
+   "mrr@10": 0.17963659147869673,
+   "ndcg@10": 0.18802552157449667,
+   "budget_recall": 0.3157894736842105,
+   "section_recall@5": 0.34210526315789475,
+   "wrong_filing@5": 0.6263157894736843
+  }
+ },
+ "scope_failures": [],
+ "skipped_without_evidence": 30,
+ "unsatisfiable_groups": 1,
+ "latency": {
+  "embed_ms": {
+   "p50": 11.16,
+   "p95": 15.47
+  },
+  "search_ms": {
+   "p50": 2.02,
+   "p95": 2.59
+  },
+  "rerank_ms": {
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "total_ms": {
+   "p50": 13.44,
+   "p95": 17.54
+  }
+ },
+ "questions": [
+  {
+   "id": "test-num-001",
+   "type": "numeric",
+   "tags": [
+    "knowledge_trap",
+    "near_miss",
+    "offset_fiscal_year",
+    "restated",
+    "stock_split",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2026-02-25_311",
+    "NVDA_2024-02-21_400",
+    "NVDA_2026-02-25_359",
+    "NVDA_2024-02-21_310",
+    "NVDA_2024-02-21_239",
+    "NVDA_2024-02-21_291",
+    "NVDA_2025-02-26_375",
+    "NVDA_2026-02-25_292",
+    "NVDA_2024-02-21_398",
+    "NVDA_2025-02-26_401",
+    "NVDA_2025-02-26_299",
+    "NVDA_2026-02-25_391",
+    "NVDA_2024-02-21_240",
+    "NVDA_2026-02-25_308",
+    "NVDA_2025-02-26_350",
+    "NVDA_2024-02-21_368",
+    "NVDA_2025-02-26_409",
+    "NVDA_2025-02-26_356",
+    "NVDA_2024-02-21_241",
+    "NVDA_2025-02-26_318"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-002",
+   "type": "numeric",
+   "tags": [
+    "knowledge_trap",
+    "near_miss",
+    "offset_fiscal_year",
+    "restated",
+    "stock_split",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "NVDA_2026-02-25_311",
+    "NVDA_2025-02-26_356",
+    "NVDA_2025-02-26_397",
+    "NVDA_2024-02-21_400",
+    "NVDA_2025-02-26_350",
+    "NVDA_2025-02-26_315",
+    "NVDA_2024-02-21_310",
+    "NVDA_2024-02-21_302",
+    "NVDA_2026-02-25_308",
+    "NVDA_2024-02-21_307",
+    "NVDA_2024-02-21_350",
+    "NVDA_2026-02-25_303",
+    "NVDA_2025-02-26_310",
+    "NVDA_2025-02-26_318",
+    "NVDA_2026-02-25_306",
+    "NVDA_2024-02-21_394",
+    "NVDA_2026-02-25_391",
+    "NVDA_2025-02-26_361",
+    "NVDA_2025-02-26_365",
+    "NVDA_2026-02-25_366"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.24630238874073,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-003",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_327",
+    "WMT_2024-03-15_339",
+    "WMT_2026-03-13_405",
+    "WMT_2026-03-13_253",
+    "WMT_2025-03-14_311",
+    "WMT_2025-03-14_315",
+    "WMT_2026-03-13_325",
+    "WMT_2025-03-14_331",
+    "WMT_2025-03-14_310",
+    "WMT_2025-03-14_258",
+    "WMT_2024-03-15_323",
+    "WMT_2026-03-13_245",
+    "WMT_2026-03-13_304",
+    "WMT_2026-03-13_268",
+    "WMT_2026-03-13_309",
+    "WMT_2024-03-15_281",
+    "WMT_2025-03-14_318",
+    "WMT_2026-03-13_251",
+    "WMT_2025-03-14_454"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.20210734650054757,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-004",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2025-02-19_263",
+    "WMT_2026-03-13_264",
+    "XOM_2024-02-28_255",
+    "XOM_2024-02-28_263",
+    "XOM_2025-02-19_264",
+    "DIS_2026-11-17_234",
+    "XOM_2026-02-18_254",
+    "XOM_2026-02-18_263",
+    "WMT_2025-03-14_271",
+    "CAT_2026-02-13_217",
+    "WMT_2024-03-15_278",
+    "WMT_2026-03-13_261",
+    "XOM_2024-02-28_264",
+    "KO_2025-02-20_350",
+    "JNJ_2026-02-11_171",
+    "XOM_2024-02-28_262",
+    "WMT_2025-03-14_272",
+    "WMT_2024-03-15_277",
+    "XOM_2024-02-28_369",
+    "XOM_2025-02-19_270"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-005",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AMZN_2024-02-02_193",
+    "AMZN_2025-02-07_194",
+    "CAT_2024-02-16_216",
+    "WMT_2024-03-15_280",
+    "AMZN_2026-02-06_196",
+    "AMZN_2024-02-02_250",
+    "HD_2026-03-18_300",
+    "AMZN_2024-02-02_321",
+    "AMZN_2024-02-02_343",
+    "AMZN_2025-02-07_338",
+    "AMZN_2026-02-06_346",
+    "AMZN_2026-02-06_321",
+    "AMZN_2024-02-02_176",
+    "JNJ_2025-02-13_152",
+    "AMZN_2024-02-02_148",
+    "JNJ_2024-02-16_418",
+    "JNJ_2024-02-16_266",
+    "AMZN_2024-02-02_198",
+    "CAT_2026-02-13_216",
+    "JNJ_2024-02-16_153"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-006",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AAPL_2026-11-03_181",
+    "AAPL_2024-11-01_181",
+    "AAPL_2026-11-03_179",
+    "AAPL_2026-11-03_178",
+    "AAPL_2025-10-31_153",
+    "AAPL_2024-11-01_150",
+    "AAPL_2026-11-03_196",
+    "AAPL_2026-11-03_253",
+    "AAPL_2024-11-01_147",
+    "AAPL_2024-11-01_148",
+    "AAPL_2025-10-31_150",
+    "AAPL_2024-11-01_165",
+    "AAPL_2025-10-31_141",
+    "AAPL_2026-11-03_227",
+    "AAPL_2026-11-03_231",
+    "AAPL_2026-11-03_225",
+    "AAPL_2025-10-31_169",
+    "AAPL_2026-11-03_170",
+    "AAPL_2024-11-01_218",
+    "AAPL_2026-11-03_234"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.3333333333333333,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-007",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JPM_2026-02-13_301",
+    "JPM_2024-02-16_329",
+    "JPM_2024-02-16_315",
+    "JPM_2025-02-14_1300",
+    "JPM_2026-02-13_299",
+    "JPM_2025-02-14_327",
+    "JPM_2026-02-13_258",
+    "JPM_2024-02-16_1328",
+    "JPM_2024-02-16_280",
+    "JPM_2026-02-13_264",
+    "JPM_2024-02-16_326",
+    "JPM_2025-02-14_900",
+    "JPM_2024-02-16_1240",
+    "JPM_2026-02-13_1265",
+    "JPM_2026-02-13_1151",
+    "JPM_2025-02-14_330",
+    "JPM_2026-02-13_714",
+    "JPM_2026-02-13_1150",
+    "JPM_2025-02-14_401",
+    "JPM_2025-02-14_884"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 5,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-008",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2024-02-09_217",
+    "VZ_2026-02-17_179",
+    "VZ_2025-02-12_186",
+    "VZ_2026-02-17_189",
+    "VZ_2025-02-12_267",
+    "VZ_2025-02-12_148",
+    "VZ_2026-02-17_459",
+    "VZ_2026-02-17_138",
+    "VZ_2025-02-12_366",
+    "VZ_2024-02-09_218",
+    "VZ_2024-02-09_370",
+    "VZ_2024-02-09_290",
+    "VZ_2024-02-09_367",
+    "VZ_2024-02-09_151",
+    "VZ_2025-02-12_250",
+    "VZ_2025-02-12_375",
+    "VZ_2025-02-12_32",
+    "VZ_2024-02-09_199",
+    "VZ_2026-02-17_471",
+    "VZ_2024-02-09_473"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-009",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2025-02-14_222",
+    "CAT_2026-02-13_223",
+    "CAT_2025-02-14_207",
+    "XOM_2025-02-19_270",
+    "KO_2025-02-20_550",
+    "XOM_2025-02-19_263",
+    "JNJ_2025-02-13_246",
+    "NVDA_2026-02-25_269",
+    "JNJ_2024-02-16_335",
+    "JNJ_2025-02-13_151",
+    "DIS_2024-11-14_253",
+    "AMZN_2025-02-07_300",
+    "AAPL_2024-11-01_168",
+    "CAT_2026-02-13_165",
+    "CAT_2025-02-14_298",
+    "WMT_2024-03-15_278",
+    "AAPL_2025-10-31_172",
+    "KO_2024-02-20_523",
+    "CAT_2024-02-16_221",
+    "WMT_2025-03-14_383"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 6,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-010",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2026-03-13_306",
+    "WMT_2025-03-14_313",
+    "WMT_2024-03-15_321",
+    "WMT_2025-03-14_312",
+    "WMT_2026-03-13_348",
+    "WMT_2024-03-15_353",
+    "WMT_2024-03-15_320",
+    "WMT_2025-03-14_345",
+    "WMT_2026-03-13_309",
+    "WMT_2024-03-15_323",
+    "WMT_2024-03-15_319",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_224",
+    "WMT_2025-03-14_355",
+    "WMT_2025-03-14_311",
+    "WMT_2024-03-15_225",
+    "WMT_2025-03-14_220",
+    "WMT_2024-03-15_362",
+    "WMT_2024-03-15_361",
+    "WMT_2025-03-14_221"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-011",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2024-03-15_278",
+    "WMT_2025-03-14_272",
+    "XOM_2026-02-18_263",
+    "WMT_2026-03-13_264",
+    "KO_2025-02-20_432",
+    "KO_2026-02-20_347",
+    "KO_2026-02-20_432",
+    "AMZN_2025-02-07_145",
+    "KO_2026-02-20_430",
+    "HD_2026-03-18_193",
+    "KO_2026-02-20_328",
+    "WMT_2026-03-13_265",
+    "XOM_2024-02-28_262",
+    "WMT_2025-03-14_271",
+    "XOM_2025-02-19_263",
+    "JNJ_2026-02-11_171",
+    "XOM_2026-02-18_253",
+    "AMZN_2026-02-06_150",
+    "VZ_2026-02-17_213",
+    "CAT_2026-02-13_217"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-012",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "MSFT_2025-07-30_352",
+    "MSFT_2025-07-30_201",
+    "MSFT_2026-07-29_205",
+    "JNJ_2026-02-11_159",
+    "MSFT_2024-07-30_228",
+    "MSFT_2024-07-30_388",
+    "MSFT_2026-07-29_359",
+    "MSFT_2024-07-30_456",
+    "MSFT_2026-07-29_422",
+    "KO_2026-02-20_356",
+    "HD_2026-03-18_193",
+    "WMT_2024-03-15_278",
+    "WMT_2025-03-14_272",
+    "MSFT_2026-07-29_219",
+    "MSFT_2025-07-30_411",
+    "MSFT_2025-07-30_412",
+    "MSFT_2026-07-29_423",
+    "MSFT_2024-07-30_248",
+    "JNJ_2026-02-11_275",
+    "HD_2026-03-18_302"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-013",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2025-02-27_292",
+    "UNH_2024-02-28_289",
+    "NVDA_2025-02-26_357",
+    "MSFT_2025-07-30_354",
+    "NVDA_2024-02-21_353",
+    "NVDA_2026-02-25_347",
+    "VZ_2026-02-17_362",
+    "DIS_2024-11-14_426",
+    "JPM_2026-02-13_1109",
+    "HD_2024-03-13_278",
+    "JPM_2024-02-16_1171",
+    "UNH_2024-02-28_241",
+    "VZ_2024-02-09_375",
+    "WMT_2025-03-14_331",
+    "UNH_2026-03-02_310",
+    "WMT_2026-03-13_325",
+    "UNH_2024-02-28_0",
+    "UNH_2025-02-27_247",
+    "UNH_2025-02-27_0",
+    "MSFT_2024-07-30_303"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-014",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2024-02-21_362",
+    "NVDA_2026-02-25_348",
+    "NVDA_2025-02-26_368",
+    "NVDA_2025-02-26_409",
+    "NVDA_2024-02-21_364",
+    "NVDA_2025-02-26_358",
+    "NVDA_2026-02-25_391",
+    "NVDA_2024-02-21_400",
+    "NVDA_2024-02-21_371",
+    "NVDA_2026-02-25_359",
+    "NVDA_2025-02-26_350",
+    "NVDA_2025-02-26_356",
+    "NVDA_2026-02-25_366",
+    "NVDA_2024-02-21_353",
+    "NVDA_2025-02-26_361",
+    "NVDA_2026-02-25_356",
+    "NVDA_2026-02-25_363",
+    "NVDA_2025-02-26_401",
+    "NVDA_2026-02-25_354",
+    "NVDA_2026-02-25_311"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-015",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AMZN_2026-02-06_201",
+    "AMZN_2026-02-06_196",
+    "JNJ_2026-02-11_159",
+    "AMZN_2025-02-07_194",
+    "AMZN_2024-02-02_198",
+    "AMZN_2024-02-02_193",
+    "AMZN_2025-02-07_199",
+    "AMZN_2024-02-02_176",
+    "WMT_2025-03-14_421",
+    "JNJ_2025-02-13_270",
+    "AAPL_2025-10-31_205",
+    "JNJ_2024-02-16_153",
+    "WMT_2025-03-14_265",
+    "DIS_2025-11-13_443",
+    "JNJ_2025-02-13_152",
+    "XOM_2026-02-18_413",
+    "HD_2026-03-18_193",
+    "VZ_2025-02-12_478",
+    "JNJ_2026-02-11_158",
+    "DIS_2024-11-14_448"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-016",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2025-03-14_385",
+    "JPM_2026-02-13_1174",
+    "JPM_2024-02-16_1235",
+    "UNH_2026-03-02_326",
+    "KO_2024-02-20_329",
+    "UNH_2025-02-27_306",
+    "WMT_2024-03-15_395",
+    "WMT_2026-03-13_378",
+    "AAPL_2026-11-03_233",
+    "KO_2024-02-20_548",
+    "VZ_2024-02-09_472",
+    "VZ_2025-02-12_478",
+    "HD_2026-03-18_322",
+    "NVDA_2026-02-25_385",
+    "MSFT_2025-07-30_376",
+    "HD_2025-03-21_321",
+    "VZ_2026-02-17_470",
+    "MSFT_2026-07-29_386",
+    "KO_2025-02-20_336",
+    "KO_2024-02-20_628"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 0,
+    "unsatisfiable_groups": 1
+   }
+  },
+  {
+   "id": "test-num-017",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2024-11-14_336",
+    "DIS_2024-11-14_332",
+    "DIS_2025-11-13_329",
+    "DIS_2025-11-13_333",
+    "DIS_2026-11-17_310",
+    "DIS_2026-11-17_198",
+    "DIS_2024-11-14_444",
+    "DIS_2024-11-14_203",
+    "DIS_2024-11-14_352",
+    "DIS_2025-11-13_479",
+    "DIS_2026-11-17_350",
+    "DIS_2024-11-14_442",
+    "DIS_2025-11-13_346",
+    "DIS_2026-11-17_314",
+    "MSFT_2024-07-30_5",
+    "DIS_2024-11-14_437",
+    "DIS_2025-11-13_435",
+    "DIS_2025-11-13_250",
+    "DIS_2025-11-13_437",
+    "DIS_2025-11-13_325"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 8,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-018",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2025-03-21_239",
+    "HD_2024-03-13_229",
+    "HD_2024-03-13_220",
+    "HD_2025-03-21_384",
+    "HD_2024-03-13_355",
+    "HD_2026-03-18_391",
+    "HD_2025-03-21_235",
+    "HD_2024-03-13_353",
+    "HD_2025-03-21_237",
+    "HD_2025-03-21_385",
+    "HD_2026-03-18_389",
+    "HD_2024-03-13_227",
+    "HD_2025-03-21_226",
+    "HD_2025-03-21_240",
+    "HD_2026-03-18_231",
+    "HD_2024-03-13_357",
+    "HD_2026-03-18_246",
+    "HD_2024-03-13_354",
+    "HD_2025-03-21_243",
+    "HD_2026-03-18_241"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.3026024134988135,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 6,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-019",
+   "type": "numeric",
+   "tags": [],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_31",
+    "XOM_2025-02-19_31",
+    "XOM_2024-02-28_224",
+    "XOM_2024-02-28_223",
+    "XOM_2024-02-28_275",
+    "XOM_2025-02-19_284",
+    "XOM_2024-02-28_107",
+    "XOM_2024-02-28_218",
+    "XOM_2025-02-19_279",
+    "XOM_2025-02-19_469",
+    "XOM_2024-02-28_140",
+    "XOM_2024-02-28_192",
+    "XOM_2025-02-19_195",
+    "XOM_2026-02-18_185",
+    "XOM_2024-02-28_87",
+    "XOM_2024-02-28_249",
+    "XOM_2025-02-19_252",
+    "XOM_2025-02-19_228",
+    "XOM_2024-02-28_132",
+    "XOM_2026-02-18_272"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-020",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JPM_2025-02-14_401",
+    "JPM_2025-02-14_1062",
+    "JNJ_2024-02-16_153",
+    "JPM_2025-02-14_1064",
+    "JPM_2025-02-14_496",
+    "JPM_2025-02-14_1068",
+    "JPM_2026-02-13_1026",
+    "JPM_2024-02-16_1205",
+    "JPM_2024-02-16_1206",
+    "JPM_2025-02-14_1312",
+    "JPM_2024-02-16_515",
+    "JPM_2024-02-16_1093",
+    "JPM_2026-02-13_1009",
+    "JPM_2026-02-13_346",
+    "JPM_2024-02-16_769",
+    "JPM_2026-02-13_955",
+    "JPM_2024-02-16_513",
+    "JPM_2025-02-14_1176",
+    "JPM_2026-02-13_1277",
+    "JPM_2025-02-14_280"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-021",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AAPL_2024-11-01_171",
+    "AAPL_2025-10-31_175",
+    "AAPL_2026-11-03_202",
+    "AAPL_2025-10-31_177",
+    "AAPL_2024-11-01_173",
+    "AAPL_2026-11-03_204",
+    "AAPL_2025-10-31_188",
+    "AAPL_2024-11-01_195",
+    "KO_2024-02-20_396",
+    "KO_2026-02-20_402",
+    "KO_2025-02-20_404",
+    "MSFT_2026-07-29_242",
+    "AAPL_2025-10-31_191",
+    "WMT_2025-03-14_321",
+    "AAPL_2025-10-31_180",
+    "AAPL_2025-10-31_210",
+    "MSFT_2025-07-30_269",
+    "AAPL_2026-11-03_254",
+    "AAPL_2025-10-31_157",
+    "AAPL_2026-11-03_234"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.6,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.4912596920895758,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 5,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-022",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2026-02-17_471",
+    "VZ_2024-02-09_473",
+    "VZ_2025-02-12_479",
+    "VZ_2026-02-17_275",
+    "VZ_2024-02-09_469",
+    "VZ_2024-02-09_281",
+    "VZ_2025-02-12_468",
+    "VZ_2024-02-09_293",
+    "VZ_2025-02-12_284",
+    "VZ_2025-02-12_495",
+    "VZ_2025-02-12_292",
+    "VZ_2024-02-09_485",
+    "VZ_2025-02-12_474",
+    "VZ_2024-02-09_292",
+    "VZ_2026-02-17_459",
+    "VZ_2024-02-09_529",
+    "VZ_2026-02-17_287",
+    "VZ_2026-02-17_460",
+    "VZ_2026-02-17_283",
+    "VZ_2026-02-17_466"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-023",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2024-02-16_221",
+    "CAT_2026-02-13_223",
+    "CAT_2025-02-14_222",
+    "CAT_2024-02-16_159",
+    "CAT_2025-02-14_160",
+    "CAT_2026-02-13_160",
+    "CAT_2026-02-13_299",
+    "CAT_2025-02-14_299",
+    "CAT_2024-02-16_296",
+    "CAT_2026-02-13_295",
+    "CAT_2025-02-14_426",
+    "CAT_2025-02-14_295",
+    "CAT_2024-02-16_295",
+    "CAT_2025-02-14_298",
+    "CAT_2026-02-13_424",
+    "CAT_2026-02-13_298",
+    "CAT_2024-02-16_160",
+    "CAT_2026-02-13_210",
+    "CAT_2026-02-13_293",
+    "CAT_2024-02-16_210"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-024",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_397",
+    "UNH_2024-02-28_293",
+    "HD_2024-03-13_280",
+    "WMT_2026-03-13_268",
+    "KO_2024-02-20_348",
+    "JNJ_2024-02-16_266",
+    "KO_2024-02-20_697",
+    "HD_2024-03-13_281",
+    "WMT_2025-03-14_275",
+    "WMT_2024-03-15_281",
+    "KO_2025-02-20_357",
+    "AMZN_2024-02-02_266",
+    "WMT_2025-03-14_380",
+    "CAT_2024-02-16_417",
+    "KO_2024-02-20_485",
+    "WMT_2026-03-13_372",
+    "KO_2026-02-20_696",
+    "KO_2025-02-20_702",
+    "CAT_2026-02-13_418",
+    "KO_2024-02-20_349"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-025",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2026-03-02_199",
+    "UNH_2025-02-27_230",
+    "UNH_2024-02-28_381",
+    "UNH_2026-03-02_177",
+    "UNH_2026-03-02_402",
+    "UNH_2025-02-27_380",
+    "UNH_2025-02-27_386",
+    "UNH_2025-02-27_332",
+    "UNH_2025-02-27_385",
+    "UNH_2025-02-27_381",
+    "UNH_2024-02-28_227",
+    "UNH_2026-03-02_236",
+    "UNH_2024-02-28_380",
+    "UNH_2025-02-27_362",
+    "UNH_2024-02-28_328",
+    "UNH_2024-02-28_358",
+    "UNH_2026-03-02_386",
+    "UNH_2024-02-28_377",
+    "UNH_2026-03-02_77",
+    "UNH_2025-02-27_175"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 6,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-026",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2026-11-17_393",
+    "DIS_2024-11-14_203",
+    "WMT_2025-03-14_272",
+    "WMT_2026-03-13_405",
+    "DIS_2026-11-17_198",
+    "DIS_2025-11-13_437",
+    "DIS_2024-11-14_253",
+    "DIS_2024-11-14_442",
+    "DIS_2026-11-17_200",
+    "DIS_2026-11-17_417",
+    "DIS_2026-11-17_404",
+    "DIS_2026-11-17_261",
+    "WMT_2026-03-13_251",
+    "WMT_2024-03-15_278",
+    "DIS_2025-11-13_424",
+    "DIS_2026-11-17_310",
+    "DIS_2026-11-17_197",
+    "DIS_2026-11-17_420",
+    "DIS_2025-11-13_423",
+    "DIS_2025-11-13_343"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-027",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_243",
+    "HD_2026-03-18_246",
+    "HD_2026-03-18_240",
+    "JNJ_2026-02-11_250",
+    "HD_2024-03-13_43",
+    "HD_2024-03-13_304",
+    "HD_2024-03-13_227",
+    "HD_2026-03-18_35",
+    "HD_2025-03-21_226",
+    "HD_2026-03-18_231",
+    "HD_2024-03-13_34",
+    "HD_2026-03-18_241",
+    "JNJ_2024-02-16_243",
+    "AMZN_2024-02-02_228",
+    "CAT_2025-02-14_386",
+    "JNJ_2026-02-11_227",
+    "HD_2026-03-18_238",
+    "HD_2025-03-21_34",
+    "HD_2025-03-21_50"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.6131471927654584,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-028",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AAPL_2025-10-31_153",
+    "AAPL_2026-11-03_179",
+    "AAPL_2026-11-03_178",
+    "AAPL_2026-11-03_181",
+    "AAPL_2024-11-01_150",
+    "AAPL_2024-11-01_148",
+    "AAPL_2024-11-01_181",
+    "AAPL_2026-11-03_253",
+    "AAPL_2025-10-31_145",
+    "AAPL_2025-10-31_224",
+    "AAPL_2025-10-31_141",
+    "AAPL_2026-11-03_254",
+    "AAPL_2024-11-01_218",
+    "AAPL_2026-11-03_225",
+    "AAPL_2025-10-31_216",
+    "AAPL_2025-10-31_169",
+    "AAPL_2025-10-31_150",
+    "AAPL_2025-10-31_202",
+    "AAPL_2026-11-03_227",
+    "AAPL_2026-11-03_231"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.24630238874073,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-029",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JNJ_2025-02-13_207",
+    "JNJ_2026-02-11_211",
+    "VZ_2024-02-09_401",
+    "JNJ_2026-02-11_422",
+    "JNJ_2025-02-13_420",
+    "VZ_2024-02-09_359",
+    "JNJ_2026-02-11_204",
+    "VZ_2026-02-17_362",
+    "JNJ_2024-02-16_419",
+    "VZ_2024-02-09_529",
+    "AMZN_2025-02-07_230",
+    "JPM_2025-02-14_1197",
+    "JNJ_2025-02-13_200",
+    "JNJ_2025-02-13_163",
+    "JPM_2025-02-14_842",
+    "DIS_2024-11-14_424",
+    "JPM_2026-02-13_1277",
+    "JPM_2024-02-16_945",
+    "VZ_2025-02-12_539",
+    "JPM_2025-02-14_825"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.20438239758848611,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-030",
+   "type": "numeric",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2026-03-13_215",
+    "WMT_2024-03-15_225",
+    "WMT_2025-03-14_221",
+    "WMT_2024-03-15_318",
+    "WMT_2026-03-13_309",
+    "WMT_2026-03-13_214",
+    "WMT_2025-03-14_220",
+    "WMT_2024-03-15_224",
+    "WMT_2024-03-15_361",
+    "WMT_2026-03-13_348",
+    "WMT_2026-03-13_351",
+    "WMT_2025-03-14_313",
+    "WMT_2025-03-14_355",
+    "WMT_2024-03-15_321",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_365",
+    "WMT_2024-03-15_362",
+    "DIS_2024-11-14_472",
+    "WMT_2026-03-13_405",
+    "DIS_2025-11-13_465"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-031",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2025-02-26_397",
+    "NVDA_2026-02-25_366",
+    "NVDA_2025-02-26_315",
+    "NVDA_2024-02-21_398",
+    "NVDA_2026-02-25_311",
+    "NVDA_2026-02-25_231",
+    "NVDA_2024-02-21_310",
+    "NVDA_2026-02-25_308",
+    "NVDA_2024-02-21_400",
+    "NVDA_2024-02-21_394",
+    "NVDA_2024-02-21_221",
+    "NVDA_2026-02-25_391",
+    "NVDA_2024-02-21_366",
+    "NVDA_2025-02-26_356",
+    "NVDA_2025-02-26_386",
+    "NVDA_2024-02-21_307",
+    "NVDA_2025-02-26_350",
+    "DIS_2026-11-17_447",
+    "WMT_2025-03-14_272",
+    "NVDA_2024-02-21_350"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-032",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_218",
+    "XOM_2024-02-28_87",
+    "XOM_2025-02-19_92",
+    "XOM_2025-02-19_264",
+    "XOM_2025-02-19_287",
+    "XOM_2026-02-18_97",
+    "XOM_2026-02-18_274",
+    "XOM_2025-02-19_284",
+    "XOM_2026-02-18_254",
+    "XOM_2024-02-28_255",
+    "XOM_2024-02-28_274",
+    "XOM_2025-02-19_263",
+    "XOM_2024-02-28_312",
+    "XOM_2025-02-19_283",
+    "XOM_2024-02-28_275",
+    "XOM_2026-02-18_310",
+    "XOM_2025-02-19_230",
+    "XOM_2026-02-18_271",
+    "XOM_2025-02-19_279",
+    "XOM_2026-02-18_96"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 8,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-033",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AMZN_2026-02-06_196",
+    "AMZN_2026-02-06_201",
+    "AMZN_2025-02-07_194",
+    "AMZN_2024-02-02_193",
+    "AMZN_2026-02-06_224",
+    "VZ_2026-02-17_492",
+    "JPM_2025-02-14_315",
+    "VZ_2025-02-12_499",
+    "AMZN_2025-02-07_199",
+    "AMZN_2026-02-06_302",
+    "AMZN_2024-02-02_198",
+    "AMZN_2024-02-02_321",
+    "XOM_2026-02-18_427",
+    "NVDA_2026-02-25_376",
+    "JPM_2026-02-13_1168",
+    "VZ_2025-02-12_472",
+    "AMZN_2026-02-06_200",
+    "WMT_2024-03-15_389",
+    "AMZN_2026-02-06_208",
+    "AAPL_2025-10-31_153"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-034",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "MSFT_2026-07-29_422",
+    "MSFT_2025-07-30_411",
+    "MSFT_2024-07-30_388",
+    "MSFT_2025-07-30_215",
+    "MSFT_2026-07-29_205",
+    "MSFT_2025-07-30_219",
+    "MSFT_2024-07-30_251",
+    "MSFT_2024-07-30_228",
+    "MSFT_2026-07-29_220",
+    "MSFT_2025-07-30_201",
+    "MSFT_2025-07-30_352",
+    "MSFT_2026-07-29_225",
+    "MSFT_2026-07-29_223",
+    "MSFT_2026-07-29_229",
+    "MSFT_2026-07-29_219",
+    "MSFT_2026-07-29_227",
+    "MSFT_2025-07-30_412",
+    "MSFT_2024-07-30_456",
+    "MSFT_2024-07-30_248",
+    "MSFT_2026-07-29_423"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.1731866333482261,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 10,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-035",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JPM_2026-02-13_1109",
+    "HD_2024-03-13_278",
+    "NVDA_2024-02-21_353",
+    "JPM_2024-02-16_1171",
+    "MSFT_2025-07-30_354",
+    "JPM_2026-02-13_1108",
+    "JPM_2025-02-14_1141",
+    "UNH_2025-02-27_292",
+    "UNH_2024-02-28_289",
+    "DIS_2024-11-14_426",
+    "NVDA_2025-02-26_357",
+    "JPM_2025-02-14_1300",
+    "HD_2026-03-18_295",
+    "JPM_2025-02-14_1222",
+    "NVDA_2026-02-25_347",
+    "JPM_2025-02-14_697",
+    "JPM_2026-02-13_1277",
+    "JPM_2026-02-13_1191",
+    "JPM_2024-02-16_1328",
+    "VZ_2026-02-17_362"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.6131471927654584,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-036",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2025-03-21_243",
+    "HD_2026-03-18_246",
+    "HD_2025-03-21_226",
+    "HD_2026-03-18_231",
+    "HD_2026-03-18_240",
+    "HD_2026-03-18_242",
+    "HD_2025-03-21_239",
+    "HD_2026-03-18_243",
+    "HD_2026-03-18_241",
+    "HD_2024-03-13_231",
+    "HD_2025-03-21_387",
+    "HD_2024-03-13_357",
+    "HD_2024-03-13_220",
+    "HD_2024-03-13_229",
+    "HD_2025-03-21_183",
+    "HD_2025-03-21_235",
+    "HD_2026-03-18_187",
+    "HD_2026-03-18_351",
+    "HD_2025-03-21_388",
+    "HD_2024-03-13_358"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.2,
+    "ndcg@10": 0.15101961822780524,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-037",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JNJ_2024-02-16_203",
+    "JNJ_2025-02-13_211",
+    "JNJ_2025-02-13_346",
+    "JNJ_2025-02-13_204",
+    "JNJ_2026-02-11_215",
+    "JNJ_2024-02-16_202",
+    "JNJ_2026-02-11_208",
+    "JNJ_2024-02-16_413",
+    "JNJ_2026-02-11_209",
+    "JNJ_2025-02-13_419",
+    "JNJ_2026-02-11_306",
+    "JNJ_2025-02-13_207",
+    "JNJ_2025-02-13_205",
+    "JNJ_2024-02-16_336",
+    "JNJ_2025-02-13_213",
+    "JNJ_2026-02-11_211",
+    "JNJ_2024-02-16_409",
+    "DIS_2024-11-14_349",
+    "JNJ_2025-02-13_442",
+    "JNJ_2025-02-13_413"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.3026024134988135,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 6,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-038",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "KO_2026-02-20_251",
+    "KO_2025-02-20_247",
+    "HD_2024-03-13_226",
+    "KO_2024-02-20_378",
+    "KO_2026-02-20_432",
+    "KO_2024-02-20_242",
+    "KO_2024-02-20_697",
+    "KO_2026-02-20_328",
+    "KO_2025-02-20_384",
+    "KO_2024-02-20_376",
+    "KO_2026-02-20_430",
+    "KO_2024-02-20_5",
+    "KO_2026-02-20_384",
+    "KO_2026-02-20_347",
+    "KO_2024-02-20_45",
+    "KO_2025-02-20_702",
+    "KO_2024-02-20_374",
+    "KO_2024-02-20_624",
+    "JNJ_2024-02-16_415",
+    "KO_2026-02-20_696"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-039",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2024-02-28_304",
+    "KO_2024-02-20_329",
+    "UNH_2025-02-27_307",
+    "UNH_2026-03-02_326",
+    "MSFT_2025-07-30_375",
+    "MSFT_2024-07-30_416",
+    "HD_2025-03-21_321",
+    "KO_2024-02-20_628",
+    "MSFT_2025-07-30_376",
+    "WMT_2026-03-13_378",
+    "XOM_2024-02-28_441",
+    "WMT_2024-03-15_394",
+    "KO_2024-02-20_548",
+    "KO_2025-02-20_628",
+    "CAT_2025-02-14_366",
+    "WMT_2025-03-14_385",
+    "CAT_2024-02-16_363",
+    "WMT_2024-03-15_395",
+    "UNH_2025-02-27_306",
+    "NVDA_2026-02-25_269"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-040",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2026-11-17_350",
+    "DIS_2024-11-14_376",
+    "DIS_2025-11-13_413",
+    "DIS_2026-11-17_324",
+    "DIS_2026-11-17_393",
+    "DIS_2025-11-13_343",
+    "DIS_2026-11-17_326",
+    "DIS_2024-11-14_351",
+    "DIS_2024-11-14_430",
+    "DIS_2026-11-17_261",
+    "DIS_2024-11-14_352",
+    "AAPL_2026-11-03_199",
+    "MSFT_2025-07-30_269",
+    "DIS_2025-11-13_329",
+    "KO_2024-02-20_523",
+    "WMT_2026-03-13_305",
+    "DIS_2025-11-13_424",
+    "MSFT_2026-07-29_277",
+    "DIS_2025-11-13_346",
+    "DIS_2024-11-14_356"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.20210734650054757,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-041",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2025-02-26_375",
+    "NVDA_2026-02-25_311",
+    "NVDA_2026-02-25_363",
+    "NVDA_2026-02-25_359",
+    "XOM_2024-02-28_397",
+    "NVDA_2026-02-25_366",
+    "NVDA_2025-02-26_386",
+    "HD_2024-03-13_280",
+    "AMZN_2025-02-07_272",
+    "NVDA_2024-02-21_400",
+    "KO_2024-02-20_485",
+    "NVDA_2024-02-21_366",
+    "JNJ_2026-02-11_275",
+    "NVDA_2024-02-21_310",
+    "NVDA_2026-02-25_308",
+    "JNJ_2024-02-16_266",
+    "NVDA_2024-02-21_342",
+    "NVDA_2025-02-26_319",
+    "WMT_2025-03-14_275",
+    "NVDA_2024-02-21_389"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-042",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2024-03-15_318",
+    "WMT_2026-03-13_309",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_323",
+    "WMT_2025-03-14_221",
+    "WMT_2024-03-15_225",
+    "WMT_2026-03-13_215",
+    "WMT_2025-03-14_310",
+    "WMT_2024-03-15_327",
+    "WMT_2025-03-14_311",
+    "WMT_2026-03-13_325",
+    "WMT_2024-03-15_321",
+    "WMT_2025-03-14_331",
+    "WMT_2025-03-14_313",
+    "WMT_2026-03-13_304",
+    "WMT_2024-03-15_319",
+    "WMT_2025-03-14_315",
+    "WMT_2024-03-15_418",
+    "WMT_2026-03-13_405",
+    "WMT_2025-03-14_317"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-043",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_263",
+    "XOM_2025-02-19_264",
+    "XOM_2025-02-19_287",
+    "WMT_2025-03-14_383",
+    "UNH_2026-03-02_325",
+    "KO_2025-02-20_561",
+    "XOM_2024-02-28_218",
+    "XOM_2024-02-28_224",
+    "XOM_2026-02-18_274",
+    "XOM_2026-02-18_449",
+    "JPM_2024-02-16_1198",
+    "XOM_2026-02-18_439",
+    "XOM_2024-02-28_140",
+    "XOM_2025-02-19_284",
+    "NVDA_2024-02-21_365",
+    "XOM_2025-02-19_469",
+    "XOM_2024-02-28_255",
+    "XOM_2024-02-28_398",
+    "KO_2026-02-20_552",
+    "XOM_2025-02-19_263"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-044",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AMZN_2024-02-02_198",
+    "AMZN_2024-02-02_5",
+    "AMZN_2026-02-06_5",
+    "AMZN_2025-02-07_5",
+    "AMZN_2026-02-06_201",
+    "AMZN_2025-02-07_194",
+    "XOM_2024-02-28_140",
+    "AMZN_2024-02-02_193",
+    "AMZN_2024-02-02_333",
+    "AMZN_2025-02-07_199",
+    "AMZN_2026-02-06_334",
+    "JNJ_2025-02-13_173",
+    "AMZN_2026-02-06_196",
+    "AMZN_2024-02-02_332",
+    "AMZN_2024-02-02_331",
+    "AMZN_2025-02-07_328",
+    "AMZN_2025-02-07_327",
+    "JNJ_2025-02-13_152",
+    "JNJ_2024-02-16_172",
+    "XOM_2024-02-28_442"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-045",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2026-02-17_275",
+    "VZ_2024-02-09_281",
+    "VZ_2025-02-12_495",
+    "VZ_2025-02-12_284",
+    "VZ_2024-02-09_442",
+    "VZ_2024-02-09_290",
+    "VZ_2024-02-09_529",
+    "VZ_2026-02-17_260",
+    "VZ_2026-02-17_179",
+    "VZ_2024-02-09_401",
+    "VZ_2025-02-12_443",
+    "VZ_2026-02-17_435",
+    "KO_2026-02-20_590",
+    "VZ_2026-02-17_471",
+    "VZ_2024-02-09_371",
+    "VZ_2024-02-09_199",
+    "VZ_2026-02-17_459",
+    "VZ_2025-02-12_290",
+    "VZ_2026-02-17_505",
+    "VZ_2026-02-17_271"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-046",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2026-03-02_199",
+    "UNH_2025-02-27_247",
+    "UNH_2025-02-27_380",
+    "AMZN_2025-02-07_145",
+    "UNH_2026-03-02_398",
+    "UNH_2024-02-28_377",
+    "UNH_2024-02-28_378",
+    "UNH_2026-03-02_402",
+    "UNH_2026-03-02_250",
+    "UNH_2025-02-27_244",
+    "WMT_2024-03-15_278",
+    "UNH_2026-03-02_181",
+    "UNH_2025-02-27_332",
+    "UNH_2024-02-28_380",
+    "UNH_2026-03-02_386",
+    "UNH_2025-02-27_362",
+    "WMT_2025-03-14_272",
+    "UNH_2024-02-28_358",
+    "UNH_2026-03-02_397",
+    "UNH_2026-03-02_253"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-047",
+   "type": "numeric",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JNJ_2026-02-11_159",
+    "HD_2024-03-13_280",
+    "WMT_2025-03-14_273",
+    "HD_2026-03-18_214",
+    "VZ_2025-02-12_221",
+    "HD_2026-03-18_302",
+    "JNJ_2025-02-13_151",
+    "HD_2025-03-21_300",
+    "JNJ_2024-02-16_153",
+    "MSFT_2024-07-30_456",
+    "DIS_2025-11-13_437",
+    "JPM_2026-02-13_1027",
+    "JNJ_2025-02-13_153",
+    "WMT_2024-03-15_278",
+    "DIS_2026-11-17_417",
+    "HD_2025-03-21_210",
+    "WMT_2024-03-15_280",
+    "MSFT_2024-07-30_228",
+    "JNJ_2025-02-13_270",
+    "WMT_2025-03-14_272"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-num-048",
+   "type": "numeric",
+   "tags": [
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JPM_2026-02-13_301",
+    "JPM_2026-02-13_264",
+    "JPM_2026-02-13_289",
+    "JPM_2024-02-16_329",
+    "JPM_2026-02-13_714",
+    "JPM_2024-02-16_945",
+    "JPM_2026-02-13_1262",
+    "JPM_2024-02-16_769",
+    "JPM_2026-02-13_884",
+    "JPM_2024-02-16_315",
+    "JPM_2024-02-16_1240",
+    "JPM_2025-02-14_299",
+    "JPM_2024-02-16_326",
+    "JPM_2026-02-13_476",
+    "JPM_2026-02-13_298",
+    "JPM_2024-02-16_930",
+    "JPM_2024-02-16_280",
+    "JPM_2026-02-13_1026",
+    "JPM_2025-02-14_1312",
+    "WMT_2024-03-15_278"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-001",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2025",
+     "DIS-FY2026"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "DIS_2026-11-17_198",
+    "WMT_2025-03-14_421",
+    "DIS_2026-11-17_393",
+    "DIS_2024-11-14_203",
+    "HD_2026-03-18_193",
+    "AMZN_2026-02-06_302",
+    "DIS_2025-11-13_465",
+    "DIS_2025-11-13_201",
+    "DIS_2025-11-13_333",
+    "DIS_2026-11-17_426",
+    "WMT_2025-03-14_240",
+    "WMT_2025-03-14_272",
+    "DIS_2026-11-17_261",
+    "AMZN_2026-02-06_152",
+    "HD_2025-03-21_205",
+    "WMT_2026-03-13_245",
+    "DIS_2024-11-14_248",
+    "WMT_2024-03-15_278",
+    "WMT_2026-03-13_405",
+    "WMT_2024-03-15_283"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 7,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-002",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2023",
+     "KO-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "WMT_2024-03-15_278",
+    "WMT_2025-03-14_272",
+    "HD_2026-03-18_193",
+    "HD_2024-03-13_199",
+    "HD_2024-03-13_211",
+    "XOM_2025-02-19_262",
+    "KO_2026-02-20_347",
+    "CAT_2026-02-13_217",
+    "KO_2026-02-20_432",
+    "WMT_2024-03-15_274",
+    "WMT_2025-03-14_247",
+    "JNJ_2024-02-16_153",
+    "KO_2025-02-20_348",
+    "KO_2026-02-20_316",
+    "WMT_2025-03-14_268",
+    "WMT_2026-03-13_241",
+    "CAT_2024-02-16_217",
+    "WMT_2026-03-13_242",
+    "KO_2026-02-20_328",
+    "WMT_2025-03-14_261"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-003",
+   "type": "compare_years",
+   "tags": [],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2024",
+     "XOM-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "XOM_2025-02-19_284",
+    "XOM_2026-02-18_271",
+    "XOM_2024-02-28_218",
+    "AAPL_2025-10-31_153",
+    "XOM_2025-02-19_283",
+    "AAPL_2024-11-01_150",
+    "NVDA_2025-02-26_252",
+    "XOM_2025-02-19_279",
+    "XOM_2025-02-19_379",
+    "NVDA_2026-02-25_269",
+    "XOM_2024-02-28_224",
+    "WMT_2026-03-13_259",
+    "JNJ_2026-02-11_158",
+    "XOM_2026-02-18_310",
+    "HD_2026-03-18_198",
+    "XOM_2026-02-18_96",
+    "WMT_2025-03-14_265",
+    "AAPL_2026-11-03_181",
+    "NVDA_2024-02-21_239",
+    "XOM_2024-02-28_274"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.1111111111111111,
+    "ndcg@10": 0.18457569677956817,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-004",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2024",
+     "VZ-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "VZ_2025-02-12_360",
+    "VZ_2026-02-17_275",
+    "VZ_2024-02-09_281",
+    "VZ_2025-02-12_284",
+    "VZ_2024-02-09_469",
+    "VZ_2024-02-09_218",
+    "VZ_2026-02-17_471",
+    "VZ_2024-02-09_473",
+    "VZ_2024-02-09_155",
+    "VZ_2024-02-09_193",
+    "VZ_2025-02-12_495",
+    "VZ_2026-02-17_179",
+    "VZ_2025-02-12_479",
+    "VZ_2024-02-09_529",
+    "VZ_2025-02-12_296",
+    "VZ_2026-02-17_287",
+    "VZ_2026-02-17_189",
+    "VZ_2026-02-17_459",
+    "VZ_2025-02-12_468",
+    "VZ_2025-02-12_503"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-005",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2023",
+     "CAT-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "CAT_2025-02-14_222",
+    "CAT_2026-02-13_223",
+    "CAT_2024-02-16_174",
+    "CAT_2024-02-16_221",
+    "CAT_2026-02-13_177",
+    "WMT_2024-03-15_277",
+    "XOM_2025-02-19_270",
+    "CAT_2026-02-13_165",
+    "WMT_2026-03-13_264",
+    "XOM_2024-02-28_262",
+    "NVDA_2024-02-21_264",
+    "WMT_2024-03-15_274",
+    "CAT_2026-02-13_217",
+    "XOM_2026-02-18_262",
+    "XOM_2026-02-18_263",
+    "CAT_2024-02-16_165",
+    "XOM_2025-02-19_271",
+    "WMT_2025-03-14_247",
+    "CAT_2025-02-14_176",
+    "JNJ_2024-02-16_153"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 6,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-006",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2024",
+     "AMZN-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "JNJ_2026-02-11_158",
+    "NVDA_2026-02-25_269",
+    "HD_2026-03-18_329",
+    "AAPL_2025-10-31_153",
+    "HD_2025-03-21_322",
+    "WMT_2025-03-14_265",
+    "JNJ_2026-02-11_283",
+    "MSFT_2026-07-29_379",
+    "AAPL_2024-11-01_150",
+    "NVDA_2025-02-26_269",
+    "KO_2026-02-20_515",
+    "JNJ_2026-02-11_159",
+    "AMZN_2026-02-06_201",
+    "DIS_2026-11-17_497",
+    "AMZN_2026-02-06_196",
+    "AMZN_2025-02-07_299",
+    "NVDA_2025-02-26_252",
+    "MSFT_2025-07-30_371",
+    "AMZN_2026-02-06_302",
+    "JNJ_2025-02-13_152"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-007",
+   "type": "compare_years",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2023",
+     "HD-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "HD_2025-03-21_243",
+    "HD_2025-03-21_239",
+    "HD_2026-03-18_246",
+    "HD_2024-03-13_231",
+    "HD_2024-03-13_28",
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_240",
+    "HD_2025-03-21_356",
+    "HD_2026-03-18_231",
+    "HD_2026-03-18_241",
+    "HD_2024-03-13_229",
+    "HD_2025-03-21_226",
+    "HD_2024-03-13_358",
+    "HD_2026-03-18_362",
+    "HD_2024-03-13_324",
+    "HD_2024-03-13_220",
+    "HD_2025-03-21_238",
+    "HD_2026-03-18_243",
+    "HD_2026-03-18_240",
+    "VZ_2025-02-12_194"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 8,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-008",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2024",
+     "JPM-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "JPM_2025-02-14_316",
+    "JPM_2024-02-16_1228",
+    "JNJ_2026-02-11_281",
+    "JPM_2024-02-16_1235",
+    "JPM_2025-02-14_1312",
+    "MSFT_2024-07-30_410",
+    "NVDA_2025-02-26_271",
+    "JPM_2025-02-14_401",
+    "JPM_2025-02-14_1199",
+    "JNJ_2026-02-11_279",
+    "JPM_2026-02-13_372",
+    "MSFT_2026-07-29_379",
+    "MSFT_2025-07-30_371",
+    "MSFT_2024-07-30_259",
+    "JNJ_2025-02-13_273",
+    "JPM_2026-02-13_1174",
+    "JPM_2026-02-13_1165",
+    "JPM_2026-02-13_264",
+    "AAPL_2024-11-01_151",
+    "JPM_2026-02-13_288"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-009",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2023",
+     "UNH-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "UNH_2026-03-02_177",
+    "UNH_2025-02-27_175",
+    "UNH_2026-03-02_199",
+    "UNH_2024-02-28_177",
+    "UNH_2024-02-28_227",
+    "HD_2025-03-21_294",
+    "UNH_2024-02-28_0",
+    "UNH_2025-02-27_372",
+    "UNH_2026-03-02_236",
+    "UNH_2026-03-02_310",
+    "UNH_2025-02-27_0",
+    "UNH_2025-02-27_230",
+    "CAT_2026-02-13_388",
+    "UNH_2026-03-02_0",
+    "UNH_2024-02-28_215",
+    "JNJ_2026-02-11_410",
+    "UNH_2024-02-28_328",
+    "HD_2026-03-18_296",
+    "JNJ_2024-02-16_245",
+    "UNH_2026-03-02_77"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-010",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2024",
+     "MSFT-FY2025",
+     "MSFT-FY2026"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "MSFT_2025-07-30_352",
+    "MSFT_2025-07-30_215",
+    "HD_2025-03-21_200",
+    "MSFT_2024-07-30_388",
+    "MSFT_2026-07-29_219",
+    "NVDA_2026-02-25_241",
+    "NVDA_2024-02-21_252",
+    "JNJ_2025-02-13_305",
+    "MSFT_2026-07-29_425",
+    "HD_2026-03-18_205",
+    "MSFT_2025-07-30_208",
+    "MSFT_2025-07-30_219",
+    "DIS_2026-11-17_198",
+    "NVDA_2024-02-21_238",
+    "HD_2025-03-21_189",
+    "UNH_2026-03-02_193",
+    "MSFT_2024-07-30_458",
+    "MSFT_2026-07-29_205",
+    "JNJ_2025-02-13_151",
+    "XOM_2026-02-18_262"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "complete@5": 0.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.13886244387355454,
+    "budget_recall": 0.5,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 11,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-011",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2024",
+     "JNJ-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "JNJ_2024-02-16_336",
+    "JNJ_2025-02-13_346",
+    "JNJ_2025-02-13_207",
+    "JNJ_2025-02-13_211",
+    "NVDA_2026-02-25_269",
+    "JNJ_2026-02-11_211",
+    "JNJ_2026-02-11_159",
+    "JNJ_2026-02-11_422",
+    "JNJ_2024-02-16_419",
+    "JNJ_2024-02-16_202",
+    "JNJ_2025-02-13_420",
+    "WMT_2026-03-13_259",
+    "WMT_2026-03-13_232",
+    "DIS_2026-11-17_198",
+    "HD_2026-03-18_205",
+    "JNJ_2026-02-11_306",
+    "WMT_2026-03-13_246",
+    "JNJ_2026-02-11_209",
+    "WMT_2024-03-15_301",
+    "JNJ_2024-02-16_199"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-012",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2023",
+     "KO-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "KO_2026-02-20_316",
+    "WMT_2025-03-14_240",
+    "WMT_2024-03-15_278",
+    "WMT_2025-03-14_272",
+    "HD_2025-03-21_205",
+    "WMT_2026-03-13_232",
+    "HD_2026-03-18_210",
+    "NVDA_2026-02-25_269",
+    "WMT_2025-03-14_247",
+    "KO_2026-02-20_432",
+    "AMZN_2026-02-06_302",
+    "HD_2026-03-18_193",
+    "XOM_2026-02-18_259",
+    "JNJ_2024-02-16_415",
+    "XOM_2025-02-19_283",
+    "JNJ_2024-02-16_153",
+    "XOM_2025-02-19_271",
+    "KO_2025-02-20_624",
+    "WMT_2025-03-14_261",
+    "HD_2026-03-18_200"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 11,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-013",
+   "type": "compare_years",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2024",
+     "DIS-FY2025",
+     "DIS-FY2026"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "DIS_2026-11-17_198",
+    "DIS_2026-11-17_350",
+    "DIS_2024-11-14_203",
+    "DIS_2024-11-14_248",
+    "DIS_2024-11-14_376",
+    "DIS_2026-11-17_393",
+    "WMT_2026-03-13_405",
+    "DIS_2026-11-17_420",
+    "DIS_2026-11-17_201",
+    "JNJ_2026-02-11_283",
+    "DIS_2025-11-13_201",
+    "DIS_2024-11-14_442",
+    "DIS_2024-11-14_128",
+    "HD_2026-03-18_318",
+    "HD_2026-03-18_219",
+    "DIS_2025-11-13_437",
+    "WMT_2024-03-15_339",
+    "DIS_2024-11-14_336",
+    "DIS_2024-11-14_444",
+    "DIS_2024-11-14_430"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpy-014",
+   "type": "compare_years",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2023",
+     "HD-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "HD_2025-03-21_243",
+    "HD_2024-03-13_231",
+    "HD_2025-03-21_235",
+    "HD_2026-03-18_241",
+    "HD_2025-03-21_239",
+    "HD_2026-03-18_246",
+    "HD_2025-03-21_238",
+    "HD_2026-03-18_240",
+    "HD_2026-03-18_242",
+    "HD_2024-03-13_229",
+    "HD_2025-03-21_237",
+    "HD_2026-03-18_231",
+    "HD_2025-03-21_226",
+    "HD_2025-03-21_240",
+    "WMT_2024-03-15_266",
+    "HD_2026-03-18_203",
+    "HD_2024-03-13_220",
+    "HD_2024-03-13_28",
+    "HD_2024-03-13_233",
+    "WMT_2025-03-14_259"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.125,
+    "ndcg@10": 0.06943122193677727,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 12,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-001",
+   "type": "compare_companies",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2025",
+     "HD-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "HD_2025-03-21_243",
+    "HD_2024-03-13_229",
+    "HD_2026-03-18_246",
+    "HD_2026-03-18_241",
+    "HD_2026-03-18_35",
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_237",
+    "HD_2026-03-18_242",
+    "HD_2026-03-18_240",
+    "HD_2025-03-21_239",
+    "HD_2024-03-13_34",
+    "HD_2024-03-13_227",
+    "HD_2026-03-18_231",
+    "HD_2024-03-13_231",
+    "HD_2025-03-21_226",
+    "HD_2024-03-13_233",
+    "HD_2025-03-21_34",
+    "HD_2026-03-18_38",
+    "HD_2026-03-18_243",
+    "HD_2025-03-21_36"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.125,
+    "ndcg@10": 0.123151194370365,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-002",
+   "type": "compare_companies",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2024",
+     "XOM-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "AAPL_2024-11-01_150",
+    "AAPL_2025-10-31_153",
+    "AAPL_2026-11-03_181",
+    "XOM_2026-02-18_271",
+    "XOM_2025-02-19_31",
+    "XOM_2024-02-28_31",
+    "XOM_2025-02-19_284",
+    "XOM_2025-02-19_279",
+    "XOM_2024-02-28_273",
+    "XOM_2024-02-28_218",
+    "XOM_2024-02-28_275",
+    "AAPL_2026-11-03_254",
+    "AAPL_2026-11-03_231",
+    "XOM_2025-02-19_283",
+    "AAPL_2025-10-31_223",
+    "XOM_2024-02-28_446",
+    "XOM_2026-02-18_254",
+    "XOM_2025-02-19_264",
+    "XOM_2026-02-18_274",
+    "XOM_2024-02-28_224"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 10,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-003",
+   "type": "compare_companies",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2024",
+     "MSFT-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "MSFT_2025-07-30_215",
+    "CAT_2026-02-13_165",
+    "MSFT_2025-07-30_352",
+    "MSFT_2024-07-30_228",
+    "MSFT_2025-07-30_201",
+    "MSFT_2026-07-29_205",
+    "MSFT_2024-07-30_388",
+    "CAT_2024-02-16_278",
+    "CAT_2025-02-14_281",
+    "CAT_2025-02-14_222",
+    "MSFT_2025-07-30_219",
+    "CAT_2024-02-16_180",
+    "CAT_2025-02-14_298",
+    "CAT_2026-02-13_281",
+    "CAT_2025-02-14_160",
+    "CAT_2026-02-13_183",
+    "CAT_2024-02-16_221",
+    "MSFT_2026-07-29_359",
+    "CAT_2024-02-16_165",
+    "NVDA_2024-02-21_239"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 0.5,
+    "complete@5": 0.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.22009176629808017,
+    "budget_recall": 0.5,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 14,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-004",
+   "type": "compare_companies",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2023",
+     "VZ-FY2023"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "VZ_2026-02-17_138",
+    "VZ_2025-02-12_148",
+    "VZ_2024-02-09_193",
+    "VZ_2026-02-17_471",
+    "VZ_2024-02-09_151",
+    "VZ_2024-02-09_183",
+    "VZ_2024-02-09_485",
+    "VZ_2025-02-12_474",
+    "VZ_2025-02-12_188",
+    "VZ_2026-02-17_179",
+    "VZ_2025-02-12_492",
+    "VZ_2024-02-09_185",
+    "VZ_2025-02-12_296",
+    "VZ_2024-02-09_143",
+    "KO_2024-02-20_374",
+    "VZ_2026-02-17_287",
+    "VZ_2024-02-09_473",
+    "KO_2025-02-20_382",
+    "VZ_2026-02-17_170",
+    "VZ_2025-02-12_186"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.07336392209936005,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 14,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-005",
+   "type": "compare_companies",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2024",
+     "AMZN-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "AAPL_2024-11-01_150",
+    "AAPL_2025-10-31_153",
+    "AMZN_2025-02-07_194",
+    "AMZN_2026-02-06_196",
+    "AMZN_2024-02-02_193",
+    "AAPL_2026-11-03_181",
+    "AAPL_2024-11-01_148",
+    "AAPL_2024-11-01_145",
+    "AAPL_2024-11-01_171",
+    "AMZN_2026-02-06_201",
+    "AAPL_2024-11-01_144",
+    "AAPL_2026-11-03_234",
+    "AAPL_2026-11-03_254",
+    "AAPL_2026-11-03_178",
+    "AAPL_2024-11-01_181",
+    "AAPL_2025-10-31_175",
+    "AAPL_2026-11-03_179",
+    "AMZN_2024-02-02_198",
+    "AMZN_2025-02-07_199",
+    "AAPL_2024-11-01_147"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.1,
+    "ndcg@10": 0.06794340091829076,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 9,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-006",
+   "type": "compare_companies",
+   "tags": [
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2023",
+     "XOM-FY2023"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "JNJ_2025-02-13_204",
+    "XOM_2025-02-19_284",
+    "XOM_2024-02-28_263",
+    "XOM_2024-02-28_312",
+    "JNJ_2026-02-11_209",
+    "JNJ_2025-02-13_205",
+    "XOM_2026-02-18_274",
+    "JNJ_2024-02-16_419",
+    "XOM_2025-02-19_287",
+    "JNJ_2024-02-16_202",
+    "JNJ_2024-02-16_336",
+    "XOM_2025-02-19_279",
+    "XOM_2024-02-28_0",
+    "XOM_2024-02-28_140",
+    "XOM_2024-02-28_275",
+    "JNJ_2025-02-13_442",
+    "XOM_2024-02-28_273",
+    "JNJ_2025-02-13_467",
+    "JNJ_2026-02-11_467",
+    "JNJ_2024-02-16_204"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-007",
+   "type": "compare_companies",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2024",
+     "JPM-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "JPM_2025-02-14_282",
+    "JPM_2026-02-13_28",
+    "JPM_2025-02-14_27",
+    "HD_2025-03-21_243",
+    "JPM_2024-02-16_27",
+    "JPM_2024-02-16_773",
+    "JPM_2024-02-16_1235",
+    "JPM_2026-02-13_258",
+    "JPM_2024-02-16_280",
+    "HD_2026-03-18_246",
+    "JPM_2024-02-16_1228",
+    "JPM_2024-02-16_354",
+    "JPM_2025-02-14_1300",
+    "JPM_2024-02-16_1328",
+    "JPM_2025-02-14_401",
+    "JPM_2025-02-14_248",
+    "JPM_2026-02-13_264",
+    "JPM_2025-02-14_316",
+    "JPM_2025-02-14_1312",
+    "HD_2025-03-21_36"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-cmpc-008",
+   "type": "compare_companies",
+   "tags": [
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2025",
+     "WMT-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "WMT_2024-03-15_426",
+    "WMT_2026-03-13_405",
+    "WMT_2026-03-13_253",
+    "AAPL_2025-10-31_153",
+    "WMT_2025-03-14_256",
+    "WMT_2025-03-14_259",
+    "WMT_2025-03-14_240",
+    "WMT_2026-03-13_249",
+    "WMT_2025-03-14_258",
+    "WMT_2025-03-14_420",
+    "WMT_2026-03-13_228",
+    "WMT_2026-03-13_245",
+    "WMT_2026-03-13_251",
+    "WMT_2024-03-15_263",
+    "WMT_2025-03-14_318",
+    "AAPL_2024-11-01_150",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_326",
+    "WMT_2026-03-13_231",
+    "WMT_2024-03-15_264"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 19,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-001",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "MSFT_2025-07-30_352",
+    "MSFT_2025-07-30_215",
+    "AMZN_2024-02-02_208",
+    "MSFT_2024-07-30_388",
+    "MSFT_2024-07-30_251",
+    "AMZN_2025-02-07_210",
+    "JNJ_2025-02-13_306",
+    "UNH_2025-02-27_188",
+    "JNJ_2024-02-16_304",
+    "AMZN_2026-02-06_211",
+    "CAT_2024-02-16_423",
+    "JNJ_2024-02-16_239",
+    "JPM_2024-02-16_1220",
+    "AMZN_2025-02-07_133",
+    "AMZN_2026-02-06_138",
+    "JPM_2026-02-13_1157",
+    "AMZN_2024-02-02_133",
+    "JPM_2025-02-14_1191",
+    "MSFT_2025-07-30_412",
+    "MSFT_2026-07-29_423"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-002",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2024-02-16_180",
+    "CAT_2026-02-13_183",
+    "CAT_2026-02-13_165",
+    "CAT_2024-02-16_165",
+    "CAT_2025-02-14_182",
+    "CAT_2025-02-14_166",
+    "CAT_2024-02-16_30",
+    "CAT_2025-02-14_30",
+    "CAT_2024-02-16_448",
+    "CAT_2026-02-13_442",
+    "CAT_2026-02-13_281",
+    "CAT_2025-02-14_281",
+    "CAT_2024-02-16_278",
+    "CAT_2024-02-16_159",
+    "CAT_2024-02-16_221",
+    "CAT_2025-02-14_448",
+    "CAT_2026-02-13_30",
+    "CAT_2026-02-13_445",
+    "CAT_2025-02-14_160",
+    "CAT_2024-02-16_289"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-003",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2024-02-09_293",
+    "VZ_2026-02-17_358",
+    "VZ_2026-02-17_290",
+    "VZ_2024-02-09_295",
+    "VZ_2024-02-09_298",
+    "VZ_2026-02-17_260",
+    "VZ_2024-02-09_371",
+    "VZ_2025-02-12_495",
+    "VZ_2025-02-12_293",
+    "VZ_2025-02-12_476",
+    "VZ_2024-02-09_292",
+    "VZ_2026-02-17_450",
+    "VZ_2026-02-17_286",
+    "VZ_2024-02-09_470",
+    "VZ_2025-02-12_299",
+    "VZ_2026-02-17_284",
+    "VZ_2025-02-12_298",
+    "VZ_2026-02-17_530",
+    "VZ_2024-02-09_218",
+    "VZ_2026-02-17_283"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-004",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JNJ_2026-02-11_157",
+    "JNJ_2024-02-16_151",
+    "VZ_2025-02-12_156",
+    "VZ_2025-02-12_196",
+    "VZ_2024-02-09_266",
+    "AMZN_2026-02-06_220",
+    "WMT_2026-03-13_343",
+    "JNJ_2025-02-13_150",
+    "AMZN_2025-02-07_219",
+    "CAT_2024-02-16_288",
+    "JNJ_2026-02-11_154",
+    "AMZN_2024-02-02_217",
+    "WMT_2025-03-14_349",
+    "KO_2024-02-20_310",
+    "DIS_2024-11-14_348",
+    "MSFT_2026-07-29_232",
+    "DIS_2026-11-17_360",
+    "KO_2025-02-20_315",
+    "VZ_2024-02-09_383",
+    "JNJ_2025-02-13_148"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-005",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "near_miss",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2024-02-28_237",
+    "UNH_2025-02-27_240",
+    "UNH_2024-02-28_377",
+    "UNH_2026-03-02_246",
+    "UNH_2024-02-28_238",
+    "UNH_2025-02-27_241",
+    "UNH_2026-03-02_397",
+    "UNH_2026-03-02_403",
+    "UNH_2024-02-28_382",
+    "UNH_2025-02-27_189",
+    "UNH_2025-02-27_381",
+    "UNH_2025-02-27_379",
+    "UNH_2025-02-27_238",
+    "UNH_2026-03-02_236",
+    "UNH_2026-03-02_247",
+    "UNH_2024-02-28_227",
+    "UNH_2024-02-28_235",
+    "UNH_2024-02-28_187",
+    "UNH_2026-03-02_194",
+    "UNH_2024-02-28_244"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.2640681225725909,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-ambp-006",
+   "type": "ambiguous_period",
+   "tags": [
+    "assumption_required",
+    "offset_fiscal_year",
+    "table"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2024-02-21_383",
+    "NVDA_2026-02-25_391",
+    "NVDA_2026-02-25_304",
+    "NVDA_2024-02-21_310",
+    "NVDA_2026-02-25_303",
+    "NVDA_2026-02-25_376",
+    "NVDA_2025-02-26_310",
+    "NVDA_2026-02-25_378",
+    "NVDA_2024-02-21_302",
+    "NVDA_2025-02-26_401",
+    "NVDA_2024-02-21_398",
+    "NVDA_2024-02-21_385",
+    "NVDA_2025-02-26_386",
+    "NVDA_2024-02-21_303",
+    "NVDA_2026-02-25_379",
+    "NVDA_2025-02-26_388",
+    "NVDA_2026-02-25_311",
+    "NVDA_2025-02-26_315",
+    "NVDA_2025-02-26_311",
+    "NVDA_2026-02-25_308"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.2,
+    "ndcg@10": 0.4967432029864876,
+    "budget_recall": 1.0,
+    "section_recall@5": null,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-002",
+   "type": "prose",
+   "tags": [
+    "accounting"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "KO_2026-02-20_326",
+    "KO_2026-02-20_316",
+    "KO_2026-02-20_432",
+    "KO_2025-02-20_432",
+    "KO_2025-02-20_247",
+    "KO_2026-02-20_251",
+    "KO_2026-02-20_430",
+    "KO_2024-02-20_242",
+    "WMT_2024-03-15_349",
+    "KO_2024-02-20_470",
+    "KO_2026-02-20_476",
+    "JNJ_2024-02-16_247",
+    "JNJ_2025-02-13_249",
+    "KO_2025-02-20_555",
+    "KO_2024-02-20_103",
+    "KO_2025-02-20_480",
+    "KO_2025-02-20_599",
+    "DIS_2026-11-17_487",
+    "KO_2026-02-20_602",
+    "KO_2024-02-20_634"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-003",
+   "type": "prose",
+   "tags": [
+    "business",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "KO-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "KO_2024-02-20_46",
+    "KO_2025-02-20_47",
+    "KO_2026-02-20_47",
+    "KO_2026-02-20_251",
+    "KO_2026-02-20_32",
+    "KO_2025-02-20_48",
+    "KO_2026-02-20_48",
+    "KO_2025-02-20_247",
+    "KO_2024-02-20_53",
+    "KO_2026-02-20_46",
+    "KO_2024-02-20_242",
+    "KO_2024-02-20_48",
+    "KO_2024-02-20_47",
+    "KO_2026-02-20_45",
+    "KO_2026-02-20_430",
+    "HD_2025-03-21_176",
+    "JNJ_2024-02-16_187",
+    "KO_2026-02-20_686",
+    "KO_2026-02-20_432",
+    "KO_2024-02-20_693"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-004",
+   "type": "prose",
+   "tags": [
+    "controls",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2026-03-13_302",
+    "WMT_2025-03-14_308",
+    "WMT_2024-03-15_433",
+    "WMT_2024-03-15_316",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_327",
+    "WMT_2026-03-13_298",
+    "WMT_2026-03-13_245",
+    "WMT_2025-03-14_318",
+    "WMT_2026-03-13_442",
+    "WMT_2025-03-14_304",
+    "WMT_2024-03-15_312",
+    "WMT_2026-03-13_253",
+    "WMT_2025-03-14_454",
+    "WMT_2026-03-13_0",
+    "WMT_2026-03-13_231",
+    "WMT_2026-03-13_414",
+    "WMT_2024-03-15_0",
+    "WMT_2025-03-14_0",
+    "WMT_2026-03-13_28"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-005",
+   "type": "prose",
+   "tags": [
+    "accounting",
+    "compensation",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2026-02-13_223",
+    "CAT_2025-02-14_501",
+    "CAT_2026-02-13_499",
+    "CAT_2024-02-16_502",
+    "CAT_2025-02-14_222",
+    "WMT_2026-03-13_356",
+    "CAT_2024-02-16_448",
+    "CAT_2026-02-13_165",
+    "WMT_2024-03-15_370",
+    "WMT_2026-03-13_357",
+    "HD_2025-03-21_334",
+    "VZ_2025-02-12_523",
+    "VZ_2024-02-09_515",
+    "JNJ_2025-02-13_313",
+    "KO_2026-02-20_524",
+    "CAT_2024-02-16_221",
+    "CAT_2026-02-13_478",
+    "KO_2024-02-20_514",
+    "AMZN_2025-02-07_294",
+    "CAT_2025-02-14_517"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-006",
+   "type": "prose",
+   "tags": [
+    "accounting_policy",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2024-02-16_174",
+    "CAT_2024-02-16_452",
+    "CAT_2024-02-16_448",
+    "CAT_2024-02-16_180",
+    "CAT_2024-02-16_161",
+    "CAT_2025-02-14_222",
+    "CAT_2026-02-13_223",
+    "CAT_2024-02-16_221",
+    "CAT_2025-02-14_426",
+    "CAT_2025-02-14_221",
+    "CAT_2024-02-16_424",
+    "CAT_2026-02-13_222",
+    "CAT_2026-02-13_165",
+    "CAT_2026-02-13_177",
+    "CAT_2025-02-14_162",
+    "CAT_2024-02-16_165",
+    "CAT_2026-02-13_162",
+    "CAT_2025-02-14_209",
+    "CAT_2024-02-16_159",
+    "CAT_2025-02-14_448"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.2960819109658652,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-007",
+   "type": "prose",
+   "tags": [
+    "cybersecurity",
+    "governance",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2024-02-16_145",
+    "CAT_2026-02-13_146",
+    "CAT_2025-02-14_146",
+    "CAT_2026-02-13_281",
+    "CAT_2024-02-16_278",
+    "CAT_2025-02-14_281",
+    "HD_2026-03-18_176",
+    "CAT_2026-02-13_0",
+    "CAT_2025-02-14_0",
+    "CAT_2024-02-16_0",
+    "CAT_2024-02-16_74",
+    "CAT_2025-02-14_74",
+    "CAT_2026-02-13_74",
+    "HD_2024-03-13_173",
+    "DIS_2026-11-17_183",
+    "KO_2025-02-20_208",
+    "KO_2026-02-20_208",
+    "AAPL_2024-11-01_131",
+    "CAT_2024-02-16_144",
+    "CAT_2025-02-14_145"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-008",
+   "type": "prose",
+   "tags": [
+    "business",
+    "properties",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2024-02-16_456",
+    "HD_2024-03-13_178",
+    "CAT_2024-02-16_0",
+    "CAT_2026-02-13_0",
+    "CAT_2025-02-14_0",
+    "CAT_2026-02-13_478",
+    "CAT_2025-02-14_209",
+    "CAT_2025-02-14_421",
+    "CAT_2024-02-16_161",
+    "CAT_2024-02-16_209",
+    "CAT_2024-02-16_478",
+    "CAT_2025-02-14_222",
+    "CAT_2024-02-16_30",
+    "CAT_2025-02-14_162",
+    "CAT_2025-02-14_221",
+    "CAT_2024-02-16_180",
+    "CAT_2026-02-13_162",
+    "CAT_2024-02-16_159",
+    "CAT_2025-02-14_426",
+    "CAT_2026-02-13_209"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-009",
+   "type": "prose",
+   "tags": [
+    "business",
+    "market_risk",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "CAT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "CAT_2026-02-13_52",
+    "CAT_2026-02-13_223",
+    "CAT_2025-02-14_348",
+    "WMT_2025-03-14_342",
+    "CAT_2025-02-14_347",
+    "CAT_2026-02-13_349",
+    "CAT_2026-02-13_514",
+    "JNJ_2026-02-11_255",
+    "CAT_2026-02-13_350",
+    "CAT_2025-02-14_254",
+    "CAT_2026-02-13_254",
+    "CAT_2024-02-16_254",
+    "HD_2026-03-18_312",
+    "CAT_2024-02-16_347",
+    "CAT_2024-02-16_510",
+    "CAT_2025-02-14_509",
+    "CAT_2026-02-13_507",
+    "CAT_2025-02-14_222",
+    "CAT_2026-02-13_508",
+    "CAT_2024-02-16_253"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.6364391809889587,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-011",
+   "type": "prose",
+   "tags": [
+    "mdna_drivers",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2026-11-17_199",
+    "DIS_2026-11-17_200",
+    "DIS_2024-11-14_203",
+    "DIS_2026-11-17_221",
+    "DIS_2026-11-17_393",
+    "DIS_2025-11-13_202",
+    "DIS_2025-11-13_201",
+    "DIS_2026-11-17_198",
+    "DIS_2026-11-17_201",
+    "DIS_2024-11-14_223",
+    "WMT_2026-03-13_251",
+    "DIS_2026-11-17_226",
+    "WMT_2026-03-13_245",
+    "WMT_2026-03-13_252",
+    "VZ_2026-02-17_174",
+    "HD_2026-03-18_200",
+    "AAPL_2026-11-03_179",
+    "WMT_2026-03-13_232",
+    "DIS_2025-11-13_203",
+    "NVDA_2026-02-25_241"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-012",
+   "type": "prose",
+   "tags": [
+    "repeated_across_years",
+    "risk_factor"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2024-11-14_203",
+    "DIS_2024-11-14_120",
+    "DIS_2026-11-17_115",
+    "DIS_2026-11-17_198",
+    "WMT_2026-03-13_90",
+    "KO_2026-02-20_95",
+    "DIS_2026-11-17_139",
+    "DIS_2026-11-17_137",
+    "DIS_2026-11-17_197",
+    "DIS_2025-11-13_116",
+    "DIS_2025-11-13_199",
+    "DIS_2024-11-14_202",
+    "NVDA_2026-02-25_241",
+    "XOM_2026-02-18_42",
+    "KO_2024-02-20_133",
+    "DIS_2024-11-14_94",
+    "KO_2025-02-20_95",
+    "HD_2024-03-13_138",
+    "DIS_2024-11-14_86",
+    "JPM_2024-02-16_207"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.3333333333333333,
+    "ndcg@10": 0.5,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-013",
+   "type": "prose",
+   "tags": [
+    "market_risk",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "DIS-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2025-11-13_290",
+    "DIS_2024-11-14_298",
+    "AMZN_2024-02-02_176",
+    "DIS_2026-11-17_197",
+    "JPM_2025-02-14_180",
+    "DIS_2026-11-17_198",
+    "DIS_2024-11-14_203",
+    "DIS_2025-11-13_199",
+    "JPM_2024-02-16_184",
+    "XOM_2024-02-28_267",
+    "JPM_2024-02-16_182",
+    "NVDA_2026-02-25_241",
+    "DIS_2026-11-17_421",
+    "DIS_2025-11-13_346",
+    "JPM_2026-02-13_273",
+    "AMZN_2026-02-06_179",
+    "JPM_2025-02-14_184",
+    "JPM_2026-02-13_660",
+    "JPM_2026-02-13_588",
+    "WMT_2026-03-13_254"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-014",
+   "type": "prose",
+   "tags": [
+    "knowledge_trap",
+    "liquidity",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2025-02-27_386",
+    "UNH_2026-03-02_402",
+    "UNH_2024-02-28_381",
+    "UNH_2025-02-27_212",
+    "UNH_2024-02-28_208",
+    "UNH_2026-03-02_199",
+    "DIS_2024-11-14_466",
+    "UNH_2025-02-27_296",
+    "JNJ_2025-02-13_153",
+    "UNH_2025-02-27_381",
+    "UNH_2025-02-27_379",
+    "UNH_2025-02-27_380",
+    "UNH_2024-02-28_241",
+    "UNH_2024-02-28_376",
+    "UNH_2026-03-02_177",
+    "AMZN_2025-02-07_269",
+    "JNJ_2026-02-11_166",
+    "UNH_2024-02-28_293",
+    "JNJ_2025-02-13_410",
+    "UNH_2025-02-27_318"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.2640681225725909,
+    "budget_recall": 1.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-015",
+   "type": "prose",
+   "tags": [
+    "liquidity",
+    "mdna_drivers",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2023"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "UNH_2026-03-02_199",
+    "UNH_2024-02-28_227",
+    "UNH_2024-02-28_0",
+    "UNH_2024-02-28_187",
+    "UNH_2025-02-27_175",
+    "UNH_2025-02-27_247",
+    "UNH_2026-03-02_177",
+    "UNH_2024-02-28_208",
+    "UNH_2025-02-27_372",
+    "UNH_2024-02-28_381",
+    "UNH_2026-03-02_0",
+    "WMT_2024-03-15_253",
+    "WMT_2026-03-13_241",
+    "UNH_2024-02-28_177",
+    "UNH_2025-02-27_230",
+    "UNH_2025-02-27_0",
+    "WMT_2026-03-13_261",
+    "CAT_2024-02-16_208",
+    "UNH_2026-03-02_253",
+    "WMT_2024-03-15_274"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-016",
+   "type": "prose",
+   "tags": [
+    "repeated_across_years",
+    "risk_factor"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "UNH-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "UNH_2026-03-02_403",
+    "UNH_2024-02-28_382",
+    "UNH_2026-03-02_199",
+    "UNH_2026-03-02_177",
+    "UNH_2026-03-02_389",
+    "UNH_2025-02-27_387",
+    "UNH_2025-02-27_379",
+    "UNH_2025-02-27_175",
+    "UNH_2024-02-28_177",
+    "UNH_2025-02-27_386",
+    "JNJ_2025-02-13_151",
+    "DIS_2024-11-14_466",
+    "UNH_2026-03-02_181",
+    "UNH_2026-03-02_185",
+    "UNH_2025-02-27_214",
+    "JNJ_2025-02-13_155",
+    "HD_2025-03-21_263",
+    "UNH_2026-03-02_201",
+    "UNH_2025-02-27_381",
+    "UNH_2025-02-27_101"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-018",
+   "type": "prose",
+   "tags": [
+    "liquidity",
+    "near_miss",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2024-02-09_218",
+    "VZ_2024-02-09_473",
+    "VZ_2024-02-09_369",
+    "VZ_2024-02-09_264",
+    "VZ_2026-02-17_260",
+    "VZ_2025-02-12_426",
+    "VZ_2026-02-17_459",
+    "VZ_2024-02-09_221",
+    "VZ_2025-02-12_367",
+    "VZ_2024-02-09_423",
+    "VZ_2025-02-12_468",
+    "VZ_2025-02-12_495",
+    "VZ_2025-02-12_268",
+    "VZ_2024-02-09_370",
+    "VZ_2026-02-17_460",
+    "VZ_2026-02-17_357",
+    "VZ_2025-02-12_296",
+    "VZ_2026-02-17_359",
+    "VZ_2026-02-17_287",
+    "VZ_2026-02-17_261"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-019",
+   "type": "prose",
+   "tags": [
+    "legal_proceedings"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2024-02-09_473",
+    "VZ_2026-02-17_471",
+    "VZ_2025-02-12_479",
+    "VZ_2024-02-09_370",
+    "VZ_2024-02-09_133",
+    "VZ_2025-02-12_138",
+    "VZ_2024-02-09_265",
+    "VZ_2026-02-17_460",
+    "VZ_2025-02-12_269",
+    "VZ_2026-02-17_459",
+    "VZ_2026-02-17_357",
+    "VZ_2026-02-17_129",
+    "VZ_2024-02-09_199",
+    "VZ_2024-02-09_217",
+    "VZ_2024-02-09_498",
+    "VZ_2025-02-12_474",
+    "VZ_2024-02-09_423",
+    "VZ_2024-02-09_529",
+    "VZ_2024-02-09_116",
+    "VZ_2024-02-09_237"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-021",
+   "type": "prose",
+   "tags": [
+    "business",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "VZ-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "VZ_2025-02-12_141",
+    "VZ_2025-02-12_369",
+    "VZ_2024-02-09_136",
+    "VZ_2026-02-17_260",
+    "VZ_2024-02-09_370",
+    "VZ_2026-02-17_132",
+    "VZ_2025-02-12_270",
+    "VZ_2024-02-09_295",
+    "VZ_2024-02-09_265",
+    "VZ_2025-02-12_223",
+    "VZ_2025-02-12_495",
+    "VZ_2026-02-17_357",
+    "VZ_2026-02-17_355",
+    "VZ_2026-02-17_359",
+    "VZ_2024-02-09_526",
+    "VZ_2026-02-17_523",
+    "VZ_2026-02-17_133",
+    "VZ_2024-02-09_525",
+    "VZ_2025-02-12_534",
+    "VZ_2026-02-17_261"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-022",
+   "type": "prose",
+   "tags": [
+    "legal_proceedings",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2025-03-21_180",
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_243",
+    "HD_2026-03-18_231",
+    "HD_2026-03-18_243",
+    "HD_2026-03-18_184",
+    "HD_2026-03-18_246",
+    "HD_2025-03-21_226",
+    "HD_2025-03-21_239",
+    "HD_2026-03-18_242",
+    "HD_2026-03-18_241",
+    "HD_2026-03-18_240",
+    "HD_2026-03-18_0",
+    "HD_2026-03-18_362",
+    "HD_2024-03-13_227",
+    "HD_2024-03-13_358",
+    "HD_2026-03-18_392",
+    "HD_2024-03-13_220",
+    "HD_2025-03-21_0",
+    "HD_2025-03-21_388"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.16666666666666666,
+    "ndcg@10": 0.3562071871080222,
+    "budget_recall": 1.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-023",
+   "type": "prose",
+   "tags": [
+    "legal_proceedings"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2025-03-21_180",
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_243",
+    "HD_2024-03-13_225",
+    "HD_2024-03-13_358",
+    "HD_2025-03-21_388",
+    "HD_2026-03-18_0",
+    "HD_2025-03-21_0",
+    "WMT_2024-03-15_221",
+    "HD_2026-03-18_246",
+    "HD_2026-03-18_51",
+    "HD_2024-03-13_0",
+    "HD_2026-03-18_231",
+    "HD_2026-03-18_238",
+    "HD_2025-03-21_356",
+    "WMT_2026-03-13_211",
+    "HD_2025-03-21_226",
+    "HD_2026-03-18_362",
+    "WMT_2025-03-14_217",
+    "HD_2024-03-13_231"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-024",
+   "type": "prose",
+   "tags": [
+    "accounting",
+    "mdna_drivers",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "HD-FY2024"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "HD_2025-03-21_243",
+    "HD_2025-03-21_239",
+    "HD_2026-03-18_246",
+    "HD_2025-03-21_235",
+    "HD_2025-03-21_240",
+    "HD_2024-03-13_28",
+    "HD_2024-03-13_358",
+    "HD_2026-03-18_200",
+    "HD_2026-03-18_241",
+    "HD_2025-03-21_238",
+    "HD_2026-03-18_242",
+    "HD_2025-03-21_388",
+    "HD_2024-03-13_225",
+    "HD_2026-03-18_243",
+    "HD_2026-03-18_201",
+    "HD_2026-03-18_240",
+    "HD_2024-03-13_231",
+    "HD_2025-03-21_189",
+    "HD_2024-03-13_229",
+    "HD_2025-03-21_34"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-025",
+   "type": "prose",
+   "tags": [
+    "capital_return",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JPM_2025-02-14_248",
+    "JPM_2024-02-16_247",
+    "JPM_2025-02-14_1178",
+    "JPM_2025-02-14_286",
+    "JPM_2025-02-14_243",
+    "JPM_2025-02-14_282",
+    "JPM_2025-02-14_464",
+    "JPM_2024-02-16_746",
+    "JPM_2024-02-16_279",
+    "JPM_2026-02-13_224",
+    "JPM_2024-02-16_229",
+    "JPM_2025-02-14_741",
+    "JPM_2025-02-14_297",
+    "JPM_2025-02-14_275",
+    "JPM_2025-02-14_29",
+    "JPM_2026-02-13_257",
+    "JPM_2024-02-16_284",
+    "JPM_2025-02-14_1062",
+    "JPM_2025-02-14_747",
+    "JPM_2026-02-13_1262"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-026",
+   "type": "prose",
+   "tags": [
+    "capital_return",
+    "knowledge_trap",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JPM-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2026-03-18_211",
+    "HD_2025-03-21_206",
+    "JPM_2026-02-13_258",
+    "JPM_2024-02-16_280",
+    "VZ_2026-02-17_223",
+    "JPM_2025-02-14_1178",
+    "HD_2025-03-21_323",
+    "HD_2024-03-13_205",
+    "JPM_2026-02-13_264",
+    "JPM_2024-02-16_746",
+    "JPM_2025-02-14_243",
+    "JPM_2025-02-14_248",
+    "WMT_2026-03-13_271",
+    "JPM_2026-02-13_1151",
+    "JPM_2025-02-14_464",
+    "JPM_2024-02-16_247",
+    "JPM_2024-02-16_1214",
+    "JPM_2025-02-14_1185",
+    "JPM_2026-02-13_1265",
+    "UNH_2026-03-02_172"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 4,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-027",
+   "type": "prose",
+   "tags": [
+    "legal_proceedings",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "WMT-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "WMT_2025-03-14_214",
+    "WMT_2026-03-13_385",
+    "WMT_2025-03-14_395",
+    "WMT_2024-03-15_408",
+    "WMT_2024-03-15_211",
+    "WMT_2024-03-15_215",
+    "WMT_2024-03-15_209",
+    "WMT_2025-03-14_391",
+    "JNJ_2025-02-13_368",
+    "WMT_2024-03-15_212",
+    "JNJ_2026-02-11_368",
+    "WMT_2024-03-15_399",
+    "WMT_2025-03-14_215",
+    "WMT_2025-03-14_394",
+    "WMT_2024-03-15_409",
+    "WMT_2024-03-15_407",
+    "WMT_2026-03-13_313",
+    "WMT_2024-03-15_213",
+    "WMT_2025-03-14_0",
+    "WMT_2026-03-13_434"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.3333333333333333,
+    "ndcg@10": 0.3065735963827292,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-028",
+   "type": "prose",
+   "tags": [
+    "capital_return",
+    "knowledge_trap",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2026-02-25_311",
+    "NVDA_2026-02-25_292",
+    "NVDA_2025-02-26_299",
+    "NVDA_2025-02-26_318",
+    "NVDA_2025-02-26_397",
+    "NVDA_2025-02-26_5",
+    "NVDA_2026-02-25_366",
+    "NVDA_2024-02-21_310",
+    "NVDA_2024-02-21_400",
+    "NVDA_2026-02-25_5",
+    "NVDA_2024-02-21_291",
+    "NVDA_2025-02-26_350",
+    "NVDA_2026-02-25_306",
+    "NVDA_2024-02-21_394",
+    "NVDA_2025-02-26_315",
+    "NVDA_2024-02-21_5",
+    "NVDA_2026-02-25_0",
+    "NVDA_2025-02-26_313",
+    "NVDA_2024-02-21_350",
+    "NVDA_2026-02-25_231"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-029",
+   "type": "prose",
+   "tags": [
+    "near_miss",
+    "risk_factor"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2024-02-21_240",
+    "NVDA_2026-02-25_235",
+    "NVDA_2024-02-21_241",
+    "NVDA_2026-02-25_45",
+    "NVDA_2026-02-25_393",
+    "NVDA_2026-02-25_103",
+    "NVDA_2026-02-25_47",
+    "NVDA_2024-02-21_111",
+    "NVDA_2025-02-26_175",
+    "NVDA_2026-02-25_234",
+    "NVDA_2024-02-21_171",
+    "NVDA_2025-02-26_103",
+    "NVDA_2024-02-21_97",
+    "NVDA_2024-02-21_226",
+    "NVDA_2026-02-25_170",
+    "NVDA_2026-02-25_185",
+    "NVDA_2024-02-21_96",
+    "NVDA_2026-02-25_38",
+    "NVDA_2024-02-21_242",
+    "NVDA_2025-02-26_45"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6052602440527057,
+    "budget_recall": 1.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-030",
+   "type": "prose",
+   "tags": [
+    "cybersecurity"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "NVDA-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "NVDA_2025-02-26_0",
+    "NVDA_2024-02-21_0",
+    "NVDA_2026-02-25_0",
+    "NVDA_2026-02-25_311",
+    "NVDA_2026-02-25_47",
+    "NVDA_2025-02-26_350",
+    "NVDA_2026-02-25_234",
+    "NVDA_2024-02-21_409",
+    "NVDA_2024-02-21_240",
+    "NVDA_2026-02-25_407",
+    "NVDA_2025-02-26_417",
+    "NVDA_2024-02-21_242",
+    "NVDA_2025-02-26_375",
+    "NVDA_2026-02-25_368",
+    "NVDA_2024-02-21_410",
+    "NVDA_2025-02-26_379",
+    "NVDA_2024-02-21_310",
+    "NVDA_2024-02-21_227",
+    "NVDA_2024-02-21_88",
+    "NVDA_2026-02-25_86"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-031",
+   "type": "prose",
+   "tags": [
+    "near_miss",
+    "properties"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2026-02-18_110",
+    "XOM_2024-02-28_100",
+    "XOM_2025-02-19_105",
+    "XOM_2024-02-28_263",
+    "XOM_2024-02-28_224",
+    "XOM_2024-02-28_488",
+    "XOM_2024-02-28_101",
+    "XOM_2026-02-18_111",
+    "XOM_2024-02-28_447",
+    "XOM_2025-02-19_106",
+    "XOM_2024-02-28_446",
+    "XOM_2025-02-19_287",
+    "XOM_2025-02-19_31",
+    "XOM_2025-02-19_469",
+    "XOM_2024-02-28_140",
+    "XOM_2024-02-28_481",
+    "XOM_2024-02-28_31",
+    "XOM_2025-02-19_231",
+    "XOM_2026-02-18_220",
+    "XOM_2024-02-28_218"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.3333333333333333,
+    "budget_recall": 0.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-032",
+   "type": "prose",
+   "tags": [
+    "human_capital",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_218",
+    "XOM_2024-02-28_263",
+    "XOM_2024-02-28_446",
+    "XOM_2024-02-28_31",
+    "XOM_2024-02-28_488",
+    "XOM_2025-02-19_284",
+    "XOM_2024-02-28_273",
+    "XOM_2025-02-19_414",
+    "XOM_2026-02-18_271",
+    "XOM_2025-02-19_283",
+    "XOM_2024-02-28_312",
+    "XOM_2026-02-18_417",
+    "XOM_2025-02-19_324",
+    "XOM_2024-02-28_491",
+    "XOM_2024-02-28_264",
+    "XOM_2025-02-19_287",
+    "XOM_2026-02-18_500",
+    "XOM_2025-02-19_31",
+    "XOM_2025-02-19_0",
+    "WMT_2025-03-14_383"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-033",
+   "type": "prose",
+   "tags": [
+    "accounting",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2024-02-28_263",
+    "XOM_2024-02-28_398",
+    "JNJ_2026-02-11_159",
+    "XOM_2025-02-19_414",
+    "XOM_2024-02-28_264",
+    "XOM_2024-02-28_140",
+    "JNJ_2024-02-16_171",
+    "XOM_2026-02-18_417",
+    "JNJ_2026-02-11_177",
+    "XOM_2025-02-19_264",
+    "KO_2024-02-20_485",
+    "XOM_2025-02-19_283",
+    "XOM_2024-02-28_369",
+    "XOM_2024-02-28_397",
+    "XOM_2024-02-28_481",
+    "DIS_2026-11-17_417",
+    "XOM_2024-02-28_442",
+    "DIS_2026-11-17_234",
+    "VZ_2026-02-17_214",
+    "VZ_2026-02-17_399"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-034",
+   "type": "prose",
+   "tags": [
+    "cybersecurity",
+    "governance",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "XOM-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "XOM_2026-02-18_0",
+    "XOM_2025-02-19_142",
+    "XOM_2024-02-28_0",
+    "XOM_2026-02-18_129",
+    "XOM_2025-02-19_0",
+    "XOM_2025-02-19_141",
+    "XOM_2026-02-18_130",
+    "XOM_2024-02-28_136",
+    "XOM_2024-02-28_72",
+    "XOM_2026-02-18_128",
+    "HD_2026-03-18_176",
+    "NVDA_2024-02-21_395",
+    "XOM_2026-02-18_417",
+    "XOM_2025-02-19_279",
+    "XOM_2024-02-28_404",
+    "XOM_2025-02-19_137",
+    "XOM_2024-02-28_140",
+    "XOM_2024-02-28_263",
+    "XOM_2025-02-19_422",
+    "XOM_2025-02-19_284"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 0.6,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-035",
+   "type": "prose",
+   "tags": [
+    "market_risk",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2024",
+     "AMZN-FY2025"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "AMZN_2026-02-06_158",
+    "AMZN_2026-02-06_184",
+    "AMZN_2024-02-02_176",
+    "AMZN_2026-02-06_167",
+    "WMT_2026-03-13_254",
+    "AMZN_2024-02-02_152",
+    "AMZN_2026-02-06_157",
+    "AMZN_2025-02-07_153",
+    "AMZN_2025-02-07_152",
+    "JNJ_2026-02-11_137",
+    "AMZN_2024-02-02_153",
+    "AAPL_2025-10-31_148",
+    "WMT_2024-03-15_267",
+    "WMT_2025-03-14_252",
+    "WMT_2026-03-13_244",
+    "AMZN_2024-02-02_181",
+    "AMZN_2025-02-07_182",
+    "AMZN_2026-02-06_170",
+    "JNJ_2026-02-11_90",
+    "AMZN_2025-02-07_176"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.4,
+    "relevant_in_index": 2,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-036",
+   "type": "prose",
+   "tags": [
+    "cybersecurity",
+    "governance",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AMZN-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2024-11-14_184",
+    "AMZN_2025-02-07_115",
+    "AMZN_2026-02-06_119",
+    "MSFT_2024-07-30_213",
+    "MSFT_2025-07-30_185",
+    "MSFT_2026-07-29_190",
+    "HD_2025-03-21_171",
+    "HD_2024-03-13_172",
+    "AMZN_2024-02-02_115",
+    "AMZN_2024-02-02_116",
+    "AMZN_2024-02-02_117",
+    "AMZN_2025-02-07_117",
+    "AMZN_2026-02-06_121",
+    "DIS_2026-11-17_182",
+    "HD_2026-03-18_176",
+    "AMZN_2024-02-02_331",
+    "HD_2024-03-13_173",
+    "AMZN_2026-02-06_5",
+    "AMZN_2024-02-02_5",
+    "VZ_2025-02-12_133"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.1,
+    "ndcg@10": 0.2890648263178879,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-037",
+   "type": "prose",
+   "tags": [
+    "liquidity",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2025"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "HD_2026-03-18_302",
+    "JNJ_2026-02-11_159",
+    "WMT_2025-03-14_275",
+    "HD_2026-03-18_193",
+    "WMT_2024-03-15_282",
+    "JNJ_2026-02-11_275",
+    "HD_2024-03-13_280",
+    "CAT_2026-02-13_208",
+    "WMT_2024-03-15_301",
+    "HD_2026-03-18_214",
+    "JPM_2026-02-13_1009",
+    "WMT_2026-03-13_268",
+    "KO_2026-02-20_497",
+    "KO_2026-02-20_356",
+    "JNJ_2026-02-11_178",
+    "HD_2026-03-18_300",
+    "WMT_2026-03-13_372",
+    "MSFT_2025-07-30_5",
+    "WMT_2025-03-14_380",
+    "JNJ_2024-02-16_297"
+   ],
+   "metrics": {
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "complete@5": 1.0,
+    "precision@5": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.2960819109658652,
+    "budget_recall": 1.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.8,
+    "relevant_in_index": 3,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-038",
+   "type": "prose",
+   "tags": [
+    "knowledge_trap",
+    "near_miss",
+    "risk_factor"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2023"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "JNJ_2025-02-13_213",
+    "JNJ_2026-02-11_306",
+    "JNJ_2026-02-11_246",
+    "JNJ_2025-02-13_467",
+    "JNJ_2026-02-11_467",
+    "JNJ_2024-02-16_463",
+    "JNJ_2024-02-16_336",
+    "JNJ_2024-02-16_466",
+    "JNJ_2025-02-13_470",
+    "JNJ_2026-02-11_470",
+    "JNJ_2025-02-13_403",
+    "JNJ_2025-02-13_469",
+    "JNJ_2024-02-16_165",
+    "JNJ_2026-02-11_471",
+    "JNJ_2026-02-11_469",
+    "JNJ_2025-02-13_166",
+    "JNJ_2026-02-11_421",
+    "JNJ_2024-02-16_419",
+    "JNJ_2025-02-13_442",
+    "JNJ_2025-02-13_346"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 5,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-039",
+   "type": "prose",
+   "tags": [
+    "mdna_drivers",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "JNJ-FY2023"
+    ],
+    "comparison": true
+   },
+   "returned": [
+    "WMT_2026-03-13_244",
+    "XOM_2025-02-19_224",
+    "WMT_2024-03-15_264",
+    "XOM_2024-02-28_214",
+    "WMT_2024-03-15_259",
+    "HD_2026-03-18_200",
+    "WMT_2026-03-13_254",
+    "HD_2024-03-13_199",
+    "WMT_2026-03-13_245",
+    "WMT_2024-03-15_265",
+    "HD_2024-03-13_91",
+    "JNJ_2024-02-16_419",
+    "CAT_2026-02-13_172",
+    "WMT_2025-03-14_240",
+    "VZ_2026-02-17_144",
+    "WMT_2025-03-14_253",
+    "JNJ_2024-02-16_186",
+    "WMT_2024-03-15_262",
+    "JNJ_2024-02-16_202",
+    "WMT_2025-03-14_252"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-040",
+   "type": "prose",
+   "tags": [
+    "cybersecurity",
+    "repeated_across_years",
+    "risk_factor"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "MSFT-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "MSFT_2024-07-30_136",
+    "MSFT_2025-07-30_112",
+    "JPM_2025-02-14_163",
+    "JPM_2025-02-14_155",
+    "NVDA_2025-02-26_99",
+    "VZ_2024-02-09_92",
+    "MSFT_2026-07-29_108",
+    "KO_2025-02-20_172",
+    "MSFT_2025-07-30_118",
+    "KO_2026-02-20_172",
+    "MSFT_2024-07-30_142",
+    "NVDA_2026-02-25_91",
+    "WMT_2024-03-15_129",
+    "NVDA_2025-02-26_132",
+    "HD_2025-03-21_110",
+    "WMT_2026-03-13_125",
+    "JNJ_2026-02-11_107",
+    "JPM_2026-02-13_154",
+    "JNJ_2024-02-16_99",
+    "MSFT_2026-07-29_117"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-041",
+   "type": "prose",
+   "tags": [
+    "accounting_policy",
+    "near_miss"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2026"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "DIS_2025-11-13_517",
+    "NVDA_2025-02-26_348",
+    "DIS_2024-11-14_525",
+    "MSFT_2025-07-30_314",
+    "NVDA_2024-02-21_341",
+    "AAPL_2024-11-01_150",
+    "CAT_2026-02-13_316",
+    "AAPL_2025-10-31_153",
+    "CAT_2025-02-14_316",
+    "AAPL_2026-11-03_181",
+    "DIS_2024-11-14_526",
+    "WMT_2025-03-14_352",
+    "DIS_2026-11-17_497",
+    "KO_2026-02-20_428",
+    "AAPL_2025-10-31_160",
+    "AAPL_2026-11-03_234",
+    "CAT_2024-02-16_315",
+    "MSFT_2024-07-30_349",
+    "AAPL_2024-11-01_225",
+    "VZ_2024-02-09_352"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 0.0,
+    "wrong_filing@5": 1.0,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  },
+  {
+   "id": "test-prose-042",
+   "type": "prose",
+   "tags": [
+    "cybersecurity",
+    "human_capital",
+    "repeated_across_years"
+   ],
+   "scope": {
+    "decision": "ok",
+    "reason": null,
+    "filing_ids": [
+     "AAPL-FY2024"
+    ],
+    "comparison": false
+   },
+   "returned": [
+    "AAPL_2024-11-01_150",
+    "AAPL_2024-11-01_144",
+    "AAPL_2025-10-31_153",
+    "AAPL_2024-11-01_131",
+    "AAPL_2024-11-01_165",
+    "AAPL_2024-11-01_145",
+    "AAPL_2026-11-03_181",
+    "DIS_2024-11-14_184",
+    "AAPL_2026-11-03_254",
+    "AAPL_2025-10-31_145",
+    "NVDA_2024-02-21_239",
+    "AAPL_2024-11-01_260",
+    "AAPL_2024-11-01_181",
+    "AAPL_2025-10-31_216",
+    "AAPL_2024-11-01_142",
+    "AAPL_2024-11-01_148",
+    "AAPL_2025-10-31_48",
+    "AAPL_2026-11-03_178",
+    "AAPL_2024-11-01_140",
+    "AAPL_2025-10-31_224"
+   ],
+   "metrics": {
+    "hit@5": 0.0,
+    "recall@5": 0.0,
+    "complete@5": 0.0,
+    "precision@5": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "budget_recall": 0.0,
+    "section_recall@5": 1.0,
+    "wrong_filing@5": 0.2,
+    "relevant_in_index": 1,
+    "unsatisfiable_groups": 0
+   }
+  }
+ ]
+}
