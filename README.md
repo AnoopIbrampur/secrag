@@ -4,166 +4,162 @@
 ![python](https://img.shields.io/badge/python-3.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-A question-answering system over real SEC 10-K filings that cites its sources and
-ships with an evaluation harness I can defend line by line.
+Ask a question about a company's annual report and get an answer that cites the exact table row or
+sentence it came from, or a refusal that says why.
 
-**[Try the search demo →](https://anoopibrampur.github.io/secrag/)** Retrieval over all six
-filings, running in your browser with the same embedding model, next to the stored answers
-and scores from the latest eval run. Generation needs a Gemini key, so the demo doesn't
-generate new answers.
+Search over filings fails quietly. Every 10-K has a "Total assets" row, so a system can fetch the right
+row from the wrong company or year and answer with confidence. This project measures how often that
+happens on 42 SEC filings, fixes what the measurements point to, and reports what did not work.
 
-Most RAG demos stop at "look, it answers questions." The part that matters in
-production is whether retrieval finds the right passage and whether the answer is
-grounded in it, so this repo measures both. Ask a
-question, get an answer with inline `[n]` citations that link back to the exact
-filing and section, and run the eval harness to see retrieval precision, answer
-faithfulness, and latency on a labeled question set.
+**[Open the demo](https://anoopibrampur.github.io/secrag/)**: recorded answers with their evidence, plus
+live search in your browser. No key or sign-up.
 
-![Evaluation results](docs/eval.png)
+![Demo: a question, its cited answer, and the highlighted source row](docs/demo.png)
 
 ## Results
 
-Evaluated on labeled questions, each tagged with the filing chunk that contains
-the answer, so retrieval can be scored against ground truth. These are the numbers
-from the latest eval run, the same run the [live demo](https://anoopibrampur.github.io/secrag/)
-shows. The sample is small (see the note under the table), but every number is
-reproducible from `eval/run_eval.py`.
+On 144 locked questions, run once after the design was fixed:
 
-| Metric | Value | Reading |
-|---|---|---|
-| `hit@5` (exact gold chunk) | 0.46 | the exact labeled chunk lands in the top 5 |
-| `soft hit@5` (gold section) | **0.91** | the right filing + section lands in the top 5 |
-| `faithfulness` | **0.82** | answers stay grounded in the retrieved text |
-| `correctness` | 0.73 | answer matches the gold answer |
-| retrieval latency (p50 / p95) | **112 ms** / 187 ms | local embeddings, no API round-trip |
-| total latency (p50 / p95) | 2.0 s / 13.9 s | generation dominates |
+| | Original | Final | n |
+|---|---|---|---|
+| **Questions handled correctly** | 35.4% | **66.7%** | 144 |
+| All needed evidence in the top 5 passages | 22.8% | **55.3%** | 114 |
+| Top-5 passages from the wrong filing | 50.2% | **0.4%** | 114 |
+| Answerable questions refused (lower is better) | 59.6% | **30.7%** | 114 |
+| Unanswerable questions refused | 100% | 100% | 24 |
+| Median time per question, local 9B model | 25.6 s | 15.1 s | 144 |
 
-The gap between `hit@5` (0.46) and `soft hit@5` (0.91) is the interesting part.
-The retriever reliably finds the right section of the right filing; it just
-often returns a neighboring chunk rather than the one exact chunk a question was
-written from, because adjacent chunks in a section overlap and look almost
-identical to the embedder. So `soft hit@5` is the fairer read of retrieval, and
-the clearest lever for lifting answer correctness is chunk granularity (or hybrid
-lexical and dense retrieval) rather than more prompt tuning. Faithfulness at 0.82
-means the judge found unsupported claims in about 2 of the 11 answers, so the
-grounding prompt mostly, but not always, keeps the model to the retrieved text.
+The gain in correct questions is 31 points (95% interval 22 to 40; exact McNemar p < 0.001). The final
+system fixed 50 questions the original got wrong and broke 5. On the five companies never used in
+development it scored 56% against 23% (n=43).
 
-> **On sample size.** This run scored 11 of the 17 labeled questions; the other 6
-> were skipped when their API calls failed, because Google's Gemini free tier caps
-> usage at 20 requests/day/model and a full pass needs three calls per question
-> (answer + two judges). The harness itself runs at any N: point it at a larger
-> labeled set, or spread the answer/faithfulness/correctness calls across separate
-> models, and it scales. The methodology is the deliverable, and the numbers
-> refresh with one command.
+![Correct questions by type, original against final](docs/results.png)
+
+**Search is the bottleneck.** When the evidence was in the top 5, the final system was right on 60 of 63
+questions. All 35 of its unneeded refusals came when it was not.
 
 ## How it works
 
+```mermaid
+flowchart LR
+    subgraph Offline
+        A[SEC EDGAR<br/>42 10-Ks, hashed manifest] --> B[Parser<br/>table rows keep labels, years, units]
+        B --> C[Chunks with a<br/>company / year / section header]
+        C --> D[(Exact vector index<br/>bge-small, local)]
+    end
+    Q[Question] --> S{Scope check<br/>company and year}
+    S -- not in the corpus --> R[Refuse, with reason]
+    S -- no company named --> K[Ask which company]
+    S -- ok --> F[Search only the<br/>matching filings]
+    D --> F
+    F --> L[Language model<br/>claims + citations as JSON]
+    L --> V{Check each claim<br/>against its cited passage}
+    V -- figure, year or company<br/>not in the passage --> X[Drop the claim]
+    V -- ok --> O[Answer with evidence]
+    X -- nothing left --> R
 ```
-SEC EDGAR API ─▶ ingest ─▶ section-aware ─▶ local embeddings ─▶ Chroma
- (public, no key)  (iXBRL    chunking         (bge-small,         (vector
-                    strip)   (10-K Items)      no API key)         index)
-                                                                     │
-                                               query ────────────────┤
-                                                 │                    ▼
-                                           local embed ─▶ top-k chunks ─▶ Gemini ─▶ answer
-                                                                           (grounded   + [n]
-                                                                            + cited)   citations
-```
 
-A few decisions worth calling out:
+- **Filter before searching.** The question's company and year pick the filings; search ranks only
+  inside them.
+- **Label every chunk.** A table without its company and year looks the same in 42 filings. The
+  header fixed that and was the largest single retrieval gain.
+- **Check claims in code, not with a second model.** Each figure, year and company in a claim must be
+  in the passage it cites, allowing for scale and rounding. Claims that fail are dropped and shown.
+  This proves the figure is in the passage. It does not prove the sentence reads the passage correctly.
+- **No vector database.** Search is an exact matrix product over the filtered chunks. At this size an
+  approximate index would add a dependency and lose accuracy.
 
-- **Embeddings run locally** (`sentence-transformers`, `bge-small-en-v1.5`), so
-  retrieval costs nothing per query and needs no key. Generation is the only
-  hosted piece, behind `secrag/llm.py`, so swapping the provider is a one-file
-  change.
-- **iXBRL-aware extraction.** Modern 10-Ks interleave readable prose with
-  machine-readable XBRL tags. A naive HTML strip dumps thousands of lines of tag
-  soup into the text; the extractor drops the hidden XBRL context but keeps the
-  inline tags that wrap reported figures, so dollar amounts survive. This is
-  covered by a unit test.
-- **Section-aware chunking.** Chunks carry the 10-K Item they came from (Item 1A
-  Risk Factors, Item 7 MD&A, ...), which is what makes citations specific and
-  retrieval scoreable.
+More: [design](docs/design.md), [case study](docs/case-study.md).
 
-## Stack
+## How it was tested
 
-| Layer | Choice |
-|---|---|
-| Corpus | SEC 10-K via the public EDGAR API |
-| Parsing | BeautifulSoup, inline-XBRL aware |
-| Embeddings | `sentence-transformers` (bge-small, local) |
-| Vector store | Chroma (persistent, cosine) |
-| Generation | Google Gemini (`gemini-2.5-flash-lite`, free tier) |
-| API | FastAPI + Uvicorn |
-| Frontend | single-page HTML/JS |
-| Eval judge | Gemini (LLM-as-judge) |
-| Packaging | Docker / docker-compose |
+- **220 questions** over 14 companies and three fiscal years: 76 for development, 144 locked. The files
+  were hashed and committed before any system was scored, and CI fails if they change.
+- **Gold figures come from the XBRL tags** in the filings, not from a language model.
+- **Five companies appear only in the locked split**, so the filter and parser cannot be tuned to them.
+- **The original system ran on the same questions, filings and language model.**
+- Rules and measures were [written down first](docs/test-protocol.md). The locked split ran once.
 
-## Quickstart
+**Who wrote the questions.** Prose questions were drafted by a language model and checked by a second
+model that answered them without seeing the draft answer. Written-text answers are graded by Gemini.
+No person has reviewed the full set. The 37 written-text verdicts on the locked split were read by hand after
+grading, and none were changed.
+
+## What did not work
+
+- **Better table parsing alone made search worse** (complete evidence 25% to 10% on dev). Clean tables from
+  42 filings look alike until each one carries its company and year.
+- **A reranker** added about 200 ms and did not improve results. **Keyword search (BM25)** helped too little to
+  tell apart from noise. Neither ships.
+- **Dropping company names from the query after filtering** was a reasonable idea and lowered accuracy.
+- **Comparing two companies** still mostly fails: 1 of 8 locked questions. One answer said Coca-Cola's
+  operating income beat Verizon's, because it used the figure for one Verizon segment.
+- **Two grading prompts** were wrong before any test answer was graded. One passed answers that said
+  the information was missing. Reading its verdicts by hand caught it.
+
+All 18 search configurations are in [docs/ablations.md](docs/ablations.md).
+
+## Run it
+
+Needs Python 3.13. No key is required: without one, the app returns the best passages instead of a
+written answer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # add a free GEMINI_API_KEY (aistudio.google.com/apikey)
+cp .env.example .env
 export PYTHONPATH=src
-
-python -m secrag.ingest AAPL MSFT NVDA AMZN JPM XOM   # download 10-Ks (no key)
-python -m secrag.index build                          # chunk + embed + index (no key)
-python -m secrag.index query "What are NVIDIA's competitive risks?"   # retrieval only, no key
-
-uvicorn secrag.api:app --reload    # http://localhost:8000
-# or
-docker compose up --build
+python -m secrag.corpus sync                 # downloads 42 filings from the SEC, checks their hashes
+python -m secrag.store build --variant v2h   # builds the search index
+uvicorn secrag.api:app --port 8000           # http://localhost:8000
 ```
 
-Only `GEMINI_API_KEY` is required, and only for answer generation and the eval
-judge. Ingestion, chunking, embeddings, and retrieval all run with no key.
+Set `SEC_USER_AGENT` in `.env` to your own contact first; the SEC requires it. For written answers, set
+`LLM_PROVIDER=ollama` with `ollama pull qwen3.5:9b` (the tested setup), or add a free Gemini key.
 
-## Evaluation
+Try it in seconds with a small invented corpus:
 
 ```bash
-cd eval
-# 1. Draft candidate Q&A from indexed chunks (then review them):
-PYTHONPATH=../src python build_questions.py --n 30
-#    review questions.candidates.jsonl, fix/drop rows, set verified=true,
-#    rename to questions.jsonl
-# 2. Score retrieval, faithfulness, correctness, and latency:
-PYTHONPATH=../src python run_eval.py --questions questions.jsonl --k 5
-# 3. Redraw the figure:
-PYTHONPATH=../src python plot_results.py
+SECRAG_FIXTURES=1 docker compose up --build
 ```
 
-**Metrics.** Retrieval is scored against the gold chunk each question was written
-from: `hit@k`, `precision@k`, `recall@k`, `MRR`, plus `soft hit@k` (gold chunk
-*or* same filing+section, which tolerates the chunk-overlap effect above). Answer
-quality uses an LLM judge: `faithfulness` (is every claim supported by the
-retrieved context?) and `correctness` (does the answer match the gold answer?).
-Latency is reported as p50/p95, split into retrieval and generation.
+### Reproduce the evaluation
 
-The labeled questions are bootstrapped: Gemini drafts a question and gold answer
-from a sampled chunk, then they get reviewed and the weak ones dropped. That is
-why each question already knows its gold chunk for retrieval scoring.
+```bash
+python eval/bench/freeze.py --check
+python -m secrag.store build --variant v1
+python -m eval.bench.run_retrieval --split dev --configs baseline,dense_filter   # about 30 s
+python -m eval.bench.run_answers --system final --split dev                      # about 25 min, Ollama
+python -m eval.bench.score_answers --split dev
+pytest -q
+```
 
-## Honest limitations
+Raw answers, per-question scores and judge verdicts are in [`eval/results`](eval/results).
 
-- **Small, skewed sample.** The committed eval set is modest and over-weights
-  JPMorgan, because random chunk sampling follows corpus size and JPM's 10-K is
-  by far the largest. A production run wants a balanced, larger set.
-- **LLM-as-judge is a proxy.** Faithfulness and correctness come from a model,
-  not a human. `results.json` keeps the per-question `unsupported_claims` so the
-  judgments can be spot-checked.
-- **Demo corpus.** Six filings here; scaling to thousands is more tickers through
-  `ingest` (respecting EDGAR's ~10 req/s limit).
+## API
 
-## Demo site
+`POST /api/query` returns `status` (`answered`, `abstained`, `needs_clarification`), the reason, claims
+with citations, dropped claims, sources, assumptions and timings. Errors have typed codes. `/health` says
+the process is up, `/ready` says it can answer, `/api/corpus` lists the filings. Requests are size-limited
+and rate-limited, and question text is not logged by default.
 
-`python -m secrag.site` exports the built index to `site/`: chunk text and citation
-metadata in `chunks.json`, embeddings as int8 in `vectors.bin` (same top-5 as full
-precision 97% of the time on 200 sampled queries), and the latest `eval/results.json`
-in `meta.json`. `site/index.html` embeds the query in the browser with transformers.js
-and ranks by dot product, falling back to keyword matching if the model can't load.
-`.github/workflows/pages.yml` publishes `site/` to GitHub Pages.
+## Limits
+
+- **One question in three is still handled wrongly**, mostly by refusing (35) and sometimes by a wrong
+  answer (13 of 79 answers given). Check the cited row before using a figure.
+- The claim check proves a figure is in the cited passage, not that it is the figure asked for.
+- Small groups: 8 company comparisons, 14 year comparisons, 6 questions with no stated year.
+- Questions follow templates or were drafted by a model, so real users will ask messier ones.
+- Rounded answers count as wrong below three significant digits, for both systems.
+- Times are from one Apple M4 laptop in normal use, one question at a time.
+- 14 large US companies. The company list and period rules would need work for smaller filers.
+
+## History
+
+The first version covered six filings and 17 questions. Its headline, 0.91 section-level retrieval, turned
+out to be close to what random chunks of the right company score (0.83). Its numbers and the audit
+are kept in [docs/baseline](docs/baseline/README.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Filings are public documents from SEC EDGAR.

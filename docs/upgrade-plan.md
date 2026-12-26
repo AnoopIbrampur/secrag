@@ -13,9 +13,9 @@ Starting point and evidence: [baseline report](baseline/README.md).
 | 5 | Retrieval ablations | one change at a time on dev, paired confidence intervals, latency; failures recorded | done: [results](ablations.md) |
 | 6 | Grounding | invented citation IDs never reach the user as valid; wrong-period and missing-company questions refused before generation | code and tests done; measured in 9 |
 | 7 | API | typed errors, readiness separate from liveness, offline mode, tests without network | code and tests done, Docker smoke test in CI |
-| 8 | Demo | cited answer with exact evidence, refusal reasons, recorded answers labeled as recorded | not started |
-| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | not started |
-| 10 | Docs | every number traces to a saved result file | not started |
+| 8 | Demo | cited answer with exact evidence, refusal reasons, recorded answers labeled as recorded | done |
+| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | done: 35.4% to 66.7% of 144 questions, [protocol](test-protocol.md) |
+| 10 | Docs | every number traces to a saved result file | done |
 
 ## Decisions
 

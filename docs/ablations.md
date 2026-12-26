@@ -4,8 +4,8 @@
 filter.** All evidence reached the top 5 on 39 of 61 questions, against 15 of 61 for the original
 system (0.639 vs 0.246, +0.393 [+0.262, +0.525]), at the same latency (11.9 vs 13.2 ms median).
 
-These are development numbers from 18 configurations, so they are optimistic. The locked test split
-has not been run. New chunks are longer than the original ones, so the comparison was also made at an
+These are development numbers from 18 configurations, so they are optimistic. On the locked split, run
+once, the same two systems scored 0.553 against 0.228 (n=114, +0.325 [+0.228, +0.430]). New chunks are longer than the original ones, so the comparison was also made at an
 equal 6,000 characters of context: evidence recall 0.713 against 0.262.
 
 Labels: figures come from the filings' XBRL tags. Prose questions were drafted by a language model
