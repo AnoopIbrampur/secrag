@@ -1,5 +1,15 @@
 # Retrieval ablations (dev split only)
 
+**Shipped: dense + BM25 with reciprocal rank fusion, inside a company/year filing filter.** All
+evidence reached the top 5 on 41 of 61 questions, against 15 of 61 for the original system
+(0.672 vs 0.246, +0.426 [+0.279, +0.574]), at the same latency (12.0 vs 13.2 ms median).
+
+These are development numbers, chosen as the best of 18 configurations, so they are optimistic. The
+locked test split has not been run. New chunks are longer than the original ones, so the comparison was
+also made at an equal 6,000 characters of context: evidence recall 0.705 against 0.262.
+
+![Ablation results](ablations.png)
+
 61 answerable dev questions, 42 filings, k=5. `complete@5` = every piece of evidence the question
 needs is in the top 5. Raw per-question results: `eval/results/retrieval_dev_*.json`.
 
@@ -19,6 +29,7 @@ Run once, 2026-12-26, after the benchmark was frozen.
 | **RRF + filter** | **0.672** | 0.550 | 0.007 | +0.426 [+0.279, +0.574] |
 | RRF + filter + per-target split | 0.639 | 0.583 | 0.010 | +0.393 [+0.246, +0.541] |
 | RRF + filter + reranker | 0.590 | 0.437 | 0.010 | +0.344 [+0.180, +0.492] |
+| RRF + filter + reranker + per-target split | 0.541 | 0.449 | 0.010 | +0.295 [+0.131, +0.459] |
 
 What this says:
 - **Better parsing alone made retrieval worse.** A clean table without its company and year looks
@@ -42,3 +53,48 @@ check of whether the header is still needed once the filter is on.
 Decision rule: ship the simplest configuration whose complete@5 is within 0.02 of the best. The
 reranker must beat the same configuration without it by at least 0.05 to justify its latency. No
 round 3 on this split unless a bug is found.
+
+## Round 2 results: hypothesis rejected
+Run once, 2026-12-26. Each row is compared with the same configuration without query focusing.
+
+| configuration, focused query | complete@5 | MRR@10 | change in complete@5 (95% CI) |
+|---|---|---|---|
+| original parser, dense + filter | 0.607 | 0.488 | +0.262 [+0.131, +0.393] |
+| dense + filter | 0.492 | 0.423 | -0.148 [-0.311, +0.016] |
+| BM25 + filter | 0.574 | 0.416 | +0.049 [-0.033, +0.131] |
+| RRF + filter | 0.623 | 0.479 | -0.049 [-0.148, +0.049] |
+| RRF + filter + reranker | 0.656 | 0.522 | +0.066 [-0.016, +0.164] |
+| RRF + filter, no header in the index | 0.656 | 0.494 | not run unfocused |
+
+- Focusing clearly helped only the original index, whose chunks carry no company or year.
+- With the header, removing company and year from the query left it mismatched with chunks that still
+  contain them. Dense retrieval on figures fell from 0.81 to 0.35 (n=26), while prose rose from 0.50
+  to 0.85 (n=20).
+- **Decision, by the rule above:** three configurations are within 0.02 of the best (0.672 plain,
+  0.656 focused with reranker, 0.656 focused without header). Plain RRF + filter needs neither the
+  query rewriting nor a second model, so it ships. The focused reranker gained 0.033 over the same
+  configuration without it, below the required 0.05.
+
+## What this does not show
+- **That the new parser is needed for retrieval.** The original parser with the filter and a focused
+  query reaches 0.607, and the shipped configuration's lead over it is +0.066 [-0.066, +0.197]. The
+  parser's benefit to answers (labelled table rows) has to be shown by the answer evaluation.
+- **That RRF beats dense + filter.** See round 1.
+- Anything firm about comparisons (n=12) or questions with no stated year (n=3).
+
+## Remaining misses
+20 of 61 questions still lack some evidence in the top 5. In 9 of them at least one needed passage is
+outside the top 20. Typical: "bottom-line profit" for net earnings, statement totals such as total
+liabilities outranked by average-balance tables, and one side of a two-company comparison.
+
+Prose wants the focused reranker (0.90 vs 0.70) and figures want the plain query (0.73 vs 0.65).
+Routing by question type is a plausible next step, but it was suggested by these 61 questions, so it
+needs new questions to test it.
+
+## Reproduce
+    export PYTHONPATH=src
+    for v in v1 v2 v2h; do python -m secrag.store build --variant $v; done
+    python -m eval.bench.run_retrieval --split dev --configs baseline,hybrid_filter
+    python -m eval.bench.plot_ablations
+
+Rankings were identical when rerun. Latency is local, on an Apple M4, one query at a time.

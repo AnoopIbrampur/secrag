@@ -7,15 +7,15 @@ Starting point and evidence: [baseline report](baseline/README.md).
 | # | Milestone | Done when | Status |
 |---|---|---|---|
 | 1 | Baseline preserved | commit, config, raw outputs and commands saved | done |
-| 2 | Corpus | about 14 companies x 3 fiscal years; tracked manifest; second run downloads nothing; fiscal period read from the filing, not guessed from the filing date | |
-| 3 | Parser v2 | table rows keep label, values and column headers; every filing maps to canonical 10-K items; original parser still selectable | |
-| 4 | Benchmark | 100+ test and 60+ dev questions, hashed manifest committed **before** any ablation; labels independent of chunk IDs and of either parser | |
-| 5 | Retrieval ablations | one change at a time on dev, paired confidence intervals, latency; failures recorded | |
-| 6 | Grounding | invented citation IDs never reach the user as valid; wrong-period and missing-company questions refused before generation | |
-| 7 | API | typed errors, readiness separate from liveness, offline mode, tests without network | |
-| 8 | Demo | cited answer with exact evidence, refusal reasons, recorded answers labeled as recorded | |
-| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | |
-| 10 | Docs | every number traces to a saved result file | |
+| 2 | Corpus | about 14 companies x 3 fiscal years; tracked manifest; second run downloads nothing; fiscal period read from the filing, not guessed from the filing date | done: 42 filings |
+| 3 | Parser v2 | table rows keep label, values and column headers; every filing maps to canonical 10-K items; original parser still selectable | done |
+| 4 | Benchmark | 100+ test and 60+ dev questions, hashed manifest committed **before** any ablation; labels independent of chunk IDs and of either parser | done: 76 dev, 144 test, frozen before scoring |
+| 5 | Retrieval ablations | one change at a time on dev, paired confidence intervals, latency; failures recorded | done: [results](ablations.md) |
+| 6 | Grounding | invented citation IDs never reach the user as valid; wrong-period and missing-company questions refused before generation | code and tests done; measured in 9 |
+| 7 | API | typed errors, readiness separate from liveness, offline mode, tests without network | code and tests done, Docker smoke test in CI |
+| 8 | Demo | cited answer with exact evidence, refusal reasons, recorded answers labeled as recorded | not started |
+| 9 | Locked test run | baseline and final on identical questions, corpus and generator, once | not started; scripts written |
+| 10 | Docs | every number traces to a saved result file | not started |
 
 ## Decisions
 

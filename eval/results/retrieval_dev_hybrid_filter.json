@@ -5,6 +5,7 @@
   "filter": true,
   "rerank": false,
   "per_target": false,
+  "focus": false,
   "pool": 50,
   "rrf_k": 60,
   "name": "hybrid_filter",
@@ -42,7 +43,7 @@
   "text_chars": 19962499,
   "disk_bytes": 59931257
  },
- "git_commit": "b37c14785cea8334820f292d8d417dab4aa97d0f",
+ "git_commit": "647071a133e127e2875aa0dc15b0d01bf20976c2-dirty",
  "summary": {
   "n": 61,
   "hit@5": 0.7213114754098361,
@@ -122,20 +123,20 @@
  "unsatisfiable_groups": 0,
  "latency": {
   "embed_ms": {
-   "p50": 10.98,
-   "p95": 13.87
+   "p50": 10.81,
+   "p95": 12.54
   },
   "search_ms": {
-   "p50": 1.02,
-   "p95": 1.14
+   "p50": 1.09,
+   "p95": 1.37
   },
   "rerank_ms": {
    "p50": 0.0,
    "p95": 0.0
   },
   "total_ms": {
-   "p50": 12.05,
-   "p95": 14.95
+   "p50": 11.96,
+   "p95": 14.0
   }
  },
  "questions": [
