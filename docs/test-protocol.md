@@ -1,6 +1,7 @@
 # Locked test protocol
 
-Written before any test question was retrieved, answered or read by the person choosing settings.
+Written before any test question was retrieved or answered. One test question (`test-num-037`) was seen
+and reworded for clarity before the benchmark was frozen. The rest were not looked at while choosing settings.
 
 - **Data:** `eval/bench/v1/test.jsonl`, 144 questions, hash in `eval/bench/v1/MANIFEST.json`. Five of
   its companies (KO, CAT, DIS, UNH, VZ) appear in no dev question.
@@ -28,8 +29,9 @@ support, faithfulness, latency, tokens. Also accuracy on companies never seen in
 - Prose answers and faithfulness are judged by `gemini-2.5-flash`, blind to the system.
 
 ## How far to trust the judge
-**Correctness of prose.** On all 19 dev answers the current prompt agreed with a manual read by the
-author of the prompt (15 right, 4 wrong). That is a small sample and not an independent one.
+**Correctness of prose.** On all 19 dev answers the current prompt agreed with a separate
+model-assisted comparison against the reference answers (15 right, 4 wrong). That is a small sample, not
+independent, and not a human review.
 
 **Faithfulness.** The first prompt was unusable: it often contradicted its own reasons. The second
 passed everything. The current one quotes a source row for each statement. On 11 disputed answers it

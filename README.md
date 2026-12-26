@@ -23,6 +23,7 @@ On 144 locked questions, run once after the design was fixed:
 | | Original | Final | n |
 |---|---|---|---|
 | **Questions handled correctly** | 35.4% | **66.7%** | 144 |
+| Answered correctly, answerable questions only | 23.7% | **57.9%** | 114 |
 | All needed evidence in the top 5 passages | 22.8% | **55.3%** | 114 |
 | Top-5 passages from the wrong filing | 50.2% | **0.4%** | 114 |
 | Answerable questions refused (lower is better) | 59.6% | **30.7%** | 114 |
@@ -32,6 +33,9 @@ On 144 locked questions, run once after the design was fixed:
 The gain in correct questions is 31 points (95% interval 22 to 40; exact McNemar p < 0.001). The final
 system fixed 50 questions the original got wrong and broke 5. On the five companies never used in
 development it scored 56% against 23% (n=43).
+
+"Handled correctly" counts right answers, right refusals, and asking which company when none is named.
+All measures with intervals: [docs/results.md](docs/results.md).
 
 ![Correct questions by type, original against final](docs/results.png)
 
@@ -63,8 +67,9 @@ flowchart LR
   inside them.
 - **Label every chunk.** A table without its company and year looks the same in 42 filings. The
   header fixed that and was the largest single retrieval gain.
-- **Check claims in code, not with a second model.** Each figure, year and company in a claim must be
-  in the passage it cites, allowing for scale and rounding. Claims that fail are dropped and shown.
+- **Check claims in code, not with a second model.** Each figure in a claim must be in the passage it
+  cites, allowing for scale and rounding, and must not conflict on year or company. Claims that fail are
+  dropped and shown. If the year cannot be confirmed from the passage, the answer says so.
   This proves the figure is in the passage. It does not prove the sentence reads the passage correctly.
 - **No vector database.** Search is an exact matrix product over the filtered chunks. At this size an
   approximate index would add a dependency and lose accuracy.
@@ -82,8 +87,8 @@ More: [design](docs/design.md), [case study](docs/case-study.md).
 
 **Who wrote the questions.** Prose questions were drafted by a language model and checked by a second
 model that answered them without seeing the draft answer. Written-text answers are graded by Gemini.
-No person has reviewed the full set. The 37 written-text verdicts on the locked split were read by hand after
-grading, and none were changed.
+No person has reviewed the full set. The 37 written-text verdicts on the locked split
+were compared with the reference answers in a second model-assisted pass, which changed none.
 
 ## What did not work
 
@@ -91,11 +96,11 @@ grading, and none were changed.
   42 filings look alike until each one carries its company and year.
 - **A reranker** added about 200 ms and did not improve results. **Keyword search (BM25)** helped too little to
   tell apart from noise. Neither ships.
-- **Dropping company names from the query after filtering** was a reasonable idea and lowered accuracy.
+- **Dropping company names from the query after filtering** was a reasonable idea and did not help the shipped setup.
 - **Comparing two companies** still mostly fails: 1 of 8 locked questions. One answer said Coca-Cola's
   operating income beat Verizon's, because it used the figure for one Verizon segment.
 - **Two grading prompts** were wrong before any test answer was graded. One passed answers that said
-  the information was missing. Reading its verdicts by hand caught it.
+  the information was missing. Comparing its verdicts with the reference answers caught it.
 
 All 18 search configurations are in [docs/ablations.md](docs/ablations.md).
 
@@ -129,8 +134,10 @@ SECRAG_FIXTURES=1 docker compose up --build
 python eval/bench/freeze.py --check
 python -m secrag.store build --variant v1
 python -m eval.bench.run_retrieval --split dev --configs baseline,dense_filter   # about 30 s
-python -m eval.bench.run_answers --system final --split dev                      # about 25 min, Ollama
-python -m eval.bench.score_answers --split dev
+# Answers: about 25 minutes per system, needs Ollama. Saved runs are kept, so write to a new folder.
+python -m eval.bench.run_answers --system baseline --split dev --out-dir eval/repro
+python -m eval.bench.run_answers --system final --split dev --out-dir eval/repro
+python -m eval.bench.score_answers --split dev --dir eval/repro
 pytest -q
 ```
 

@@ -32,8 +32,9 @@ looser rule written after the first results would have shipped keyword fusion. T
 
 ## Result
 The locked split was run once: **35.4% to 66.7%** of 144 questions handled correctly (+31 points, 95% interval
-22 to 40). Development had shown 37.5% to 80.4% on the questions scored without a judge; the comparable
-locked figures are 35.8% to 68.9% (n=106). That drop is what a locked split is for.
+22 to 40). That counts correct refusals. On the 114 answerable questions alone it went from **23.7% to 57.9%**.
+Development had shown 72.4%, so the locked result is lower, which is what a locked split is for.
+All measures: [results](results.md).
 
 | Evidence in the top 5? | Correct | Refused | Wrong |
 |---|---|---|---|
@@ -53,8 +54,8 @@ million) and named Coca-Cola. Search never found Verizon's total. Both sides had
 - Figures listed in the order of the years were matched to the wrong year, which rejected right answers and passed a
   wrong one. Found by reading development failures.
 - The faithfulness judge contradicted its own reasons, so it now quotes a source row for each statement.
-- A prompt edit made the correctness judge accept "the filings do not say". It was caught by reading
-  verdicts, before any locked answer was graded, and is [recorded in the protocol](test-protocol.md).
+- A prompt edit made the correctness judge accept "the filings do not say". It was caught by comparing
+  verdicts with the reference answers, before any locked answer was graded, and is [recorded in the protocol](test-protocol.md).
 
 ## Next
 1. Search separately for each company in a comparison and require the same measure on both sides.

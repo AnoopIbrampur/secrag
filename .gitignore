@@ -25,6 +25,7 @@ eval/results.json
 eval/*.candidates.jsonl
 
 # Local copies and generated data
+eval/repro/
 data/baseline_v0/
 data/raw/
 data/parsed/
