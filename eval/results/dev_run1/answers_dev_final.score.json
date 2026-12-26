@@ -1,0 +1,1592 @@
+{
+ "header": {
+  "system": "final",
+  "split": "dev",
+  "benchmark_sha256": "a69055819e97edef94b8591c048a7bae4032525a1080b3738de9809a8df3c728",
+  "corpus_sha": "2137b08958a71def2e0d4ff7a25aadad4c6561577073182e5761ca1cb4d4fd2f",
+  "preset": "dense_filter",
+  "variant": "v2h",
+  "code_sha": "8347c3e2662b",
+  "provider": "ollama",
+  "model": "qwen3.5:9b",
+  "k": 5,
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 12288,
+  "prompt_sha": "d7e37d465305",
+  "git_commit": "1512ff52c9f0db1aee387212b0bf88e2d7d34043"
+ },
+ "benchmark_sha256": "a69055819e97edef94b8591c048a7bae4032525a1080b3738de9809a8df3c728",
+ "judge_model": "gemini-2.5-flash",
+ "benchmark_changed_since_run": false,
+ "evaluated": 76,
+ "skipped": {
+  "dev-prose-002": "not judged",
+  "dev-prose-004": "not judged",
+  "dev-prose-007": "not judged",
+  "dev-prose-008": "not judged",
+  "dev-prose-009": "not judged",
+  "dev-prose-015": "not judged",
+  "dev-prose-016": "not judged",
+  "dev-prose-017": "not judged",
+  "dev-prose-018": "not judged",
+  "dev-prose-022": "not judged"
+ },
+ "prose_pending": 10,
+ "headline_excludes_prose": true,
+ "metrics": {
+  "accuracy (errors count as wrong)": {
+   "value": 0.7678571428571429,
+   "n": 56,
+   "low": 0.6423159664807568,
+   "high": 0.8590075275434671
+  },
+  "accuracy (errors excluded)": {
+   "value": 0.7678571428571429,
+   "n": 56,
+   "low": 0.6423159664807568,
+   "high": 0.8590075275434671
+  },
+  "accuracy, non-prose": {
+   "value": 0.7678571428571429,
+   "n": 56,
+   "low": 0.6423159664807568,
+   "high": 0.8590075275434671
+  },
+  "abstention precision": {
+   "value": 0.42857142857142855,
+   "n": 28,
+   "low": 0.2650829618073122,
+   "high": 0.609295210143846
+  },
+  "abstention recall": {
+   "value": 1.0,
+   "n": 12,
+   "low": 0.7574992425007574,
+   "high": 1.0
+  },
+  "false refusals (answerable)": {
+   "value": 0.26229508196721313,
+   "n": 61,
+   "low": 0.16838645195913188,
+   "high": 0.38436980328441556
+  },
+  "asks for company (ambiguous)": {
+   "value": 1.0,
+   "n": 3,
+   "low": 0.43849391955098227,
+   "high": 1.0
+  },
+  "direction or winner": {
+   "value": 1.0,
+   "n": 7,
+   "low": 0.6456611570247934,
+   "high": 1.0
+  },
+  "prose correct (judged)": {
+   "value": null,
+   "n": 0,
+   "low": null,
+   "high": null
+  },
+  "faithful (judged)": {
+   "value": null,
+   "n": 0,
+   "low": null,
+   "high": null
+  },
+  "period stated in the answer": {
+   "value": 1.0,
+   "n": 2,
+   "low": 0.34237195288961925,
+   "high": 1.0
+  },
+  "period stated only in assumptions": {
+   "value": 0.0,
+   "n": 2,
+   "low": 0.0,
+   "high": 0.6576280471103807
+  },
+  "citation validity (per marker)": {
+   "value": 1.0,
+   "n": 80,
+   "low": 0.954180263735425,
+   "high": 1.0
+  },
+  "citation coverage (per sentence)": {
+   "value": 1.0,
+   "n": 62,
+   "low": 0.9416539087749995,
+   "high": 1.0
+  },
+  "cites evidence (any group)": {
+   "value": 0.8222222222222222,
+   "n": 45,
+   "low": 0.6866989315634587,
+   "high": 0.9070572107414617
+  },
+  "cites evidence (all groups)": {
+   "value": 0.7777777777777778,
+   "n": 45,
+   "low": 0.637304262026367,
+   "high": 0.8745544813399436
+  },
+  "uncited answers": {
+   "value": 0.0,
+   "n": 45,
+   "low": 0.0,
+   "high": 0.07865426194064076
+  },
+  "many values listed": {
+   "value": 0.02857142857142857,
+   "n": 35,
+   "low": 0.005061361365853362,
+   "high": 0.1453340909327131
+  },
+  "error rate": {
+   "value": 0.0,
+   "n": 76,
+   "low": 0.0,
+   "high": 0.04811526823109757
+  },
+  "accuracy: ambiguous_company": {
+   "value": 1.0,
+   "n": 3,
+   "low": 0.43849391955098227,
+   "high": 1.0
+  },
+  "accuracy: ambiguous_period": {
+   "value": 0.6666666666666666,
+   "n": 3,
+   "low": 0.2076549551264879,
+   "high": 0.9385096847238394
+  },
+  "accuracy: compare_companies": {
+   "value": 0.25,
+   "n": 4,
+   "low": 0.045586062644636216,
+   "high": 0.6993639475573634
+  },
+  "accuracy: compare_years": {
+   "value": 0.625,
+   "n": 8,
+   "low": 0.30573785458380187,
+   "high": 0.863158240538479
+  },
+  "accuracy: numeric": {
+   "value": 0.7692307692307693,
+   "n": 26,
+   "low": 0.5794807424804321,
+   "high": 0.8896630031632332
+  },
+  "accuracy: prose": {
+   "value": null,
+   "n": 0,
+   "low": null,
+   "high": null
+  },
+  "accuracy: unanswerable": {
+   "value": 1.0,
+   "n": 12,
+   "low": 0.7574992425007574,
+   "high": 1.0
+  },
+  "retrieval hit@5": {
+   "value": 0.6885245901639344,
+   "n": 61,
+   "low": null,
+   "high": null
+  },
+  "retrieval complete@5": {
+   "value": 0.639344262295082,
+   "n": 61,
+   "low": null,
+   "high": null
+  }
+ },
+ "latency": {
+  "all rows retrieval_ms": {
+   "n": 64,
+   "p50": 211.2,
+   "p95": 612.52
+  },
+  "all rows generation_ms": {
+   "n": 64,
+   "p50": 22309.5,
+   "p95": 32778.119999999995
+  },
+  "all rows total_ms": {
+   "n": 76,
+   "p50": 21085.15,
+   "p95": 32464.575
+  },
+  "generated rows retrieval_ms": {
+   "n": 64,
+   "p50": 211.2,
+   "p95": 612.52
+  },
+  "generated rows generation_ms": {
+   "n": 64,
+   "p50": 22309.5,
+   "p95": 32778.119999999995
+  },
+  "generated rows total_ms": {
+   "n": 64,
+   "p50": 22695.0,
+   "p95": 33325.634999999995
+  }
+ },
+ "tokens": {
+  "prompt_tokens": {
+   "total": 107945,
+   "mean": 1686.640625,
+   "n": 64
+  },
+  "output_tokens": {
+   "total": 3443,
+   "mean": 53.796875,
+   "n": 64
+  }
+ },
+ "diagnoses": {
+  "missing": 8,
+  "same_period_other_vintage": 2,
+  "number_present_wrong_period": 1
+ },
+ "hit_output_limit": 0,
+ "rows": [
+  {
+   "id": "dev-num-001",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-002",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing",
+    "same_period_other_vintage"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-003",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-004",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-005",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-006",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-007",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-008",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-009",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-010",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-num-011",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-012",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-013",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-014",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-015",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 3,
+    "valid": 3,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-016",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-017",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-018",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-019",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-020",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-021",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-num-022",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-023",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-024",
+   "type": "numeric",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-025",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-num-026",
+   "type": "numeric",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-cmpy-001",
+   "type": "compare_years",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": true,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpy-002",
+   "type": "compare_years",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-cmpy-003",
+   "type": "compare_years",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-cmpy-004",
+   "type": "compare_years",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-cmpy-005",
+   "type": "compare_years",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpy-006",
+   "type": "compare_years",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpy-007",
+   "type": "compare_years",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing",
+    "missing"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false,
+   "many_values": false,
+   "direction": null
+  },
+  {
+   "id": "dev-cmpy-008",
+   "type": "compare_years",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpc-001",
+   "type": "compare_companies",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 3,
+    "covered": 3
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": false,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpc-002",
+   "type": "compare_companies",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing",
+    "same_period_other_vintage"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 3,
+    "covered": 3
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": false,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-cmpc-003",
+   "type": "compare_companies",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-cmpc-004",
+   "type": "compare_companies",
+   "error": null,
+   "correct": false,
+   "abstained": false,
+   "diagnoses": [
+    "missing",
+    "number_present_wrong_period"
+   ],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 3,
+    "covered": 3
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": true
+  },
+  {
+   "id": "dev-ambc-001",
+   "type": "ambiguous_company",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "clarify"
+  },
+  {
+   "id": "dev-ambc-002",
+   "type": "ambiguous_company",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "clarify"
+  },
+  {
+   "id": "dev-ambc-003",
+   "type": "ambiguous_company",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "clarify"
+  },
+  {
+   "id": "dev-ambp-001",
+   "type": "ambiguous_period",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null,
+   "period_in_answer": true,
+   "period_in_assumptions": true
+  },
+  {
+   "id": "dev-ambp-002",
+   "type": "ambiguous_period",
+   "error": null,
+   "correct": true,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true,
+   "many_values": false,
+   "direction": null,
+   "period_in_answer": true,
+   "period_in_assumptions": true
+  },
+  {
+   "id": "dev-ambp-003",
+   "type": "ambiguous_period",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-001",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-002",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-003",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-004",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-005",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-006",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-007",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-008",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-009",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-010",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-011",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-unans-012",
+   "type": "unanswerable",
+   "error": null,
+   "correct": true,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-002",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-003",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-004",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 4,
+    "valid": 4,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-005",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-007",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-008",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-009",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 3,
+    "valid": 3,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": false,
+   "support_all": false
+  },
+  {
+   "id": "dev-prose-010",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-011",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-012",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-013",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-014",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-015",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-016",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-017",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-018",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 1,
+    "valid": 1,
+    "units": 1,
+    "covered": 1
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  },
+  {
+   "id": "dev-prose-019",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-020",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-021",
+   "type": "prose",
+   "error": null,
+   "correct": false,
+   "abstained": true,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "refusal"
+  },
+  {
+   "id": "dev-prose-022",
+   "type": "prose",
+   "error": null,
+   "correct": null,
+   "abstained": false,
+   "diagnoses": [],
+   "judged": null,
+   "faithful": null,
+   "refusal_class": "answer",
+   "citations": {
+    "markers": 2,
+    "valid": 2,
+    "units": 2,
+    "covered": 2
+   },
+   "uncited": false,
+   "support_any": true,
+   "support_all": true
+  }
+ ]
+}
