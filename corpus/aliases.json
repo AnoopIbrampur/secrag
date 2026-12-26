@@ -1,0 +1,16 @@
+{
+  "AAPL": {"names": ["Apple"], "brands": ["iPhone", "iPad"]},
+  "MSFT": {"names": ["Microsoft"], "brands": ["Azure", "Xbox"]},
+  "NVDA": {"names": ["NVIDIA"], "brands": ["GeForce"]},
+  "AMZN": {"names": ["Amazon", "Amazon.com", "Amazon Web Services"], "brands": ["AWS"]},
+  "JPM": {"names": ["JPMorgan", "JPMorgan Chase", "JP Morgan", "J.P. Morgan", "JPMorganChase"], "brands": []},
+  "XOM": {"names": ["Exxon", "ExxonMobil", "Exxon Mobil"], "brands": []},
+  "WMT": {"names": ["Walmart", "Wal-Mart"], "brands": ["Sam's Club"]},
+  "JNJ": {"names": ["Johnson & Johnson", "Johnson and Johnson", "J&J"], "brands": []},
+  "HD": {"names": ["Home Depot"], "brands": []},
+  "KO": {"names": ["Coca-Cola", "Coca Cola"], "brands": []},
+  "CAT": {"names": ["Caterpillar"], "brands": []},
+  "DIS": {"names": ["Disney", "Walt Disney"], "brands": []},
+  "UNH": {"names": ["UnitedHealth", "UnitedHealth Group", "United Health"], "brands": ["UnitedHealthcare", "Optum"]},
+  "VZ": {"names": ["Verizon"], "brands": []}
+}
