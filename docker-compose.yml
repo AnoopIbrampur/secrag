@@ -2,9 +2,20 @@ services:
   secrag:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - LLM_PROVIDER=${LLM_PROVIDER:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - ANSWER_MODEL=${ANSWER_MODEL:-gemini-2.5-flash-lite}
-      - JUDGE_MODEL=${JUDGE_MODEL:-gemini-2.5-flash-lite}
+      # An Ollama server running on the host.
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:9b}
+      - RETRIEVAL_PRESET=${RETRIEVAL_PRESET:-}
+      - SECRAG_FIXTURES=${SECRAG_FIXTURES:-}
+      - RATE_LIMIT_PER_MIN=${RATE_LIMIT_PER_MIN:-20}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # To serve an index built after the image was, mount it read-only:
+    # volumes:
+    #   - ./data/index:/app/data/index:ro
     restart: unless-stopped

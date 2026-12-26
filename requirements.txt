@@ -1,26 +1,30 @@
+# Direct dependencies, pinned to the tested versions.
+
 # --- Ingestion ---
-requests>=2.32
+requests==2.34.2
 
 # --- Chunking / parsing ---
-beautifulsoup4>=4.12       # strip HTML from EDGAR filings
-lxml>=5.0
+beautifulsoup4==4.15.0
+lxml==6.2.1
 
-# --- Embeddings (local, no API key) ---
-sentence-transformers>=3.0 # pulls torch; runs bge-small locally
+# --- Embeddings and reranking (local, no API key) ---
+sentence-transformers==6.3.0
+transformers==5.27.1
+torch==2.16.0
 
-# --- Vector store ---
-chromadb>=0.5
+# --- Vector store (legacy index.py) ---
+chromadb==1.5.9
 
-# --- Generation (Google Gemini, free tier) ---
-google-genai>=1.0
+# --- Generation ---
+google-genai==3.12.0
 
 # --- API + frontend serving ---
-fastapi>=0.115
-uvicorn[standard]>=0.30
-pydantic>=2.0
+fastapi==0.168.5
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
 
 # --- Eval / utilities ---
-numpy>=1.26
-matplotlib>=3.8      # eval results figure
-python-dotenv>=1.0
-pytest>=8.0          # unit tests
+numpy==2.5.5
+matplotlib==3.11.2
+python-dotenv==1.2.5
+pytest==9.2.0

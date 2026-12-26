@@ -1,7 +1,9 @@
 """Build corpus/known_companies.json: large SEC registrants outside the corpus.
 
 Reads the cached SEC ticker file (ordered by size). The same ticker file and word
-list give byte-identical output.
+list give byte-identical output. The word list is the system's
+/usr/share/dict/words by default, which differs between machines, so a rebuild
+elsewhere can mark different names as ordinary words.
 
     python scripts/build_known_companies.py [--words /usr/share/dict/words]
 """

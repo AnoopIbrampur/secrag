@@ -115,6 +115,16 @@ def _generate(generator, prompt: str) -> tuple[_ModelOutput | None, dict | None]
     return None, meta
 
 
+def _evidence(text: str, question: str) -> str:
+    """Excerpt for a passage shown without claims. When nothing in the question
+    matches ("R&D" against "Research and development"), show how it starts."""
+    def terms(s: str) -> set[str]:
+        return set(re.findall(r"[a-z]{4,}|\d[\d,.]*\d", s.lower())) - {"what", "were", "fiscal"}
+
+    found = grounding.excerpt(text, question)
+    return found if terms(found) & terms(question) else text.strip()[:400]
+
+
 def answer(question: str, retriever, *, k: int | None = None,
            forced_ticker: str | None = None, generator=None) -> AnswerResult:
     """`generator(system, user, schema)` returns JSON text, or (text, meta)."""
@@ -164,13 +174,22 @@ def answer(question: str, retriever, *, k: int | None = None,
     if generator is None:
         if llm.provider() == "none":
             for s in sources:
-                s.excerpt = grounding.excerpt(s.text, question)
+                s.excerpt = _evidence(s.text, question)
             return done(status="answered", reason="no_llm_provider", mode="extractive",
                         sources=sources)
         generator = _default_generator
 
     t = time.perf_counter()
-    output, meta = _generate(generator, _build_prompt(question, sources))
+    try:
+        output, meta = _generate(generator, _build_prompt(question, sources))
+    except llm.ProviderError as error:
+        # Retrieval already succeeded, so let the caller still show the evidence.
+        latency["generation_ms"] = round((time.perf_counter() - t) * 1000, 1)
+        for s in sources:
+            s.excerpt = _evidence(s.text, question)
+        error.partial = done(status="abstained", reason="provider_error", mode="generated",
+                             sources=sources)
+        raise
     latency["generation_ms"] = round((time.perf_counter() - t) * 1000, 1)
 
     def abstain(reason: str, message: str, **extra) -> AnswerResult:

@@ -1,10 +1,22 @@
-.venv/
-__pycache__/
-*.pyc
-.git/
+# Allowlist: only what the image needs is sent to the builder.
+*
+!requirements.txt
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+!frontend
+!corpus
+!tests/fixtures
+!data/index
+
+# Excluded even if the list above is widened later.
 .env
-data/filings/
-eval/results.json
-eval/*.candidates.jsonl
-.pytest_cache/
-.DS_Store
+.git
+notes
+data/raw
+data/baseline_v0
+data/index/_cache
+data/index/fixtures
+**/__pycache__
+**/.DS_Store

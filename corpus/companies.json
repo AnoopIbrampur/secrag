@@ -1,0 +1,21 @@
+{
+  "forms": ["10-K"],
+  "filings_per_company": 3,
+  "companies": [
+    {"ticker": "AAPL", "sector": "Information Technology"},
+    {"ticker": "MSFT", "sector": "Information Technology"},
+    {"ticker": "NVDA", "sector": "Information Technology"},
+    {"ticker": "AMZN", "sector": "Consumer Discretionary"},
+    {"ticker": "JPM", "sector": "Financials"},
+    {"ticker": "XOM", "sector": "Energy", "cik": "0000034088",
+     "note": "Predecessor registrant Exxon Mobil Corp. The ticker now maps to ExxonMobil Holdings Corp (CIK 0002115436), a successor (8-K12B) with no 10-K yet."},
+    {"ticker": "WMT", "sector": "Consumer Staples"},
+    {"ticker": "JNJ", "sector": "Health Care"},
+    {"ticker": "HD", "sector": "Consumer Discretionary"},
+    {"ticker": "KO", "sector": "Consumer Staples"},
+    {"ticker": "CAT", "sector": "Industrials"},
+    {"ticker": "DIS", "sector": "Communication Services"},
+    {"ticker": "UNH", "sector": "Health Care"},
+    {"ticker": "VZ", "sector": "Communication Services"}
+  ]
+}
