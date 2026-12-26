@@ -56,6 +56,10 @@ def fake(monkeypatch, fail_after=None, error=None, drop=0, seen=None):
         items = json.loads(user)[drop:]
         verdicts = [{"id": i["id"], "verdict": True, "reason": "ok"} for i in items]
         verdicts.append({"id": "item-unknown", "verdict": True, "reason": "?"})
+        if schema is judge._CheckedAll:
+            return json.dumps({"items": [{"id": v["id"], "statements": [
+                {"statement": "s", "source_row": "r", "comparison": "same", "supported": True}]}
+                for v in verdicts]}), {"provider": "gemini", "model": model}
         return json.dumps({"verdicts": verdicts}), {"provider": "gemini", "model": model}
 
     monkeypatch.setattr(llm, "generate_with_meta", generate)
@@ -70,7 +74,7 @@ def test_batches_are_blind_separated_and_gold_free_for_faithfulness(monkeypatch,
     assert out == {"items": 40, "pending": 0, "calls": len(seen), "stopped": None}
     for batch in judge.batches(items):
         questions = [i["content"]["question"] for i in batch]
-        assert len(batch) <= 8 and len(set(questions)) == len(questions)
+        assert len(batch) <= judge.BATCH and len(set(questions)) == len(questions)
         assert len({i["kind"] for i in batch}) == 1
     for system, user, max_tokens in seen:
         payload = json.loads(user)
@@ -98,7 +102,7 @@ def test_missing_ids_stay_pending_and_call_budget_holds(monkeypatch, tmp_path):
     fake(monkeypatch, drop=1, seen=[])
     out = judge.judge(items, tmp_path / "c.jsonl", "gemini-2.5-flash", max_calls=1)
     assert out["calls"] == 1 and "max-calls" in out["stopped"]
-    assert len(judge.read_cache(tmp_path / "c.jsonl")) == 7
+    assert len(judge.read_cache(tmp_path / "c.jsonl")) == len(judge.batches(items)[0]) - 1
 
 
 def test_judge_models_never_mix(monkeypatch, tmp_path):
@@ -125,3 +129,12 @@ def test_uncited_refused_and_errored_answers_are_not_sent():
     items, uncited = judge.build_items(rows(3), {"baseline": (header, records)},
                                        {"baseline": CHUNKS}, "gemini-2.5-flash")
     assert items == [] and uncited == [("baseline", "q0")]
+
+
+def test_one_unsupported_statement_makes_an_answer_unfaithful():
+    def one(supported):
+        return {"statement": "s", "source_row": "r", "comparison": "c", "supported": supported}
+    reply = json.dumps({"items": [{"id": "a", "statements": [one(True), one(False)]},
+                                  {"id": "b", "statements": [one(True)]},
+                                  {"id": "c", "statements": []}]})
+    assert {v.id: v.verdict for v in judge._parse("faithfulness", reply)} == {"a": False, "b": True}
