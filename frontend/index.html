@@ -1,107 +1,600 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>secrag — SEC 10-K Q&A</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>secrag: ask the 10-K filings</title>
+<link rel="icon" href="data:,">
 <style>
-  :root { --bg:#0f1115; --card:#1a1d24; --fg:#e6e8eb; --muted:#9aa0aa; --accent:#4f9cf9; --border:#2a2e37; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); }
-  .wrap { max-width:780px; margin:0 auto; padding:32px 20px 80px; }
-  h1 { font-size:1.5rem; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 24px; font-size:.9rem; }
-  .row { display:flex; gap:8px; }
-  input[type=text] { flex:1; padding:12px 14px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--fg); font-size:1rem; }
-  input[type=text].small { flex:0 0 110px; }
-  button { padding:12px 18px; border-radius:8px; border:0; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:default; }
-  .answer { margin-top:24px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; line-height:1.55; white-space:pre-wrap; }
-  .sources { margin-top:16px; }
-  .src { border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:.86rem; }
-  .src a { color:var(--accent); text-decoration:none; }
-  .src .meta { color:var(--muted); }
-  .src .snippet { margin-top:6px; color:#c4c8ce; }
-  .latency { color:var(--muted); font-size:.8rem; margin-top:14px; }
-  .err { color:#ff6b6b; margin-top:16px; }
-  .examples { margin-top:10px; font-size:.82rem; color:var(--muted); }
-  .examples a { color:var(--accent); cursor:pointer; text-decoration:underline; }
+/* Layout: one 1000px column. Recorded answers first, then live search, numbers and method.
+   Passages are set in a reading serif; metadata in mono, like a filing index. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#17191c; --muted:#565c64; --faint:#656a71; --hair:rgba(18,22,28,.1);
+  --accent:#0f6b52; --accent-soft:rgba(15,107,82,.09); --good:#1d7039; --good-soft:rgba(31,122,61,.1);
+  --bad:#b42318; --bad-soft:rgba(180,35,24,.09); --mark:rgba(15,107,82,.14); --bar:#dfe2e0;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Newsreader","Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d0f10; --surface:#16191b; --fg:#eceeed; --muted:#a2a8ae; --faint:#8f969c; --hair:rgba(255,255,255,.1);
+  --accent:#4cc9a0; --accent-soft:rgba(76,201,160,.12); --good:#4ade80; --good-soft:rgba(74,222,128,.12);
+  --bad:#f87171; --bad-soft:rgba(248,113,113,.13); --mark:rgba(76,201,160,.2); --bar:#2c3134; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0f10; --surface:#16191b; --fg:#eceeed; --muted:#a2a8ae; --faint:#8f969c; --hair:rgba(255,255,255,.1);
+  --accent:#4cc9a0; --accent-soft:rgba(76,201,160,.12); --good:#4ade80; --good-soft:rgba(74,222,128,.12);
+  --bad:#f87171; --bad-soft:rgba(248,113,113,.13); --mark:rgba(76,201,160,.2); --bar:#2c3134; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.kicker{font:500 .7rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+header{padding-block:40px 0}
+header .kicker{color:var(--accent)}
+h1{font:400 clamp(2.2rem,5vw,3.2rem)/1.05 var(--serif);letter-spacing:-.02em;margin:10px 0 12px;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0;font-size:1.02rem}
+.toplinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.92rem}
+
+.searchbox{margin-top:28px;background:var(--surface);border:1px solid var(--hair);border-radius:16px;padding:16px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 260px;min-width:0;font:inherit;font-size:1.02rem;padding:11px 14px;border-radius:10px;border:1px solid var(--hair);background:var(--bg);color:var(--fg)}
+button{font:500 .92rem var(--sans);cursor:pointer;border-radius:10px;border:0;transition:transform 100ms ease-out}
+button:active{transform:scale(.97)}
+.go{background:var(--accent);color:#fff;padding:0 18px}
+:root:not([data-theme="light"]) .go{color:var(--bg)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .go{color:#fff}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{background:transparent;border:1px solid var(--hair);color:var(--muted);padding:5px 11px;font-size:.8rem;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.status{font-size:.82rem;color:var(--faint);margin:10px 2px 0;min-height:1.3em}
+.status.err{color:var(--bad)}
+
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;margin-top:28px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.results{display:flex;flex-direction:column;gap:12px;min-width:0}
+.empty{color:var(--muted);background:var(--surface);border:1px dashed var(--hair);border-radius:14px;padding:22px}
+.answer{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px}
+.answer p{margin:6px 0 0}
+.answer .a{font:400 1.08rem/1.5 var(--serif)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:.74rem;padding:2px 9px;border-radius:999px;background:var(--bar);color:var(--muted)}
+.badge.good{background:var(--good-soft);color:var(--good)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.hit{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:16px 18px;min-width:0}
+.hit-top{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.cite{font:600 .74rem var(--mono);color:var(--accent);letter-spacing:.02em}
+.src{font-size:.86rem;font-weight:600}
+.sec{font-size:.8rem;color:var(--muted)}
+.score{font:.74rem var(--mono);color:var(--faint);white-space:nowrap}
+.scorebar{display:inline-block;width:46px;height:5px;border-radius:3px;background:var(--bar);vertical-align:middle;margin-right:6px;overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--accent)}
+.passage{font:400 1rem/1.55 var(--serif);margin:10px 0 0;overflow-wrap:anywhere;white-space:pre-line}
+.passage mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.more{background:none;color:var(--accent);padding:0;font-size:.82rem;margin-top:6px}
+.hit-foot{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.8rem}
+
+footer{padding-block:40px 56px;color:var(--faint);font-size:.82rem}
+footer p{margin:0 0 6px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.statnote a,.sub a{text-decoration:underline;text-underline-offset:3px}
+section{margin-top:40px}
+h2{font:400 1.6rem/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h3{font-size:.95rem;margin:0}
+.sub{color:var(--muted);font-size:.9rem;margin:0;max-width:74ch}
+section .cols{margin-top:16px;gap:16px}
+.panel-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.answer h3{font:400 1.25rem/1.35 var(--serif);margin:8px 0 0}
+.answer .a{overflow-wrap:anywhere}
+.note{font-size:.88rem;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.note.bad{color:var(--fg);background:var(--bad-soft);border-radius:10px;padding:10px 12px}
+.marker{background:var(--accent-soft);color:var(--accent);font:600 .74rem var(--mono);padding:1px 5px;border-radius:5px;margin:0 1px;vertical-align:2px}
+.hit:focus{outline:2px solid var(--accent);outline-offset:2px}
+summary{cursor:pointer;color:var(--accent);font-size:.86rem;padding:4px 0}
+details[open]>summary{margin-bottom:10px}
+details>.hit+.hit{margin-top:12px}
+#results{margin-top:12px}
+select{font:inherit;font-size:.92rem;padding:10px;border-radius:10px;border:1px solid var(--hair);background:var(--bg);color:var(--fg);max-width:100%}
+.plain{background:transparent;border:1px solid var(--hair);color:var(--muted);padding:0 14px}
+.go,.plain{min-height:44px}
+.go:disabled{opacity:.6;cursor:default}
+#out{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+#out:focus{outline:none}
+.error{background:var(--bad-soft);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
+.error p{margin:0}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.corpus{font-size:.84rem;color:var(--muted);margin:14px 2px 0}
+.full .passage{margin-top:0}
+.table-scroll{overflow-x:auto;max-width:100%;margin-top:10px;border:1px solid var(--hair);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:400 .92rem/1.35 var(--serif);font-variant-numeric:tabular-nums lining-nums}
+th,td{padding:3px 10px;text-align:left;vertical-align:bottom;font-weight:400;border-bottom:1px solid var(--hair)}
+tbody tr:last-child>*{border-bottom:0}
+thead th,thead td{font:500 .74rem/1.4 var(--sans);color:var(--muted)}
+.n{text-align:right;white-space:nowrap}
+tr>:first-child{position:sticky;left:0;background:var(--surface);min-width:130px;overflow-wrap:break-word}
+td[colspan]{position:static}
+.hit-row>*{box-shadow:inset 0 0 0 100px var(--accent-soft)}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>SEC 10-K Q&amp;A</h1>
-  <p class="sub">Retrieval-augmented answers grounded in real 10-K filings, with citations.</p>
+  <header>
+    <p class="kicker">secrag · SEC 10-K questions and answers</p>
+    <h1>Get the number from the right filing</h1>
+    <p class="lede">10-K filings repeat the same line items every year and at every company. This system limits search to the right filing, answers only from cited passages, and refuses when it can't.</p>
+  </header>
 
-  <div class="row">
-    <input id="q" type="text" placeholder="Ask about a 10-K filing…" />
-    <input id="ticker" class="small" type="text" placeholder="Ticker (opt)" />
-    <button id="go">Ask</button>
-  </div>
-  <div class="examples">
-    Try:
-    <a data-q="What are NVIDIA's main competitive risks?">NVIDIA competitive risks</a> ·
-    <a data-q="How much did Apple spend on research and development?">Apple R&amp;D spend</a> ·
-    <a data-q="What does JPMorgan say about credit loss allowances?">JPMorgan credit losses</a>
-  </div>
+  <main>
+    <div class="searchbox">
+      <form id="form">
+        <input id="q" type="text" placeholder="Ask about a company and a fiscal year" aria-label="Question" autocomplete="off" maxlength="1000" required minlength="3">
+        <select id="ticker" aria-label="Company"><option value="">Company from the question</option></select>
+        <button class="go" id="go" type="submit">Ask</button>
+        <button class="plain" id="clear" type="button">Clear</button>
+      </form>
+      <div class="chips" id="examples" role="group" aria-label="Example questions"></div>
+      <p class="status" id="status" aria-live="polite">Connecting…</p>
+    </div>
+    <p class="corpus" id="corpus"></p>
+    <div id="out" tabindex="-1" aria-live="polite"></div>
+  </main>
 
-  <div id="out"></div>
+  <footer><p id="mode"></p></footer>
 </div>
 
 <script>
-const $ = (id) => document.getElementById(id);
+"use strict";
+// helpers:start
+const YEAR = /^(19|20)\d\d$/;
+
+function safeSecUrl(value) {
+  try {
+    const u = new URL(String(value));
+    const ok = (u.protocol === "https:" || u.protocol === "http:") &&
+      (u.hostname === "sec.gov" || u.hostname.endsWith(".sec.gov"));
+    return ok ? u.href : null;
+  } catch { return null; }
+}
+
+// Figures and quoted phrases in a statement, to look for word for word in a passage.
+function needles(text) {
+  const out = [];
+  for (const m of String(text).matchAll(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g)) {
+    const t = m[0];
+    if (t.length < 2 || YEAR.test(t) || String(text).startsWith("-K", m.index + t.length)) continue;
+    out.push({ text: t, figure: true });
+  }
+  for (const m of String(text).matchAll(/["\u201c]([^"\u201c\u201d]{8,})["\u201d]/g)) out.push({ text: m[1], figure: false });
+  return out;
+}
+
+// Character ranges of the needles in the passage. A figure must stand alone: 1.6 is not inside 11.6.
+function findSpans(passage, list) {
+  const spans = [];
+  for (const n of list) {
+    for (let i = passage.indexOf(n.text); i >= 0; i = passage.indexOf(n.text, i + 1)) {
+      const end = i + n.text.length;
+      if (n.figure && (/(\d|\d[.,])$/.test(passage.slice(Math.max(0, i - 2), i)) || /^(\d|[.,]\d)/.test(passage.slice(end, end + 2)))) continue;
+      spans.push([i, end]);
+    }
+  }
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged = [];
+  for (const [a, b] of spans) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else merged.push([a, b]);
+  }
+  return merged;
+}
+
+// Passages arrive as text in which table rows look like "label | value | value".
+const isRow = line => line.includes(" | ") || line.startsWith("| ") || line.endsWith(" |");
+const cellsOf = line => line.split("|").map(c => c.trim());
+const MONTH = "(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)";
+const DATES = new RegExp(`\\b${MONTH}\\b\\.? ?(?:\\d{1,2}\\b,?)?|\\b(?:19|20)\\d\\d\\b|\\(\\d\\)`, "gi");
+// A figure, as opposed to a year, a date or a footnote mark.
+const hasAmount = cell => /\d/.test(cell.replace(DATES, ""));
+const hasYear = cell => /\b(?:19|20)\d\d\b/.test(cell);
+const HEADING = new RegExp(`\\b(?:fiscal|years?|ended|change|amounts?|total|${MONTH}|(?:19|20)\\d\\d)\\b`, "i");
+
+function headerCount(rows) {
+  let n = 0;
+  while (n < rows.length) {
+    const c = rows[n];
+    if (c.length < 2 || c.slice(1).some(hasAmount)) break;
+    if (c[0] !== "" && !c.slice(1).every(x => !x || HEADING.test(x))) break;
+    n++;
+  }
+  return n;
+}
+
+// The rows as a rectangle, or null when any cell's column would be a guess.
+function alignTable(lines) {
+  const rows = lines.map(line => isRow(line) ? cellsOf(line) : [line.trim()]);
+  const width = Math.max(...rows.map(r => r.length));
+  if (width < 2) return null;
+  const head = headerCount(rows);
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    let cells = rows[i];
+    if (cells.length !== width && cells.length !== 1) {
+      const amounts = cells.some(hasAmount);
+      if (i < head && cells.length === width - 1 && cells[0] !== "" && cells.every(hasYear) && !amounts) cells = ["", ...cells];
+      else if (amounts || cells[0] !== "") return null;
+      // A short row of years is only safe if the columns it leaves unnamed are all percentages.
+      else if (cells.some(hasYear) && rows.slice(head).some(r => r.slice(cells.length).some(x => x && !x.includes("%")))) return null;
+    }
+    out.push({ line: lines[i], cells: [...cells, ...Array(width - cells.length).fill("")] });
+  }
+  return { type: "table", head: out.slice(0, head), rows: out.slice(head) };
+}
+
+// Split a passage into paragraphs and tables. A table that cannot be aligned stays text.
+function splitPassage(text) {
+  const lines = String(text).split("\n");
+  const label = s => !isRow(s) && s.length <= 120 && !/[.!?]\s*$/.test(s);
+  const rowFollows = i => { for (let j = i; j < lines.length && j < i + 4; j++) { if (isRow(lines[j])) return true; if (!label(lines[j])) return false; } return false; };
+  const out = [];
+  const para = added => {
+    const last = out[out.length - 1];
+    if (last && last.type === "text") last.lines.push(...added);
+    else out.push({ type: "text", lines: [...added] });
+  };
+  for (let i = 0; i < lines.length;) {
+    if (!isRow(lines[i])) { para([lines[i]]); i++; continue; }
+    let j = i, figures = false;
+    for (; j < lines.length; j++) {
+      if (isRow(lines[j])) {
+        if (figures && lines[j].startsWith("|")) break; // a new header row starts a new table
+        if (cellsOf(lines[j]).slice(1).some(hasAmount)) figures = true;
+      } else if (!(label(lines[j]) && rowFollows(j))) break;
+    }
+    // Labels just before the next header row belong to the next table.
+    while (j < lines.length && lines[j].startsWith("|") && !isRow(lines[j - 1])) j--;
+    const block = lines.slice(i, j);
+    const table = alignTable(block);
+    if (table) out.push(table);
+    else out.push({ type: "plain", lines: block });
+    i = j;
+  }
+  return out;
+}
+
+const sentences = lines => lines.flatMap(l => l.split(/(?<=[.!?])\s+(?=[A-Z])/)).filter(s => s.trim());
+
+// What to show first: the rows or sentences that hold a match, with their headers and
+// neighbours. null means show the whole passage.
+function focusOn(parts, isHit) {
+  const out = [];
+  for (let k = 0; k < parts.length; k++) {
+    const part = parts[k];
+    if (part.type === "plain") {
+      if (part.lines.some(isHit)) return null; // never show a row apart from its column names
+    } else if (part.type === "table") {
+      const hits = part.rows.map((r, i) => isHit(r.line) ? i : -1).filter(i => i >= 0);
+      if (!hits.length) continue;
+      const keep = new Set(hits);
+      for (const i of hits) {
+        // a section label just above, such as "Net income per share:"
+        for (let j = i - 1; j >= Math.max(0, i - 2); j--) {
+          if (part.rows[j].cells.slice(1).every(c => !c)) { keep.add(j); break; }
+        }
+      }
+      const before = parts[k - 1];
+      if (before && before.type === "text") {
+        const caption = before.lines.filter(l => l.trim()).slice(-2).filter(l => l.length <= 260);
+        const shown = out[out.length - 1];
+        if (caption.length && !(shown && shown.from === k - 1)) out.push({ type: "text", lines: caption });
+      }
+      out.push({ type: "table", head: part.head, rows: part.rows.filter((r, i) => keep.has(i)) });
+    } else {
+      const all = sentences(part.lines);
+      const keep = new Set();
+      all.forEach((s, i) => { if (isHit(s)) [i - 1, i, i + 1].forEach(j => keep.add(j)); });
+      if (keep.size) out.push({ type: "text", from: k, lines: all.filter((s, i) => keep.has(i)) });
+    }
+  }
+  return out.length ? out : null;
+}
+
+// The opening lines of a passage, for search results.
+function preview(parts, budget = 8) {
+  const out = [];
+  let left = budget, chars = 520;
+  for (const part of parts) {
+    if (left <= 0 || chars <= 0) break;
+    if (part.type === "table") {
+      out.push({ type: "table", head: part.head, rows: part.rows.slice(0, left) });
+      left -= part.head.length + part.rows.length;
+    } else {
+      const lines = [];
+      for (const line of part.lines) {
+        if (left <= 0 || chars <= 0) break;
+        lines.push(line.length > chars ? `${line.slice(0, chars).replace(/\s\S*$/, "")}…` : line);
+        chars -= line.length;
+        left--;
+      }
+      out.push({ type: part.type, lines });
+    }
+  }
+  return out;
+}
+// helpers:end
+
+const $ = s => document.querySelector(s);
+// Filing text and answers are untrusted: everything is added as text nodes, never parsed as HTML.
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) node.setAttribute(k, v === true ? "" : v);
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
+const link = (url, label) => safeSecUrl(url) ? el("a", { href: safeSecUrl(url), target: "_blank", rel: "noopener noreferrer" }, label) : null;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const status = (t, err) => { const n = $("#status"); n.textContent = t; n.classList.toggle("err", !!err); };
+function marked(text, spans) {
+  const out = [];
+  let at = 0;
+  for (const [a, b] of spans) { out.push(text.slice(at, a), el("mark", {}, text.slice(a, b))); at = b; }
+  out.push(text.slice(at));
+  return out;
+}
+
+// evidence:start
+// Passage text as paragraphs and tables. `paint` marks up a string, `isHit` picks rows.
+function drawTable(part, paint, isHit, label) {
+  const numeric = c => hasAmount(c) || /^[$(—–]/.test(c);
+  const row = (r, head) => {
+    const alone = !head && r.cells.slice(1).every(c => !c);
+    return el("tr", { class: !head && isHit(r.line) ? "hit-row" : null }, (alone ? r.cells.slice(0, 1) : r.cells).map((c, i) =>
+      el(c && (head || i === 0) ? "th" : "td", { scope: c && head ? "col" : c && i === 0 ? "row" : null,
+        colspan: alone ? r.cells.length : null, class: i && (head || numeric(c)) ? "n" : null }, paint(c))));
+  };
+  return el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": label },
+    el("table", {},
+      part.head.length ? el("thead", {}, part.head.map(r => row(r, true))) : null,
+      el("tbody", {}, part.rows.map(r => row(r, false)))));
+}
+
+// Keeps a highlighted figure in view inside a table that scrolls sideways.
+function reveal(box) {
+  requestAnimationFrame(() => box.querySelectorAll(".table-scroll").forEach(scroller => {
+    const mark = scroller.querySelector("tbody mark");
+    if (!mark) return;
+    const over = mark.getBoundingClientRect().right - scroller.getBoundingClientRect().right;
+    if (over > 0) scroller.scrollLeft += over + 12;
+  }));
+}
+
+// `first` is the part shown to begin with; null shows the whole passage.
+function evidence(full, first, paint, isHit, label) {
+  const box = el("div", { class: "evidence" });
+  const short = first && JSON.stringify(first.map(p => p.lines || p.rows)) !== JSON.stringify(full.map(p => p.lines || p.rows));
+  const draw = parts => {
+    let tables = 0;
+    box.replaceChildren(...parts.map(part => part.type === "table"
+      ? drawTable(part, paint, isHit, `${label}, table ${++tables}`)
+      : el("p", { class: "passage" }, paint(part.lines.join("\n")))));
+    reveal(box);
+  };
+  draw(short ? first : full);
+  if (!short) return box;
+  const more = el("button", { type: "button", class: "more", "aria-expanded": "false" }, "Show the whole passage");
+  more.addEventListener("click", () => {
+    const open = more.getAttribute("aria-expanded") !== "true";
+    draw(open ? full : first);
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Show less" : "Show the whole passage";
+  });
+  return el("div", {}, box, more);
+}
+// evidence:end
+
+// the recorded message for these already says why
+const PLAIN = new Set(["not_found_in_sources", "no_sources", "empty_question", "question_too_long"]);
+const REASONS = {
+  company_not_in_corpus: "The question is about a company whose filing is not in the collection.",
+  period_not_in_corpus: "The question asks about a fiscal year that the indexed filings do not cover.",
+  ambiguous_company: "The question does not say which company is meant.",
+  ambiguous_period: "The question does not say which period is meant.",
+  not_found_in_sources: "The retrieved passages do not contain the answer.",
+  answer_not_supported: "A draft answer was written, but none of its statements could be matched to the cited passages, so it was withheld.",
+  malformed_model_output: "The model's reply could not be read.",
+  no_sources: "No indexed passage matched the question.",
+  empty_question: "The question is empty.",
+  question_too_long: "The question is too long.",
+};
+
+const EXAMPLES = [
+  { label: "NVIDIA earnings per share", q: "What was NVIDIA's diluted EPS for fiscal 2024?", needs: "NVDA" },
+  { label: "Microsoft operating cash flow", q: "What was Microsoft's operating cash flow during its 2024 fiscal year?", needs: "MSFT" },
+  { label: "Johnson & Johnson goodwill", q: "How did Johnson & Johnson's goodwill change from fiscal 2023 to fiscal 2024?", needs: "JNJ" },
+  { label: "Northwind revenue", q: "What was Northwind Tools' total revenue in fiscal 2024?", needs: "NWTL" },
+  { label: "Harbor Grid risks", q: "What risks does Harbor Grid describe for fiscal 2024?", needs: "HGRD" },
+  { label: "Tesla revenue (refused: not collected)", q: "What was Tesla's total revenue in fiscal 2025?" },
+  { label: "No company named (asks which)", q: "What is the effective tax rate?" },
+];
+
+function renderCorpus(data) {
+  const select = $("#ticker");
+  select.replaceChildren(el("option", { value: "" }, "Company from the question"),
+    ...data.companies.map(c => el("option", { value: c.ticker }, `${c.company} (${c.ticker})`)));
+  const names = data.companies.map(c => {
+    const y = c.fiscal_years;
+    return `${c.company} ${y.length > 1 ? `FY${y[0]} to FY${y[y.length - 1]}` : `FY${y[0]}`}`;
+  });
+  $("#corpus").textContent = `${data.counts.filings} 10-K filings from ${data.counts.companies} companies: ${names.join("; ")}.`;
+  $("#mode").textContent = data.mode === "extractive"
+    ? "No language model is configured, showing passages only."
+    : `Answers are written by ${data.model} from the retrieved passages.`;
+  const have = new Set(data.companies.map(c => c.ticker));
+  $("#examples").replaceChildren(...EXAMPLES.filter(e => !e.needs || have.has(e.needs)).map(e => {
+    const b = el("button", { type: "button", class: "chip" }, e.label);
+    b.addEventListener("click", () => { $("#q").value = e.q; select.value = ""; ask(); });
+    return b;
+  }));
+}
+
+// Waits for the index, which loads in the background after the server starts.
+async function start() {
+  let ready = null;
+  try {
+    ready = await (await fetch("/ready")).json();
+    const corpus = await fetch("/api/corpus");
+    if (corpus.ok) renderCorpus(await corpus.json());
+    if (ready.ready && corpus.ok) {
+      if (!busy) status("Ready.");
+      return;
+    }
+    status(`Not ready yet: ${ready.reasons.join("; ") || "the collection is not available"}. Checking again…`, true);
+  } catch (e) {
+    status("Can't reach the server. Checking again…", true);
+  }
+  setTimeout(start, 3000);
+}
+
+// `lines` are the server's chosen excerpt, used when no statement cites the passage.
+function sourceCard(s, claims, ident) {
+  const cites = claims.filter(c => c.citations.includes(s.n));
+  const wanted = cites.flatMap(c => needles(c.text));
+  const lines = new Set(cites.length ? [] : String(s.excerpt || "").split("\n").map(l => l.trim()).filter(Boolean));
+  const paint = text => marked(text, findSpans(text, wanted));
+  const isHit = line => findSpans(line, wanted).length > 0 || lines.has(line.trim());
+  const full = splitPassage(s.text);
+  return el("article", { class: "hit", id: ident, tabindex: "-1" },
+    el("div", { class: "hit-top" }, el("div", {},
+      el("span", { class: "cite" }, `[${s.n}]`), " ",
+      el("span", { class: "src" }, s.company ? `${s.company}, fiscal ${s.fiscal_year}` : s.id), " ",
+      el("span", { class: "sec" }, s.section ? `· ${s.section}` : ""))),
+    evidence(full, focusOn(full, isHit), paint, isHit, `Table in passage ${s.n}`),
+    el("div", { class: "hit-foot" }, s.filing_date ? el("span", { class: "sec" }, `10-K filed ${s.filing_date}`) : null,
+      link(s.url, "Open filing on SEC.gov ↗")));
+}
+
+// Cited passages first; in a written answer the rest stay folded away.
+function passages(data, claims) {
+  const all = data.sources || [];
+  const cards = list => list.map(s => sourceCard(s, claims, `src-${s.n}`));
+  if (data.mode === "extractive") return cards(all);
+  const used = new Set(claims.flatMap(c => c.citations));
+  const rest = all.filter(s => !used.has(s.n));
+  return [...cards(all.filter(s => used.has(s.n))), rest.length
+    ? el("details", {}, el("summary", {}, `${used.size ? "Other passages" : "Passages"} it was given (${rest.length})`), cards(rest))
+    : ""];
+}
+
+function jump(n) {
+  const card = document.getElementById(`src-${n}`);
+  if (!card) return;
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+}
+
+function marker(n) {
+  const b = el("button", { type: "button", class: "marker", "aria-label": `Show passage ${n}` }, `[${n}]`);
+  b.addEventListener("click", () => jump(n));
+  return b;
+}
+
+function render(data) {
+  const claims = data.claims || [];
+  const extractive = data.mode === "extractive";
+  const title = extractive ? "Passages only"
+    : data.status === "answered" ? "Answer"
+    : data.status === "needs_clarification" ? "Needs more detail" : "No answer given";
+  const text = extractive ? "No language model is configured, showing passages only."
+    : claims.length ? claims.map(c => [c.text, " ", c.citations.map(marker), " "]) : data.answer;
+  const head = el("div", { class: "answer" },
+    el("p", { class: "kicker" }, title),
+    el("p", { class: "a" }, text),
+    !extractive && REASONS[data.reason] && !PLAIN.has(data.reason) ? el("p", { class: "note" }, el("b", {}, "Why: "), REASONS[data.reason]) : null,
+    claims.some(c => (c.notes || []).includes("column_unverified"))
+      ? el("p", { class: "note" }, "The automatic check found the figure but could not confirm which table column it came from.") : null,
+    (data.assumptions || []).length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null,
+    (data.rejected_claims || []).length
+      ? el("p", { class: "note" }, `Left out ${data.rejected_claims.length} statement(s) that could not be matched to the passages.`) : null);
+  if (data.status === "needs_clarification" && data.reason === "ambiguous_company") {
+    const options = [...$("#ticker").options].filter(o => o.value);
+    head.append(el("div", { class: "choices", role: "group", "aria-label": "Choose a company" }, options.map(o => {
+      const b = el("button", { type: "button", class: "chip" }, o.value);
+      b.addEventListener("click", () => { $("#ticker").value = o.value; ask(); });
+      return b;
+    })));
+  }
+  const ms = (data.latency_ms || {}).total_ms;
+  $("#out").replaceChildren(head, ...passages(data, claims),
+    ms != null ? el("p", { class: "corpus" }, `Took ${ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`}.`) : "");
+}
+
+function renderError(message, requestId, retryAfter, sources) {
+  $("#out").replaceChildren(el("div", { class: "error", role: "alert" },
+    el("p", {}, message, retryAfter ? ` Try again in ${retryAfter} seconds.` : ""),
+    requestId ? el("p", { class: "sec" }, `Request id: ${requestId}`) : null),
+    ...((sources || []).length ? [el("p", { class: "sub" }, "The search did work. These are the passages it found:")] : []),
+    ...(sources || []).map(s => sourceCard(s, [], `src-${s.n}`)));
+}
+
+let busy = false, sequence = 0, controller = null;
 
 async function ask() {
-  const question = $("q").value.trim();
-  const ticker = $("ticker").value.trim();
-  if (question.length < 3) return;
-  $("go").disabled = true;
-  $("out").innerHTML = '<div class="latency">Thinking…</div>';
-
+  const question = $("#q").value.trim();
+  if (question.length < 3) { status("Type a question of at least three characters."); $("#q").focus(); return; }
+  if (controller) controller.abort();
+  controller = new AbortController();
+  const mine = ++sequence;
+  busy = true;
+  $("#go").disabled = true;
+  $("#out").replaceChildren();
+  status("Searching and answering. A local model can take half a minute…");
   try {
     const res = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, ticker: ticker || null }),
+      body: JSON.stringify({ question, ticker: $("#ticker").value || null }),
+      signal: controller.signal,
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Request failed");
-    render(data);
-  } catch (e) {
-    $("out").innerHTML = `<div class="err">${e.message}</div>`;
-  } finally {
-    $("go").disabled = false;
-  }
-}
-
-function render(data) {
-  let html = `<div class="answer">${escapeHtml(data.answer)}</div>`;
-  if (data.sources && data.sources.length) {
-    html += '<div class="sources">';
-    for (const s of data.sources) {
-      html += `<div class="src">
-        <strong>[${s.n}]</strong>
-        <a href="${s.url}" target="_blank" rel="noopener">${s.ticker}</a>
-        <span class="meta">— ${s.company} · ${s.filing_date} · ${escapeHtml(s.section)} · score ${s.score}</span>
-        <div class="snippet">${escapeHtml(s.text.slice(0, 240))}…</div>
-      </div>`;
+    const data = await res.json().catch(() => null);
+    if (mine !== sequence) return;
+    if (res.ok && data) {
+      render(data);
+      status("Done.");
+    } else {
+      const error = (data && data.error) || {};
+      renderError(error.message || `The request failed (${res.status}).`,
+        error.request_id || res.headers.get("x-request-id"), res.headers.get("retry-after"), data && data.sources);
+      status("The question was not answered.", true);
     }
-    html += "</div>";
+  } catch (e) {
+    if (mine !== sequence) return;
+    renderError("Can't reach the server.");
+    status("The question was not answered.", true);
+  } finally {
+    if (mine === sequence) { busy = false; $("#go").disabled = false; }
   }
-  const l = data.latency_ms || {};
-  html += `<div class="latency">retrieval ${l.retrieval_ms ?? "?"} ms · generation ${l.generation_ms ?? "?"} ms · total ${l.total_ms ?? "?"} ms</div>`;
-  $("out").innerHTML = html;
 }
 
-function escapeHtml(s) {
-  return (s || "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function clear() {
+  if (controller) controller.abort();
+  sequence++;
+  busy = false;
+  $("#go").disabled = false;
+  $("#q").value = "";
+  $("#ticker").value = "";
+  $("#out").replaceChildren();
+  status("Cleared.");
+  $("#q").focus();
 }
 
-$("go").addEventListener("click", ask);
-$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
-document.querySelectorAll(".examples a").forEach((a) =>
-  a.addEventListener("click", () => { $("q").value = a.dataset.q; ask(); }));
+$("#form").addEventListener("submit", e => { e.preventDefault(); ask(); });
+$("#clear").addEventListener("click", clear);
+start();
 </script>
 </body>
 </html>

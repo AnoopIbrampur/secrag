@@ -1,26 +1,45 @@
-"""Export the index to a static, in-browser search demo (site/), for GitHub Pages.
+"""Export the static demo in site/ (GitHub Pages: no server, no key).
 
-    python -m secrag.site          # needs a built index (python -m secrag.index build)
+    python -m secrag.site                 # needs the v2h index and the recorded answer run
 
-Writes every chunk's text and citation metadata to site/chunks.json and its embedding to
-site/vectors.bin as int8 (one global scale; the vectors are already normalized, so
-ranking by dot product is unchanged in practice). The page embeds the query in the
-browser with the same model (bge-small-en-v1.5 via transformers.js), so retrieval needs
-no server and no key. Answer generation calls Gemini, so the page shows the answers from
-the latest eval run instead of generating new ones.
+Writes
+    examples.json   curated answers copied from a recorded evaluation run, with the exact
+                    passages that run saw (checked against the hashes it recorded)
+    results.json    a few baseline and final numbers from eval/results/
+    chunks.json, vectors.bin, meta.json
+                    the latest filing of six companies, for search in the browser
+
+The output depends only on its inputs, so running it twice gives identical bytes.
+Answer text is copied from the run, never written here.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 
-from . import config
+from . import config, store
 
 SITE_DIR = config.ROOT / "site"
+RESULTS_DIR = config.ROOT / "eval" / "results"
+ALIASES_PATH = config.ROOT / "corpus" / "aliases.json"
+
+TICKERS = ("AAPL", "AMZN", "JPM", "MSFT", "NVDA", "XOM")
+VARIANT = "v2h"
+SHIPPED_PRESET = "dense_filter"
+MAX_SITE_BYTES = 8_000_000
+QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+KINDS = ("answer", "refusal", "failure")
+GENERATED = ("chunks.json", "vectors.bin", "meta.json", "examples.json", "results.json")
+_FILING_FIELDS = ("ticker", "company", "fiscal_year", "filing_date", "form", "url")
+
+
+class ExportError(RuntimeError):
+    """The inputs disagree; nothing should be published from them."""
 
 
 def quantize(vectors: np.ndarray) -> tuple[np.ndarray, float]:
@@ -28,64 +47,276 @@ def quantize(vectors: np.ndarray) -> tuple[np.ndarray, float]:
     return np.round(vectors * (127.0 / scale)).astype(np.int8), scale
 
 
-def load_eval(eval_dir: Path = config.EVAL_DIR) -> dict | None:
-    results = eval_dir / "results.json"
-    if not results.exists():
-        return None
-    res = json.loads(results.read_text())
-    gold = {}
-    qfile = eval_dir / "questions.jsonl"
-    if qfile.exists():
-        for line in qfile.read_text().splitlines():
-            if line.strip():
-                q = json.loads(line)
-                gold[q["id"]] = q
-    questions = []
-    for p in res.get("per_question", []):
-        g = gold.get(p["id"], {})
-        questions.append({
-            "id": p["id"], "question": p["question"], "answer": p.get("answer"),
-            "gold_answer": g.get("gold_answer"), "gold_ticker": g.get("gold_ticker"),
-            "gold_section": g.get("gold_section"), "gold_chunk_ids": g.get("gold_chunk_ids", []),
-            "retrieval": p.get("retrieval", {}), "faithful": p.get("faithful"), "correct": p.get("correct"),
-            "unsupported_claims": p.get("unsupported_claims", []),
+def _dumps(value) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                       separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _json(path: Path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+# ------------------------------------------------------------------ recorded runs
+
+
+def read_run(path: Path) -> tuple[dict, dict[str, dict]]:
+    """(header, record by id). A later line for an id replaces an earlier one, and a
+    last line cut off by a run still in progress is ignored."""
+    header, records = None, {}
+    lines = Path(path).read_text(encoding="utf-8").split("\n")
+    for number, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            data = json.loads(line)
+        except json.JSONDecodeError:
+            if number == len(lines) - 1:
+                continue
+            raise
+        if "header" in data:
+            header = data["header"]
+        else:
+            records[data["id"]] = data
+    if header is None:
+        raise ExportError(f"{Path(path).name} has no run header")
+    return header, records
+
+
+def _run_date(header: dict) -> str:
+    if not header.get("date"):
+        raise ExportError("the run header has no date; answer the questions again")
+    return str(header["date"])[:10]
+
+
+def _score_rows(run_path: Path) -> dict[str, dict]:
+    path = run_path.with_name(run_path.stem + ".score.json")
+    return {r["id"]: r for r in _json(path).get("rows", [])} if path.exists() else {}
+
+
+def _check_kind(item: dict, record: dict, score: dict | None) -> None:
+    ident, kind = item["id"], item["kind"]
+    if kind not in KINDS:
+        raise ExportError(f"{ident}: unknown kind {kind!r}")
+    if record.get("error"):
+        raise ExportError(f"{ident}: the run recorded an error for this question")
+    correct = None if score is None else score.get("correct")
+    if kind == "answer" and (record["status"] != "answered" or correct is False):
+        raise ExportError(f"{ident}: listed as an answer but it is not a correct answer")
+    if kind == "refusal" and (record["status"] == "answered" or correct is False):
+        raise ExportError(f"{ident}: listed as a refusal but it is not a correct refusal")
+    if kind == "failure" and not item.get("note"):
+        raise ExportError(f"{ident}: a failure needs a note saying what went wrong")
+
+
+def export_examples(run_path: Path, config_path: Path, index, split: str = "dev") -> dict:
+    header, records = read_run(run_path)
+    if header.get("system") != "final" or header.get("split") != split:
+        raise ExportError(f"expected a final run on the {split} split")
+    if header.get("variant") != index.variant:
+        raise ExportError("the run used a different index variant")
+    if header.get("corpus_sha") != index.meta["corpus_manifest_sha"]:
+        raise ExportError("the run used a different corpus than the index")
+    rows = dict(zip(index.ids, zip(index.texts, index.metadata)))
+    scores = _score_rows(run_path)
+    wanted = _json(config_path)
+    if len({w["id"] for w in wanted}) != len(wanted):
+        raise ExportError("an example id is listed twice")
+
+    examples = []
+    for item in wanted:
+        record = records.get(item["id"])
+        if record is None:
+            raise ExportError(f"{item['id']} is not in {run_path.name}")
+        _check_kind(item, record, scores.get(item["id"]))
+        sources = []
+        for source in record["sources"]:
+            if source["id"] not in rows:
+                raise ExportError(f"{item['id']}: passage {source['id']} is not in the index")
+            text, meta = rows[source["id"]]
+            if _sha(text) != source["sha"]:
+                raise ExportError(
+                    f"{item['id']}: passage {source['id']} differs from the one the run saw")
+            sources.append({"n": source["n"], "id": source["id"], "text": text,
+                            "section": meta.get("section", ""),
+                            **{k: meta.get(k) for k in _FILING_FIELDS}})
+        examples.append({
+            "id": item["id"], "kind": item["kind"], "note": item.get("note"),
+            "question": record["question"], "status": record["status"],
+            "reason": record["reason"], "answer": record["answer"],
+            "claims": [{"text": c["text"], "citations": c["citations"],
+                        "notes": c.get("notes", [])} for c in record["claims"]],
+            "rejected_claims": [{"text": c["text"], "reason": c["reason"]}
+                                for c in record["rejected_claims"]],
+            "assumptions": record["assumptions"],
+            "sources": sources,
         })
-    return {"summary": res.get("summary", {}), "questions": questions}
-
-
-def export(out: Path = SITE_DIR, collection=None) -> dict:
-    if collection is None:
-        from .index import get_collection  # imported here so the helpers don't need chromadb
-        collection = get_collection()
-    col = collection
-    got = col.get(include=["embeddings", "documents", "metadatas"])
-    order = sorted(range(len(got["ids"])), key=lambda i: got["ids"][i])
-    vectors = np.asarray([got["embeddings"][i] for i in order], dtype=np.float32)
-    q, scale = quantize(vectors)
-
-    filings: dict[str, dict] = {}
-    chunks = []
-    for i in order:
-        m = got["metadatas"][i]
-        key = f"{m['ticker']}_{m['filing_date']}"
-        filings.setdefault(key, {"ticker": m["ticker"], "company": m["company"], "filing_date": m["filing_date"],
-                                 "form": m.get("form", "10-K"), "url": m["url"]})
-        chunks.append({"id": got["ids"][i], "f": key, "s": m["section"], "t": got["documents"][i]})
-
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "vectors.bin").write_bytes(q.tobytes())
-    meta = {
-        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "model": config.EMBED_MODEL, "dim": int(vectors.shape[1]), "count": len(chunks), "scale": scale,
-        "query_instruction": "Represent this sentence for searching relevant passages: ",
-        "filings": sorted(filings.values(), key=lambda f: f["ticker"]),
-        "eval": load_eval(),
+    return {
+        "run": {"date": _run_date(header), "model": header["model"],
+                "split": split, "preset": header.get("preset")},
+        "examples": examples,
     }
-    (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
-    (out / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False, separators=(",", ":")))
-    return {"chunks": len(chunks), "filings": len(filings), "dim": meta["dim"]}
+
+
+# ------------------------------------------------------------------ result numbers
+
+
+def _number(value, n) -> dict | None:
+    return None if value is None or not n else {"value": value, "n": n}
+
+
+def _retrieval_numbers(results_dir: Path, split: str) -> list[dict]:
+    paths = [results_dir / f"retrieval_{split}_{name}.json"
+             for name in ("baseline", SHIPPED_PRESET)]
+    if not all(p.exists() for p in paths):
+        return []
+    base, final = (_json(p) for p in paths)
+    if base["benchmark_sha256"] != final["benchmark_sha256"]:
+        return []
+    out = []
+    for key, label, better in (
+            ("complete@5", "Questions where every needed passage was in the top 5", "higher"),
+            ("wrong_filing@5", "Share of top-5 passages from the wrong filing, averaged per question", "lower")):
+        a, b = (_number(d["summary"].get(key), d["summary"].get("n")) for d in (base, final))
+        if a and b:
+            out.append({"label": label, "better": better, "baseline": a, "final": b})
+    return out
+
+
+def _answer_score(results_dir: Path, split: str, system: str) -> dict | None:
+    """A finished, current score file for one system, or None."""
+    path = results_dir / f"answers_{split}_{system}.score.json"
+    if not path.exists():
+        return None
+    data = _json(path)
+    header = data.get("header", {})
+    if header.get("system") != system or header.get("split") != split:
+        raise ExportError(f"{path.name} does not describe a {system} run on {split}")
+    if data.get("benchmark_changed_since_run") or "not run" in data.get("skipped", {}).values():
+        return None
+    return data
+
+
+def _answer_numbers(results_dir: Path, split: str) -> list[dict]:
+    base = _answer_score(results_dir, split, "baseline")
+    final = _answer_score(results_dir, split, "final")
+    if not base or not final or base["benchmark_sha256"] != final["benchmark_sha256"]:
+        return []
+    no_prose = bool(base.get("headline_excludes_prose") or final.get("headline_excludes_prose"))
+    wanted = (
+        ("accuracy (errors count as wrong)",
+         "Answers correct" + (", written-text questions left out" if no_prose else "")),
+        ("abstention recall", "Questions that should be refused, and were"),
+        ("false refusals (answerable)", "Answerable questions wrongly refused"),
+    )
+    out = []
+    for key, label in wanted:
+        if no_prose and key.startswith("accuracy"):
+            key = "accuracy, non-prose"
+        a, b = (_number(m.get("value"), m.get("n")) if m else None
+                for m in (d["metrics"].get(key) for d in (base, final)))
+        if a and b:
+            better = "lower" if key.startswith("false") else "higher"
+            out.append({"label": label, "better": better, "baseline": a, "final": b})
+    return out
+
+
+def export_results(results_dir: Path) -> dict:
+    """Numbers for one split only: the locked test split once it has results, else dev."""
+    for split in ("test", "dev"):
+        metrics = _retrieval_numbers(results_dir, split) + _answer_numbers(results_dir, split)
+        if metrics:
+            break
+    return {"split": split, "metrics": metrics[:5]}
+
+
+# ------------------------------------------------------------------ browser search
+
+
+def latest_filings(filings: list[dict], tickers) -> dict[str, dict]:
+    latest: dict[str, dict] = {}
+    for f in filings:
+        t = f["ticker"]
+        if t in tickers and (t not in latest or f["fiscal_year"] > latest[t]["fiscal_year"]):
+            latest[t] = f
+    missing = set(tickers) - set(latest)
+    if missing:
+        raise ExportError(f"no filing for {', '.join(sorted(missing))}")
+    return latest
+
+
+def export_search(index, filings: list[dict], tickers) -> dict[str, bytes]:
+    latest = latest_filings(filings, tickers)
+    wanted = {f["filing_id"] for f in latest.values()}
+    keep = sorted((i for i, m in enumerate(index.metadata) if m["filing_id"] in wanted),
+                  key=lambda i: index.ids[i])
+    vectors = np.asarray(index.vectors[keep], dtype=np.float32)
+    quantized, scale = quantize(vectors)
+    chunks = [{"f": index.metadata[i]["filing_id"], "s": index.metadata[i].get("section", ""),
+               "t": index.texts[i]} for i in keep]
+    aliases = _json(ALIASES_PATH) if ALIASES_PATH.exists() else {}
+    retrieved = [f["retrieved"] for f in latest.values() if f.get("retrieved")]
+    meta = {
+        "model": index.meta["embed_model"], "dim": int(vectors.shape[1]), "count": len(chunks),
+        "scale": scale, "query_instruction": QUERY_INSTRUCTION,
+        "downloaded": max(retrieved) if retrieved else None,
+        "filings": [{"key": f["filing_id"],
+                     **{k: f.get(k) for k in _FILING_FIELDS},
+                     "names": aliases.get(t, {}).get("names", []),
+                     "brands": aliases.get(t, {}).get("brands", [])}
+                    for t, f in sorted(latest.items())],
+        # companies a visitor might name that this page has no filing for
+        "others": sorted(n for t, v in aliases.items() if t not in latest for n in v["names"]),
+    }
+    return {"chunks.json": _dumps(chunks), "vectors.bin": quantized.tobytes(),
+            "meta.json": _dumps(meta)}
+
+
+# ------------------------------------------------------------------ all of it
+
+
+def export(out: Path = SITE_DIR, *, run_path: Path | None = None, index=None,
+           filings: list[dict] | None = None, tickers=TICKERS, config_path: Path | None = None,
+           results_dir: Path = RESULTS_DIR, split: str = "dev") -> dict:
+    """Everything is built in memory first, so a failure leaves `out` untouched."""
+    out = Path(out)
+    run_path = Path(run_path or results_dir / f"answers_{split}_final.jsonl")
+    index = index or store.load(VARIANT)
+    filings = filings or store.read_manifest(config.MANIFEST_PATH)
+    examples = export_examples(run_path, Path(config_path or out / "examples.config.json"),
+                               index, split)
+    files = export_search(index, filings, tickers)
+    files["examples.json"] = _dumps(examples)
+    files["results.json"] = _dumps(export_results(results_dir))
+
+    page = out / "index.html"
+    total = sum(map(len, files.values())) + (page.stat().st_size if page.exists() else 0)
+    if total > MAX_SITE_BYTES:
+        raise ExportError(f"site would be {total:,} bytes, over {MAX_SITE_BYTES:,}")
+    out.mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (out / name).write_bytes(data)
+    return {"bytes": total, "examples": len(examples["examples"]),
+            "chunks": json.loads(files["meta.json"])["count"],
+            "metrics": len(json.loads(files["results.json"])["metrics"]),
+            "preset": examples["run"]["preset"]}
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="secrag.site")
+    parser.add_argument("--run", type=Path, help="answer run to copy examples from")
+    parser.add_argument("--out", type=Path, default=SITE_DIR)
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    args = parser.parse_args(argv)
+    r = export(args.out, run_path=args.run, split=args.split)
+    print(f"{args.out.name}/: {r['examples']} examples, {r['metrics']} result numbers, "
+          f"{r['chunks']} passages, {r['bytes']:,} bytes")
+    if r["preset"] != SHIPPED_PRESET:
+        print(f"warning: the run used preset {r['preset']}, not {SHIPPED_PRESET}")
 
 
 if __name__ == "__main__":
-    r = export()
-    print(f"site/: {r['chunks']} chunks from {r['filings']} filings, dim {r['dim']}")
+    main()
