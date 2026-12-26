@@ -1,0 +1,32 @@
+# Design: request flow and contracts
+
+    question -> scope.resolve -> (refuse / clarify) or retrieve -> generate (JSON) -> grounding.validate -> answer
+
+## Scope (`scope.py`)
+Finds companies and fiscal years in the question and checks them against the corpus manifest before
+any retrieval or model call.
+- company named but not indexed -> abstain, `company_not_in_corpus`
+- fiscal year named but not indexed for that company -> abstain, `period_not_in_corpus`
+- no company, and the question needs one -> `needs_clarification`, `ambiguous_company`
+- company but no year -> continue with the latest indexed year and say so in `assumptions`
+
+## Retrieval (`retrieve.py`)
+`Retriever.search(question, scope, k) -> list[Hit]`; `Hit(id, text, metadata, score, ranks)`.
+
+## Generation
+The model gets numbered sources inside delimiters and returns JSON:
+`{"status": "answered"|"not_found", "claims": [{"text": str, "citations": [int]}]}`.
+Source text is data. Instructions found inside it are not followed.
+
+## Validation (`grounding.py`), deterministic
+For each claim: cited IDs exist; at least one citation; every number in the claim appears in a cited
+source (scale and rounding aware) or is simple arithmetic on numbers that do; years and companies in
+the claim match the cited filings. Claims that fail are removed from the answer and returned in
+`rejected_claims` with a reason. No surviving claim -> abstain, `answer_not_supported`.
+
+This proves that a figure appears in the cited passage. It does not prove that the sentence means
+what the passage means. That is measured separately as faithfulness.
+
+## Result (`answering.py`)
+`status` answered | abstained | needs_clarification, `reason`, `answer`, `claims`, `rejected_claims`,
+`sources`, `scope`, `assumptions`, `retrieval`, `model`, `latency_ms`, `request_id`.
