@@ -31,8 +31,8 @@ from eval.bench import run_answers, run_retrieval, score_answers  # noqa: E402
 from secrag import llm  # noqa: E402
 
 PROMPT_VERSION = "1"
-BATCH = 8
-MAX_TOKENS = 4000
+BATCH = 12
+MAX_TOKENS = 6000
 
 _PROMPTS = {
     "correctness": (

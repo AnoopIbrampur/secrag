@@ -187,7 +187,7 @@ def header_for(system: str, split: str, bench_sha: str, preset: str, retriever) 
         "variant": retriever.index.variant, "code_sha": meta.get("code_sha"),
         "provider": llm.provider(), "model": config.OLLAMA_MODEL, "k": K, "temperature": 0.0,
         "seed": 0, "num_ctx": config.OLLAMA_NUM_CTX, "prompt_sha": sha(prompt),
-        "git_commit": run_retrieval._git_commit(),
+        "git_commit": run_retrieval._git_commit(), "date": time.strftime("%Y-%m-%d"),
     }
 
 

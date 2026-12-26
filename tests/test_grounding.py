@@ -327,3 +327,47 @@ def test_excerpt_is_verbatim_row_with_header():
     long = "Filler sentence. " * 50 + "Employees numbered 164,000 worldwide."
     out = grounding.excerpt(long, "164,000 employees")
     assert out in long and "164,000" in out and len(out) <= 400
+
+
+def _listed(claim, text, meta=None, kind="text"):
+    source = {"n": 1, "text": text, "metadata": {
+        "ticker": "WMT", "company": "Walmart Inc.", "fiscal_year": 2024, "period_end": "2024-01-31",
+        "kind": kind, **(meta or {})}}
+    return grounding.validate([{"text": claim, "citations": [1]}], [source])
+
+
+@pytest.mark.parametrize("claim,ok", [
+    ("Walmart's diluted EPS was $1.91 for fiscal 2024.", True),
+    ("Walmart's diluted EPS was $1.62 for fiscal 2024.", False),
+    ("Walmart's diluted EPS was $1.62 for fiscal 2022.", True),
+    ("Walmart's diluted EPS was $1.91 and $1.42 for fiscal 2024 and 2023.", True),
+    ("Walmart's diluted EPS was $1.42 and $1.91 for fiscal 2024 and 2023.", False),
+])
+def test_figures_listed_in_the_order_of_the_years(claim, ok):
+    text = "Diluted EPS was $1.91, $1.42 and $1.62 for fiscal 2024, 2023 and 2022, respectively."
+    report = _listed(claim, text)
+    assert bool(report.accepted) is ok
+    if not ok:
+        assert report.rejected[0].reason == "wrong_period"
+
+
+def test_years_listed_before_the_figures():
+    text = "In 2021, 2022, and 2023, taxes paid were $3.7 billion, $6.0 billion, and $11.2 billion."
+    meta = {"fiscal_year": 2023, "period_end": "2023-12-31"}
+    assert _listed("Taxes paid were $11.2 billion in 2023.", text, meta).accepted
+    assert not _listed("Taxes paid were $3.7 billion in 2023.", text, meta).accepted
+
+
+def test_listed_dates_are_not_read_as_fiscal_years():
+    text = "As of January 31, 2024 and 2023, cash was $9.9 billion and $8.6 billion."
+    nums = grounding.parse_numbers(text)
+    assert grounding.bound_years(text, nums) == [None, None]
+
+
+def test_per_share_column_in_a_table_in_millions():
+    text = ("Declaration Date | Dividend Per Share | Amount\n| Fiscal Year 2025 | (In millions)\n"
+            "| June 10, 2025 | 0.83 | 6,170\nTotal | $3.32 | $24,678")
+    meta = {"fiscal_year": 2025, "period_end": "2025-06-30"}
+    assert _listed("The total dividend was $3.32 per share.", text, meta, "table").accepted
+    assert _listed("Dividends totalled $24,678 million.", text, meta, "table").accepted
+    assert not _listed("Dividends totalled $3.32 million.", text, meta, "table").accepted

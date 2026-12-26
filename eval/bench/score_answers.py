@@ -124,8 +124,8 @@ def check_value(answer: str, gold: dict) -> str:
     if value < 0 and not (any(n.negative for n in hits) or re.search(
             r"\b(used|outflows?|negative|spent|paid out)\b", text, re.I)):
         return "sign_missing"
-    hits = [n for n in hits
-            if grounding._bound_year(text, n) in (None, gold["fiscal_year"])]
+    bound = {n.start: year for n, year in zip(nums, grounding.bound_years(text, nums))}
+    hits = [n for n in hits if bound[n.start] in (None, gold["fiscal_year"])]
     if not hits:
         return "tied_to_wrong_year"
     # An answer that names years, none of them this value's, is about another year.

@@ -219,7 +219,9 @@ def _load_source(src: dict) -> _Source:
     decls = [_SCALES[d.lower().rstrip("s")] for d in _DECL_RE.findall(text)]
     primary = decls[0] if decls else None
     share_unit = re.search(r"shares[^.;)]{0,60}?\b(thousands|millions)\b", text, re.I)
-    per_share_note = bool(re.search(r"except[^.;)]{0,80}per[- ]share", text, re.I))
+    per_share_note = bool(re.search(r"except[^.;)]{0,80}per[- ]share", text, re.I)) or any(
+        re.search(r"\bper[- ]share\b", cell, re.I) and not parse_numbers(line)
+        for line in text.split("\n") if "|" in line for cell in line.split("|")[1:])
 
     def scaled(n: Num, label: str, share_row: bool = False) -> None:
         if n.percent or n.bps:
@@ -288,10 +290,11 @@ def _load_source(src: dict) -> _Source:
                 share_section = False
             elif line.strip():
                 share_section = bool(re.search(r"\bshares\b", line, re.I))
-            for n in parse_numbers(line):
+            found = parse_numbers(line)
+            for n, year in zip(found, bound_years(line, found)):
                 after = line[n.end:n.end + 25]
                 scaled(n, "per share" if re.match(r"\s*(?:per|a)\s+(?:\w+\s+)?share", after) else "")
-                n.year = _bound_year(line, n)
+                n.year = year
                 ends = [m.end() for m in re.finditer(r"[.!?]\s+(?=[A-Z])", line)]
                 n.sentence = line[max([e for e in ends if e <= n.start], default=0):
                                   min([e for e in ends if e >= n.end], default=len(line))]
@@ -389,6 +392,42 @@ def _bound_year(text: str, num: Num) -> int | None:
         return int(after.group(1))
     before = re.search(rf"{year}\s*(?:,|:|was|were|it was)?\s*(?:\$\s?)?$", text[:num.start], re.I)
     return int(before.group(1)) if before else None
+
+
+_LIST_JOIN = re.compile(r"\s*(?:,\s*(?:and\s+)?|and\s+)\s*\(?\$?\s*", re.I)
+_YEAR_ITEM = r"(?:fiscal(?:\s+year)?\s+|FY\s*)?(?<![$\d,.])(?:19|20)\d\d\b(?![%]|,\d|\.\d)"
+_YEAR_LIST = re.compile(rf"{_YEAR_ITEM}(?:\s*(?:,\s*(?:and\s+)?|and\s+)\s*{_YEAR_ITEM})+", re.I)
+
+
+def bound_years(text: str, nums: list[Num]) -> list[int | None]:
+    """The year each figure is attached to, or None.
+
+    "$1.91, $1.42 and $1.62 for fiscal 2024, 2023 and 2022" pairs in order. Read
+    one figure at a time, the last would be tied to the first year.
+    """
+    out = [_bound_year(text, n) for n in nums]
+    stops = [0] + [m.end() for m in re.finditer(r"[.!?;]\s+(?=[A-Z])|\n", text)] + [len(text)]
+    for start, end in zip(stops, stops[1:]):
+        lists = [m for m in _YEAR_LIST.finditer(text, start, end)]
+        inside = [i for i, n in enumerate(nums) if start <= n.start < end]
+        runs: list[list[int]] = []
+        for i in inside:
+            if runs and _LIST_JOIN.fullmatch(text[nums[runs[-1][-1]].end:nums[i].start]):
+                runs[-1].append(i)
+            else:
+                runs.append([i])
+        for run in runs:
+            if len(run) < 2 or not lists:
+                continue
+            fits = [m for m in lists if len(re.findall(r"(?:19|20)\d\d", m.group())) == len(run)]
+            years = [int(y) for y in re.findall(r"(?:19|20)\d\d", fits[0].group())] \
+                if len(fits) == 1 else None
+            # "January 31, 2025 and 2024" names dates, not fiscal years
+            if years and re.search(rf"{_MONTH}\s+\d{{1,2}},?\s*$", text[:fits[0].start()]):
+                years = None
+            for place, i in enumerate(run):
+                out[i] = years[place] if years else None
+    return out
 
 
 _UP = re.compile(r"\b(increas\w*|higher|rose|risen|grew|grow\w*)\b", re.I)
@@ -493,7 +532,7 @@ def _check_claim(index: int, text: str, cited: list[_Source], checks: list[Check
     stated = [m[0][1] for m in matches if m and not (m[0][1].percent or m[0][1].bps)]
 
     records: list = []
-    for n, found in zip(nums, matches):
+    for n, bound, found in zip(nums, bound_years(text, nums), matches):
         if not found:
             operands = [s for s in stated]
             if _calculated(n, text, operands, pool):
@@ -503,7 +542,7 @@ def _check_claim(index: int, text: str, cited: list[_Source], checks: list[Check
                 continue
             return None, ("unsupported_number", f"{n.raw!r} is not in a cited source")
 
-        year = _bound_year(text, n)
+        year = bound
         if year is None and len(years) == 1 and len(nums) == 1 and not _PRIOR_WORDS.search(text):
             year = years[0]
         # a percent printed in a "Change" column has no year of its own

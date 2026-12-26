@@ -234,3 +234,10 @@ def test_focus_query_uses_supplied_company_names():
     out = scope.focus_query("What is Northwind Tools' warranty policy?", s,
                             {"NWTL": "Northwind Tools Inc."})
     assert out == "What is warranty policy?"
+
+
+def test_a_named_filing_is_the_only_one_searched():
+    s = run("What was Apple's EPS for fiscal 2024, as restated in its fiscal 2025 10-K?")
+    assert s.years == [2024, 2025] and s.source_years == [2025]
+    s = run("How did Apple's revenue change from fiscal 2024 to fiscal 2025?")
+    assert s.source_years == [2024, 2025]

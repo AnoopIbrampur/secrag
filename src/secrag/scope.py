@@ -228,6 +228,11 @@ _ALL_RE = re.compile(
     r"(?:companies|company|filings))\b", re.I)
 
 
+_NAMED_FILING_RE = re.compile(
+    r"\b(?:in|per|by|from|under|according\s+to)\s+(?:\w+\s+){0,2}?(?:fiscal(?:\s+year)?|FY)?\s*"
+    r"(20\d\d)\s+(?:(?:Form\s+)?10-K|annual\s+report)\b", re.I)
+
+
 def _history_texts(history) -> list[str]:
     """Accepts strings, or dicts with `content`/`question` (assistant turns ignored)."""
     out = []
@@ -349,6 +354,13 @@ def resolve(question: str, manifest: dict, history=None,
                     f"{ticker} FY {year} figures are taken from the FY {oldest} filing.")
             else:
                 missing.append(f"{ticker} FY {year}")
+
+    # "as restated in its fiscal 2026 10-K" asks for that filing's own figures.
+    named = {int(y) for y in _NAMED_FILING_RE.findall(question)}
+    if len(named) == 1 and len(scope.tickers) == 1 and not missing:
+        (year,), filings = named, by_ticker[scope.tickers[0]]
+        if year in filings and all(year - 2 <= y <= year for y in asked):
+            used = {filings[year]["filing_id"]: filings[year]}
 
     scope.years = sorted(asked) or sorted({f["fiscal_year"] for f in used.values()})
     # An all-companies question is answered from whichever filings cover the period.
