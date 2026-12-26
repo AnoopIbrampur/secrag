@@ -95,3 +95,90 @@ def test_negative_controls_hold_for_every_committed_item(bench):
     items = [i for split in bench[0].values() for r in split for g in r["evidence"] for i in g]
     assert items
     assert [f for i in items for f in validate.negative_controls(i)] == []
+
+
+merge = load("merge")
+freeze = load("freeze")
+
+
+def draft(split, n, quote):
+    return {"id": f"{split}-prose-{n:03d}", "split": split, "type": "prose", "tags": [],
+            "tickers": ["AAPL"], "evidence": [[{"accession": "a", "quote": quote}]],
+            "verification": {"checks": []}}
+
+
+def write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+@pytest.fixture
+def v1(tmp_path):
+    directory = tmp_path / "v1"
+    directory.mkdir()
+    for split in ("dev", "test"):
+        write_jsonl(directory / f"{split}.jsonl",
+                    [{"id": f"{split}-num-001", "type": "numeric", "tags": ["table"],
+                      "tickers": ["AAPL"]}])
+    write_jsonl(directory / "prose_drafts.jsonl",
+                [draft("dev", 2, "b"), draft("dev", 1, "a"), draft("test", 1, "c")])
+    (tmp_path / "corpus.json").write_text("{}")
+    return directory
+
+
+def ids(directory, split):
+    return [json.loads(line)["id"] for line in (directory / f"{split}.jsonl").read_text().splitlines()]
+
+
+def check_file(directory, **entries):
+    write_jsonl(directory / "prose_check.jsonl",
+                [{"id": k.replace("_", "-"), "verdict": v} for k, v in entries.items()])
+
+
+def test_merge_takes_accepted_rows_only_and_is_idempotent(v1):
+    check_file(v1, dev_prose_002="accept", dev_prose_001="accept", test_prose_001="reject")
+    assert merge.merge(v1) == {"accepted": 2, "rejected": 1, "unchecked": 0}
+    assert ids(v1, "dev") == ["dev-num-001", "dev-prose-001", "dev-prose-002"]
+    assert ids(v1, "test") == ["test-num-001"]
+    before = [(v1 / f"{s}.jsonl").read_bytes() for s in ("dev", "test")]
+    merge.merge(v1)
+    assert [(v1 / f"{s}.jsonl").read_bytes() for s in ("dev", "test")] == before
+    # A verdict that changes to reject removes the row again.
+    check_file(v1, dev_prose_001="reject")
+    assert merge.merge(v1)["unchecked"] == 2
+    assert ids(v1, "dev") == ["dev-num-001"]
+
+
+@pytest.mark.parametrize("entries, error", [
+    ({}, FileNotFoundError),
+    ({"dev_prose_009": "accept"}, ValueError),
+    ({"dev_prose_001": "maybe"}, ValueError),
+])
+def test_merge_changes_nothing_on_bad_input(v1, entries, error):
+    if entries:
+        check_file(v1, **entries)
+    before = (v1 / "dev.jsonl").read_bytes()
+    with pytest.raises(error):
+        merge.merge(v1)
+    assert (v1 / "dev.jsonl").read_bytes() == before
+
+
+def test_overlapping_quotes_across_splits_are_reported():
+    passage = "the company depends on a small number of outside manufacturing partners in Asia"
+    rows = {"dev": [draft("dev", 1, passage)],
+            "test": [draft("test", 1, "We note that " + passage[:70]), draft("test", 2, "unrelated text")]}
+    assert validate.quote_overlaps(rows) == [
+        "quoted passage in both splits: dev-prose-001 and test-prose-001"]
+
+
+def test_freeze_check_detects_any_difference(v1):
+    corpus = v1.parent / "corpus.json"
+    assert freeze.check(v1, corpus)  # not frozen yet
+    first = freeze.freeze(v1, corpus, 1, "2026-01-01")
+    assert first["splits"]["dev"]["by_type"] == {"numeric": 1}
+    assert first["splits"]["dev"]["by_company"] == {"AAPL": 1}
+    assert freeze.check(v1, corpus) == []
+    assert freeze.freeze(v1, corpus, 1, "2027-01-01")["frozen"] == "2026-01-01"
+    (v1 / "test.jsonl").write_bytes((v1 / "test.jsonl").read_bytes() + b"\n")
+    assert freeze.check(v1, corpus) == ["test: sha256 differs from the frozen manifest"]
+    corpus.write_text("[]")
+    assert len(freeze.check(v1, corpus)) == 2

@@ -1,0 +1,332 @@
+[
+ {
+  "id": "dev-prose-001",
+  "blind_answer": "The matters settled in Q4 2026 did not, individually or in aggregate, have a material impact on results of operations or financial condition.",
+  "flags": [
+   "trivial_boilerplate"
+  ]
+ },
+ {
+  "id": "dev-prose-002",
+  "blind_answer": "Apple was enjoined from prohibiting developers from including in their apps external links directing customers to purchasing mechanisms other than Apple in-app purchase (US storefront, iOS/iPadOS).",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-003",
+  "blind_answer": "Europe.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-004",
+  "blind_answer": "No. Repurchases were paused in March 2024 and had not resumed as of February 1, 2026.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-005",
+  "blind_answer": "Monthly or every other month.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-006",
+  "blind_answer": "Not material.",
+  "flags": [
+   "mildly_boilerplate"
+  ]
+ },
+ {
+  "id": "dev-prose-007",
+  "blind_answer": "Nearing completion (old building demolished in 2021).",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-008",
+  "blind_answer": "The Board Risk Committee.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-009",
+  "blind_answer": "$10.2 billion.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-010",
+  "blind_answer": "Launched November 2023; scope expanded May 2024.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-011",
+  "blind_answer": "At least quarterly.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-012",
+  "blind_answer": "$129 million.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-013",
+  "blind_answer": "Over 7.5 million developers.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-014",
+  "blind_answer": "$46 million.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-015",
+  "blind_answer": "$1.6 million.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-016",
+  "blind_answer": "$4.0 million civil penalty.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-017",
+  "blind_answer": "About $20 billion to $24 billion for fiscal 2025.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-018",
+  "blind_answer": "Higher compensation-related expenses (associate wage investments, higher variable pay) and elevated technology spend.",
+  "flags": [
+   "passage_does_not_name_segment"
+  ]
+ },
+ {
+  "id": "dev-prose-019",
+  "blind_answer": "About 5.5% (TREMFYA).",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-020",
+  "blind_answer": "Significant management judgment due to significant measurement uncertainty in the estimate, and a high degree of auditor judgment, subjectivity and effort in evaluating the assumptions.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-021",
+  "blind_answer": "$11.2 billion.",
+  "flags": []
+ },
+ {
+  "id": "dev-prose-022",
+  "blind_answer": "Amazon may be unable to renew or replace the agreements on comparable terms, or at all.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-001",
+  "blind_answer": "$474 million tax reserve.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-002",
+  "blind_answer": "It changed the effectiveness assessment for derivative net investment hedges to include only fair value changes attributable to foreign currency spot rates.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-003",
+  "blind_answer": "Coca-Cola FEMSA.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-004",
+  "blind_answer": "Upgrading financial systems globally and modernizing functions across the business.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-005",
+  "blind_answer": "878,830.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-006",
+  "blind_answer": "Monthly, based on actual warranty claim experience.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-007",
+  "blind_answer": "The CIO and Senior Vice President of Caterpillar IT.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-008",
+  "blind_answer": "Bogor, Indonesia; Piracicaba, Brazil; Shanghai, China; Nuevo Laredo, Mexico.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-009",
+  "blind_answer": "Foreign currency forward, option and cross-currency contracts.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-010",
+  "blind_answer": "No.",
+  "flags": [
+   "trivial_boilerplate"
+  ]
+ },
+ {
+  "id": "test-prose-011",
+  "blind_answer": "Growth in resorts and vacations and theme park admissions revenue, higher subscription and affiliate fees, and to a lesser extent more content sales.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-012",
+  "blind_answer": "Consumer boycotts.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-013",
+  "blind_answer": "95%.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-014",
+  "blind_answer": "About $4 billion.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-015",
+  "blind_answer": "Changes in working capital accounts and increased net earnings.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-016",
+  "blind_answer": "It may be held responsible for unpaid health care claims that were the provider's responsibility and for which UnitedHealth had already paid the provider.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-017",
+  "blind_answer": "State corporate practice of medicine restrictions and fee-splitting rules.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-018",
+  "blind_answer": "$52 million.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-019",
+  "blind_answer": "$1.0 million.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-020",
+  "blind_answer": "Increased access revenue as demand for mobile and FWA 5G connectivity grows and customers move to higher access plans; also targeted pricing actions and more connections per account.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-021",
+  "blind_answer": "To increase contiguous spectrum within frequency bands in that market, which improves network performance and efficiency.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-022",
+  "blind_answer": "About $1.7 million.",
+  "flags": [
+   "passage_does_not_mention_lead_paint"
+  ]
+ },
+ {
+  "id": "test-prose-023",
+  "blind_answer": "About $1.6 million.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-024",
+  "blind_answer": "Excluded the 53rd week; compared weeks 1-52 of fiscal 2024 with the 52 weeks of fiscal 2023.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-025",
+  "blind_answer": "196,005 (as of January 31, 2025).",
+  "flags": []
+ },
+ {
+  "id": "test-prose-026",
+  "blind_answer": "$30 billion, effective July 1, 2024.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-027",
+  "blind_answer": "The Third Circuit.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-028",
+  "blind_answer": "About 842.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-029",
+  "blind_answer": "Data center availability, energy and capital.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-030",
+  "blind_answer": "ISO 27001.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-031",
+  "blind_answer": "About 67 thousand barrels per day.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-032",
+  "blind_answer": "About 30 years (career employees).",
+  "flags": []
+ },
+ {
+  "id": "test-prose-033",
+  "blind_answer": "$0.3 billion.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-034",
+  "blind_answer": "The Vice President of Information Technology.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-035",
+  "blind_answer": "$4.9 billion.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-036",
+  "blind_answer": "At least annually.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-037",
+  "blind_answer": "$47.9 billion (total borrowings).",
+  "flags": []
+ },
+ {
+  "id": "test-prose-038",
+  "blind_answer": "9.5%.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-039",
+  "blind_answer": "2013 to 2023.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-040",
+  "blind_answer": "Passwords not rotated and employee access not updated or removed on a timely basis.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-041",
+  "blind_answer": "Prospective.",
+  "flags": []
+ },
+ {
+  "id": "test-prose-042",
+  "blind_answer": "Over 25 years.",
+  "flags": []
+ }
+]

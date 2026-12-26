@@ -248,6 +248,10 @@ METRICS = {
 OVERRIDES = {("XOM", "revenue"): [
     "Counting other income as well as sales, what did {co}'s top line come to {when}?"]}
 
+# Years where the company also prints a continuing-operations figure for the same
+# line, so the question has to say which one it means.
+TOTAL_INCLUDING_DISCONTINUED = {("JNJ", 2023)}
+
 COMPARABLE = ("revenue", "net_income", "rd", "total_assets", "capex", "ocf", "cash",
               "eps_diluted", "tax_rate", "operating_income", "sbc", "goodwill",
               "dividends_paid", "income_tax", "total_liabilities")
@@ -605,7 +609,7 @@ class Builder:
         if any("label" in i for g in groups for i in g):
             tags.append("table")
         if key["ticker"] in OFFSET:
-            tags += ["knowledge_trap", "offset_fiscal_year"]
+            tags.append("offset_fiscal_year")  # not a trap by itself
         return tags
 
     def candidates(self, split, restated=False):
@@ -862,6 +866,15 @@ class Builder:
                      "The indexed filings do not disclose this figure.",
                      tags=["not_disclosed"], method="text_search", checks=checks)
 
+    def disambiguate(self):
+        """Reword after selection, so that no random draw (and no other row) changes."""
+        for row in (r for split in SPLITS for r in self.rows[split]):
+            if any((g["ticker"], g["fiscal_year"]) in TOTAL_INCLUDING_DISCONTINUED
+                   and g["metric"] in ("net_income", "eps_basic", "eps_diluted")
+                   for g in row.get("gold_values", ())):
+                row["question"] = row["question"].rstrip("?") + \
+                    ", in total including discontinued operations?"
+
     def build(self):
         for split in SPLITS:
             self.unanswerable(split)
@@ -871,6 +884,7 @@ class Builder:
             self.compare_years(split)
             self.ambiguous(split)
             self.numeric(split)
+        self.disambiguate()
         return self.rows
 
 

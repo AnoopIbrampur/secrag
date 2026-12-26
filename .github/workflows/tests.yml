@@ -27,6 +27,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements-ci.txt
+      - name: Benchmark matches its frozen manifest
+        run: python eval/bench/freeze.py --check
       - run: pytest -q
 
   docker:

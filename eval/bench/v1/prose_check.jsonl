@@ -1,0 +1,64 @@
+{"id": "dev-prose-001", "verdict": "reject", "blind_answer": "The matters settled in Q4 2026 did not, individually or in aggregate, have a material impact on results of operations or financial condition.", "note": "Trivial/boilerplate: stock sentence that settled matters had no material impact, repeated yearly; answer is guessable without the filing. Answers agree."}
+{"id": "dev-prose-002", "verdict": "accept", "blind_answer": "Apple was enjoined from prohibiting developers from including in their apps external links directing customers to purchasing mechanisms other than Apple in-app purchase (US storefront, iOS/iPadOS).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-003", "verdict": "accept", "blind_answer": "Europe.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-004", "verdict": "accept", "blind_answer": "No. Repurchases were paused in March 2024 and had not resumed as of February 1, 2026.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-005", "verdict": "accept", "blind_answer": "Monthly or every other month.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-006", "verdict": "reject", "blind_answer": "Not material.", "note": "Trivial/boilerplate: stock 'not material' sentence about hedges; answer is guessable without the filing (same criterion as dev-prose-001). Answers agree."}
+{"id": "dev-prose-007", "verdict": "accept", "blind_answer": "Nearing completion (old building demolished in 2021).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-008", "verdict": "accept", "blind_answer": "The Board Risk Committee.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-009", "verdict": "accept", "blind_answer": "$10.2 billion.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-010", "verdict": "accept", "blind_answer": "Launched November 2023; scope expanded May 2024.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-011", "verdict": "accept", "blind_answer": "At least quarterly.", "note": "Agrees. Minor: 'director-level' means Board of Directors here and could be read as a job grade."}
+{"id": "dev-prose-012", "verdict": "accept", "blind_answer": "$129 million.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-013", "verdict": "accept", "blind_answer": "Over 7.5 million developers.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-014", "verdict": "accept", "blind_answer": "$46 million.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-015", "verdict": "accept", "blind_answer": "$1.6 million.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-016", "verdict": "accept", "blind_answer": "$4.0 million civil penalty.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-017", "verdict": "accept", "blind_answer": "About $20 billion to $24 billion for fiscal 2025.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-018", "verdict": "accept", "blind_answer": "Higher compensation-related expenses (associate wage investments, higher variable pay) and elevated technology spend.", "note": "Agrees. Passage and quote do not name the segment; verified in the filing that the sentence is in the Sam's Club U.S. section."}
+{"id": "dev-prose-019", "verdict": "accept", "blind_answer": "About 5.5% (TREMFYA).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-020", "verdict": "accept", "blind_answer": "Significant management judgment due to significant measurement uncertainty in the estimate, and a high degree of auditor judgment, subjectivity and effort in evaluating the assumptions.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-021", "verdict": "accept", "blind_answer": "$11.2 billion.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "dev-prose-022", "verdict": "accept", "blind_answer": "Amazon may be unable to renew or replace the agreements on comparable terms, or at all.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-001", "verdict": "reject", "blind_answer": "$474 million tax reserve.", "note": "Ambiguous: 'set aside' for the IRS case also fits the $6.0 billion IRS Tax Litigation Deposit paid in 2024 (stated elsewhere in the same filing), besides the $474 million reserve."}
+{"id": "test-prose-002", "verdict": "accept", "blind_answer": "It changed the effectiveness assessment for derivative net investment hedges to include only fair value changes attributable to foreign currency spot rates.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-003", "verdict": "accept", "blind_answer": "Coca-Cola FEMSA.", "note": "Agrees. Minor: quote is cut before Colombia and Buenos Aires; the full passage supports them."}
+{"id": "test-prose-004", "verdict": "accept", "blind_answer": "Upgrading financial systems globally and modernizing functions across the business.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-005", "verdict": "accept", "blind_answer": "878,830.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-006", "verdict": "accept", "blind_answer": "Monthly, based on actual warranty claim experience.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-007", "verdict": "accept", "blind_answer": "The CIO and Senior Vice President of Caterpillar IT.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-008", "verdict": "accept", "blind_answer": "Bogor, Indonesia; Piracicaba, Brazil; Shanghai, China; Nuevo Laredo, Mexico.", "note": "Agrees. Quote is a bare site list (includes US sites, no 'remanufacturing'); it supports the gold only with the surrounding passage."}
+{"id": "test-prose-009", "verdict": "accept", "blind_answer": "Foreign currency forward, option and cross-currency contracts.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-010", "verdict": "reject", "blind_answer": "No.", "note": "Trivial/boilerplate: yes/no on the standard 'no material cyber threats' disclosure; answer is guessable without the filing. Answers agree."}
+{"id": "test-prose-011", "verdict": "accept", "blind_answer": "Growth in resorts and vacations and theme park admissions revenue, higher subscription and affiliate fees, and to a lesser extent more content sales.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-012", "verdict": "accept", "blind_answer": "Consumer boycotts.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-013", "verdict": "accept", "blind_answer": "95%.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-014", "verdict": "accept", "blind_answer": "About $4 billion.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-015", "verdict": "accept", "blind_answer": "Changes in working capital accounts and increased net earnings.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-016", "verdict": "accept", "blind_answer": "It may be held responsible for unpaid health care claims that were the provider's responsibility and for which UnitedHealth had already paid the provider.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-017", "verdict": "reject", "blind_answer": "State corporate practice of medicine restrictions and fee-splitting rules.", "note": "Leading: the question's wording defines both terms (corporate practice of medicine; fee-splitting), so it gives away the answer."}
+{"id": "test-prose-018", "verdict": "accept", "blind_answer": "$52 million.", "note": "Agrees. Passage and quotes do not name TracFone; verified in the filing that the contingent consideration is TracFone's."}
+{"id": "test-prose-019", "verdict": "accept", "blind_answer": "$1.0 million.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-020", "verdict": "reject", "blind_answer": "Increased access revenue as demand for mobile and FWA 5G connectivity grows and customers move to higher access plans; also targeted pricing actions and more connections per account.", "note": "Incomplete gold: the passage also names targeted pricing actions and increased connections per account as expected service revenue drivers; gold omits them, blind answer included them."}
+{"id": "test-prose-021", "verdict": "accept", "blind_answer": "To increase contiguous spectrum within frequency bands in that market, which improves network performance and efficiency.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-022", "verdict": "accept", "blind_answer": "About $1.7 million.", "note": "Agrees. Passage and quote do not say 'lead paint'; verified that the same decree paragraph in the filing describes lead-safe work practices."}
+{"id": "test-prose-023", "verdict": "accept", "blind_answer": "About $1.6 million.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-024", "verdict": "accept", "blind_answer": "Excluded the 53rd week; compared weeks 1-52 of fiscal 2024 with the 52 weeks of fiscal 2023.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-025", "verdict": "accept", "blind_answer": "196,005 (as of January 31, 2025).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-026", "verdict": "accept", "blind_answer": "$30 billion, effective July 1, 2024.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-027", "verdict": "accept", "blind_answer": "The Third Circuit.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-028", "verdict": "accept", "blind_answer": "About 842.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-029", "verdict": "accept", "blind_answer": "Data center availability, energy and capital.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-030", "verdict": "accept", "blind_answer": "ISO 27001.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-031", "verdict": "accept", "blind_answer": "About 67 thousand barrels per day.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-032", "verdict": "accept", "blind_answer": "About 30 years (career employees).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-033", "verdict": "accept", "blind_answer": "$0.3 billion.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-034", "verdict": "accept", "blind_answer": "The Vice President of Information Technology.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-035", "verdict": "accept", "blind_answer": "$4.9 billion.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-036", "verdict": "accept", "blind_answer": "At least annually.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-037", "verdict": "accept", "blind_answer": "$47.9 billion (total borrowings).", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-038", "verdict": "accept", "blind_answer": "9.5%.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-039", "verdict": "accept", "blind_answer": "2013 to 2023.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-040", "verdict": "accept", "blind_answer": "Passwords not rotated and employee access not updated or removed on a timely basis.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-041", "verdict": "accept", "blind_answer": "Prospective.", "note": "Agrees on key facts; quote supports gold."}
+{"id": "test-prose-042", "verdict": "accept", "blind_answer": "Over 25 years.", "note": "Agrees on key facts; quote supports gold."}

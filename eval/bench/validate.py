@@ -153,6 +153,15 @@ def static_problems(rows: dict[str, list[dict]], manifest: dict) -> list[str]:
                             or re.search(rf"\b{gold['fiscal_year']} fiscal year", question)
                             or re.search(rf"or fiscal {gold['fiscal_year']}\b", question)):
                         bad(f"question does not name fiscal {gold['fiscal_year']}")
+            if kind == "prose":
+                if len(row["evidence"]) != 1 or not all(i.get("quote") for i in row["evidence"][0]):
+                    bad("prose row needs one evidence group of quotes")
+                if not all(str(year) in question for year in row["fiscal_years"]):
+                    bad("prose question does not name its fiscal year")
+                for item in (i for g in row["evidence"] for i in g):
+                    filing = accessions.get(item.get("accession"))
+                    if filing and filing["fiscal_year"] not in row["fiscal_years"]:
+                        bad("prose evidence is from another fiscal year")
             if kind == "ambiguous_period":
                 if re.search(r"\b(19|20)\d\d\b|fiscal", question, re.I):
                     bad("ambiguous_period question names a period")
@@ -186,12 +195,27 @@ def static_problems(rows: dict[str, list[dict]], manifest: dict) -> list[str]:
     cells = {s: {c for r in rows[s] for c in evidence_cells(r)} for s in SPLITS}
     for shared in sorted(cells["dev"] & cells["test"]):
         problems.append(f"evidence in both splits: {shared}")
+    problems += quote_overlaps(rows)
 
     labelled = [r for r in every if family(r["type"]) in ("numeric", "compare", "ambiguous")
                 and any("label" in i for g in r["evidence"] for i in g)]
     if labelled and verbatim(labelled) > MAX_VERBATIM_SHARE * len(labelled):
         problems.append(f"{verbatim(labelled)}/{len(labelled)} questions paste the row label")
     return problems
+
+
+def quote_overlaps(rows: dict[str, list[dict]]) -> list[str]:
+    """Quotes that share a passage across splits, whichever filing they cite.
+
+    Filings repeat paragraphs from year to year, so text alone is compared,
+    with the same 60% contiguous-run rule the matcher uses.
+    """
+    quotes = {s: [(r["id"], match.normalize(i["quote"]), match.Passage(i["quote"]), i["quote"])
+                  for r in rows[s] for g in r.get("evidence", []) for i in g if i.get("quote")]
+              for s in SPLITS}
+    found = {(a, b) for a, _, pa, qa in quotes["dev"] for b, _, pb, qb in quotes["test"]
+             if pa.has_quote(qb) or pb.has_quote(qa)}
+    return [f"quoted passage in both splits: {a} and {b}" for a, b in sorted(found)]
 
 
 def verbatim(rows: list[dict]) -> int:
@@ -254,8 +278,6 @@ def source_problems(rows: dict[str, list[dict]], manifest: dict) -> list[str]:
     by_ticker: dict = {}
     for f in filings:
         by_ticker.setdefault(f["ticker"], {})[f["fiscal_year"]] = f
-    visible = lru_cache(maxsize=None)(lambda accession: match.filing_passages(accession)[1])
-
     @lru_cache(maxsize=None)
     def searchable(accession):
         from secrag import corpus
@@ -292,6 +314,18 @@ def source_problems(rows: dict[str, list[dict]], manifest: dict) -> list[str]:
                     > (printed_step(x) + step) / 2 for _, x in seen)
                 if differing and "restated" not in row["tags"]:
                     bad("figure was restated but the row is not worded as a restatement trap")
+            for gold in row.get("gold_values", []):
+                if gold["metric"] not in ("net_income", "eps_basic", "eps_diluted"):
+                    continue
+                split_out = any(
+                    "DiscontinuedOperation" in x["concept"] and not x["dimensions"]
+                    and x["period_end"] == gold["period_end"] and annual_or_instant(x)
+                    and x["period_start"] and Decimal(x["value"])
+                    and ("PerDilutedShare" in x["concept"] or "PerBasicShare" in x["concept"]
+                         or x["concept"].startswith("us-gaap:IncomeLossFromDiscontinuedOperations"))
+                    for f in by_ticker[gold["ticker"]].values() for x in facts(f["accession"]))
+                if split_out and "discontinued" not in row["question"]:
+                    bad("discontinued operations are reported separately; say which figure is meant")
             for group in row["evidence"]:
                 for item in group:
                     legacy, text = match.filing_passages(item["accession"])
@@ -301,9 +335,12 @@ def source_problems(rows: dict[str, list[dict]], manifest: dict) -> list[str]:
                         bad(f"evidence not found in visible text: {item}")
                     for failure in negative_controls(item):
                         bad(f"matcher {failure}: {item}")
-                    if row["type"] == "prose" and \
-                            visible(item["accession"]).text.count(match.normalize(item["quote"])) != 1:
-                        bad("prose quote is not in the filing exactly once")
+                    if row["type"] == "prose":
+                        wanted = match.normalize(item["quote"])
+                        for name, passage in (("legacy", legacy), ("visible", text)):
+                            count = passage.text.count(wanted)
+                            if count != 1:
+                                bad(f"prose quote occurs {count} times in {name} text, not once")
             if row["type"] != "unanswerable":
                 continue
             tags, years = row["tags"], row["fiscal_years"]
