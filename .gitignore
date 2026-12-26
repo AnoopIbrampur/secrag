@@ -23,3 +23,10 @@ data/chroma/*
 # Eval outputs (regenerated)
 eval/results.json
 eval/*.candidates.jsonl
+
+# Local copies and generated data
+data/baseline_v0/
+data/raw/
+data/parsed/
+data/index/
+notes/

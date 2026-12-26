@@ -1,0 +1,131 @@
+{
+ "summary": {
+  "n": 17,
+  "hit5": 0.529,
+  "soft5": 0.941,
+  "chance_soft5_random_chunks_of_right_company": 0.83,
+  "retrieval_p50_ms": 30.5,
+  "retrieval_p95_ms": 174.3
+ },
+ "per_question": [
+  {
+   "id": "q000",
+   "ticker": "JPM",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q001",
+   "ticker": "JPM",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q002",
+   "ticker": "NVDA",
+   "hit": false,
+   "soft": false,
+   "chance_soft_given_company": 0.384
+  },
+  {
+   "id": "q003",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q004",
+   "ticker": "JPM",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q005",
+   "ticker": "NVDA",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 0.512
+  },
+  {
+   "id": "q006",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q007",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q008",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q009",
+   "ticker": "NVDA",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 0.853
+  },
+  {
+   "id": "q010",
+   "ticker": "JPM",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q011",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q012",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q013",
+   "ticker": "MSFT",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 0.052
+  },
+  {
+   "id": "q014",
+   "ticker": "JPM",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 1.0
+  },
+  {
+   "id": "q015",
+   "ticker": "JPM",
+   "hit": true,
+   "soft": true,
+   "chance_soft_given_company": 0.394
+  },
+  {
+   "id": "q016",
+   "ticker": "AMZN",
+   "hit": false,
+   "soft": true,
+   "chance_soft_given_company": 0.913
+  }
+ ]
+}
