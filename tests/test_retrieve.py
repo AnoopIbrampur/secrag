@@ -110,3 +110,60 @@ def test_import_does_not_load_torch():
     code = "import sys, secrag.retrieve; assert 'torch' not in sys.modules"
     src = Path(__file__).resolve().parents[1] / "src"
     subprocess.run([sys.executable, "-c", code], check=True, env={"PYTHONPATH": str(src)})
+
+
+def _recording(**kwargs):
+    seen = {"embed": [], "rerank": []}
+
+    def embedder(text):
+        seen["embed"].append(text)
+        return np.array([1.0, 0.0], dtype=np.float32)
+
+    def reranker(question, passages):
+        seen["rerank"].append((question, passages))
+        return [0.0] * len(passages)
+
+    cfg = RetrievalConfig("v2", **kwargs)
+    return Retriever(cfg, index=_index(), query_embedder=embedder, reranker=reranker), seen
+
+
+QUESTION = "What litigation matters did CO disclose in fiscal 2024?"
+
+
+def test_focus_applies_to_embedding_and_reranker_without_header():
+    retriever, seen = _recording(filter=True, focus=True, rerank=True)
+    retriever.search(QUESTION, Scope(tickers=["CO"], filing_ids=["F2"]), 2)
+    focused = "What litigation matters did disclose?"
+    assert seen["embed"] == [focused]
+    question, passages = seen["rerank"][0]
+    assert question == focused and sorted(passages) == ["litigation matters", "revenue fell"]
+
+
+def test_focus_applies_to_bm25():
+    scope = Scope(tickers=["CO"], filing_ids=["F1", "F2"])
+    question = "CO litigation matters in fiscal 2024"
+    retriever, _ = _recording(method="bm25", filter=True, focus=True)
+    assert _ids(retriever.search(question, scope, 5)) == ["e"]
+
+
+@pytest.mark.parametrize("kwargs,filing_ids", [
+    (dict(focus=True), ["F2"]),              # no filter
+    (dict(filter=True, focus=True), []),     # filter has nothing to restrict to
+    (dict(filter=True), ["F2"]),             # focus off
+])
+def test_focus_has_no_effect_unless_the_filter_is_active(kwargs, filing_ids):
+    retriever, seen = _recording(rerank=True, **kwargs)
+    retriever.search(QUESTION, Scope(tickers=["CO"], filing_ids=filing_ids), 2)
+    assert seen["embed"] == [QUESTION]
+    question, passages = seen["rerank"][0]
+    assert question == QUESTION and all(p.startswith("Co (CO) 10-K") for p in passages)
+
+
+def test_focus_presets():
+    for name in ("dense_filter", "bm25_filter", "hybrid_filter", "baseline_filter"):
+        cfg = PRESETS[f"{name}_focus"]
+        assert cfg.focus and cfg.filter and cfg.variant == PRESETS[name].variant
+        assert not PRESETS[name].focus
+    assert PRESETS["hybrid_filter_focus_rerank"].rerank
+    assert PRESETS["hybrid_filter_focus_nohdr"].variant == "v2"
+    assert _retriever(focus=True).describe()["focus"] is True

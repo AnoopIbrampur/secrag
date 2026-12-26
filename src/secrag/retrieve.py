@@ -13,6 +13,7 @@ import numpy as np
 
 from . import chunk as chunking
 from . import config, store
+from .scope import focus_query
 from .store import tokenize  # noqa: F401  (the lexical tokenizer, re-exported)
 
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -26,6 +27,7 @@ class RetrievalConfig:
     filter: bool = False
     rerank: bool = False
     per_target: bool = False
+    focus: bool = False  # search on the question minus company and period words
     pool: int = 50
     rrf_k: int = 60
     name: str = ""
@@ -47,6 +49,10 @@ def _presets() -> dict[str, RetrievalConfig]:
     for name, cfg in list(base.items()):
         if cfg.filter:
             base[f"{name}_per_target"] = replace(cfg, per_target=True)
+    for name in ("dense_filter", "bm25_filter", "hybrid_filter", "baseline_filter"):
+        base[f"{name}_focus"] = replace(base[name], focus=True)
+    base["hybrid_filter_focus_rerank"] = replace(base["hybrid_filter_focus"], rerank=True)
+    base["hybrid_filter_focus_nohdr"] = replace(base["hybrid_filter_focus"], variant="v2")
     return {name: replace(cfg, name=name) for name, cfg in base.items()}
 
 
@@ -133,7 +139,7 @@ class Retriever:
         return candidates[order[:n]].tolist()
 
     def _ranked(self, question: str, dense, lexical, allowed: np.ndarray, n: int,
-                timings: dict) -> list[tuple[int, float, dict]]:
+                timings: dict, header: bool = True) -> list[tuple[int, float, dict]]:
         """(row, score, ranks) for the best ``n`` allowed chunks."""
         cfg = self.cfg
         started = time.perf_counter()
@@ -161,10 +167,10 @@ class Retriever:
         if cfg.rerank and scored:
             started = time.perf_counter()
             head = scored[:RERANK_DEPTH]
-            passages = [
-                f"{chunking.context_header(self.index.metadata[r])}\n{self.index.texts[r]}"
-                for r, _, _ in head
-            ]
+            passages = [self.index.texts[r] for r, _, _ in head]
+            if header:
+                passages = [f"{chunking.context_header(self.index.metadata[r])}\n{text}"
+                            for (r, _, _), text in zip(head, passages)]
             marks = self._rerank(question, passages)
             head = sorted(((r, float(s), info) for (r, _, info), s in zip(head, marks)),
                           key=lambda h: (-h[1], self.index.ids[h[0]]))
@@ -181,6 +187,11 @@ class Retriever:
         if cfg.method not in ("dense", "bm25", "hybrid"):
             raise ValueError(f"unknown method {cfg.method!r}")
         timings = {"embed_ms": 0.0, "search_ms": 0.0, "rerank_ms": 0.0}
+        filing_ids = list(getattr(scope, "filing_ids", None) or [])
+        focused = bool(cfg.focus and cfg.filter and filing_ids)
+        if focused:
+            names = {f["ticker"]: f["company"] for f in self._filings}
+            question = focus_query(question, scope, names)
         dense = lexical = None
         if cfg.method != "bm25":
             started = time.perf_counter()
@@ -193,17 +204,17 @@ class Retriever:
             lexical = self.index.bm25.scores(question)
         timings["search_ms"] = (time.perf_counter() - started) * 1000
 
-        filing_ids = list(getattr(scope, "filing_ids", None) or [])
         everything = np.ones(len(self.index.ids), dtype=bool)
         if cfg.per_target and len(filing_ids) > 1 and getattr(scope, "comparison", False):
-            per = [self._ranked(question, dense, lexical, self._filing == f, k, timings)
+            per = [self._ranked(question, dense, lexical, self._filing == f, k, timings,
+                                not focused)
                    for f in filing_ids]
             # Round robin by rank: an even split, with shortfalls filled by the others.
             chosen = [ranking[i] for i in range(k) for ranking in per if i < len(ranking)][:k]
         else:
             allowed = np.isin(self._filing, filing_ids) if cfg.filter and filing_ids \
                 else everything
-            chosen = self._ranked(question, dense, lexical, allowed, k, timings)
+            chosen = self._ranked(question, dense, lexical, allowed, k, timings, not focused)
         self._local.timings = timings
         return [Hit(self.index.ids[r], self.index.texts[r], dict(self.index.metadata[r]),
                     float(score), dict(ranks)) for r, score, ranks in chosen]

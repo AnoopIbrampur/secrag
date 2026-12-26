@@ -171,3 +171,66 @@ def test_shipped_company_files():
     known_rows = json.loads(scope.KNOWN_PATH.read_text())
     assert len(known_rows) > 700
     assert not {r["ticker"] for r in known_rows} & set(scope.aliases())
+
+
+def focus(question, *tickers):
+    return scope.focus_query(question, scope.Scope(tickers=list(tickers)))
+
+
+@pytest.mark.parametrize("question,tickers,expected", [
+    ("What was Apple's research and development expense in fiscal 2025?", ["AAPL"],
+     "What was research and development expense?"),
+    ("For FY25, what risks did Apple Inc. describe about tariffs?", ["AAPL"],
+     "What risks did describe about tariffs?"),
+    ("How much cash did AAPL hold as of September 27, 2025?", ["AAPL"],
+     "How much cash did hold?"),
+    ("What were Apple's total net sales for the year ended September 27, 2025?", ["AAPL"],
+     "What were total net sales?"),
+    ("What was Apple's effective tax rate (September 28, 2024)?", ["AAPL"],
+     "What was effective tax rate?"),
+    ("According to its 10-K, how did Home Depot describe seasonal demand last year?", ["HD"],
+     "How did describe seasonal demand?"),
+    ("In its fiscal 2024 10-K, what supply risks did NVIDIA list?", ["NVDA"],
+     "What supply risks did list?"),
+    ("What deferred revenue was reported in Microsoft's annual report on Form 10-K?", ["MSFT"],
+     "What deferred revenue was?"),
+    ("Compare Apple's and Microsoft's research spending in fiscal 2025.", ["AAPL", "MSFT"],
+     "Compare research spending."),
+    ("How did the gross margin differ between Apple and Microsoft in FY2025?", ["AAPL", "MSFT"],
+     "How did the gross margin differ?"),
+    ("How did Apple's net sales change from fiscal 2024 to fiscal 2025?", ["AAPL"],
+     "How did net sales change?"),
+])
+def test_focus_query(question, tickers, expected):
+    assert focus(question, *tickers) == expected
+
+
+@pytest.mark.parametrize("kept", [
+    "Inflation Reduction Act of 2022", "notes due 2030", "2022 Employee Stock Plan",
+])
+def test_focus_query_keeps_years_that_are_not_periods(kept):
+    out = focus(f"What did Apple say about the {kept} in fiscal 2025?", "AAPL")
+    assert kept in out and "Apple" not in out and "2025" not in out
+
+
+def test_focus_query_keeps_figures_products_and_other_names():
+    out = focus("Did Apple's iPhone sales exceed $2,025 million against Tesla?", "AAPL")
+    assert "iPhone" in out and "$2,025" in out and "Tesla" in out
+    assert "Amazon Web Services" in focus(
+        "What was Amazon Web Services operating income in 2025?", "AMZN")
+
+
+@pytest.mark.parametrize("question", [
+    "What was Apple's revenue in fiscal 2025?",
+    "Apple 10-K 2025?",
+    "Which risks matter most?",
+])
+def test_focus_query_falls_back_or_leaves_alone(question):
+    assert focus(question, "AAPL") == question
+
+
+def test_focus_query_uses_supplied_company_names():
+    s = scope.Scope(tickers=["NWTL"])
+    out = scope.focus_query("What is Northwind Tools' warranty policy?", s,
+                            {"NWTL": "Northwind Tools Inc."})
+    assert out == "What is warranty policy?"

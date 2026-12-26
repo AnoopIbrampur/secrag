@@ -363,3 +363,109 @@ def resolve(question: str, manifest: dict, history=None,
     scope.source_years = sorted({f["fiscal_year"] for f in used.values()})
     scope.comparison = scope.comparison or len(scope.tickers) > 1 or len(scope.years) > 1
     return scope
+
+
+# --- retrieval query ---
+
+# Once the filings are filtered, company and period words only pull in cover
+# pages, auditor reports and exhibit lists.
+_SHORT_YEAR = r"\b(?:FY|fiscal(?:\s+years?)?)\s*['’]?\d\d(?!\d)"
+_FULL_YEAR = (r"(?:\b(?:(?:(?:fiscal|calendar)(?:\s+years?)?|FY)\s*['’]?\s*))?"
+              r"(?<![$\d,.A-Xa-x])(?<![A-Ea-eG-Zg-z]Y)20\d\d(?![\d%]|,\d|\.\d)(?:\s+fiscal(?:\s+year)?\b)?")
+_PERIOD = (rf"(?:{_DATE_RE.pattern.replace('?P<month>', '?:').replace('?P<day>', '?:').replace('?P<year>', '?:')}"
+           rf"|\b20\d\d-\d\d-\d\d\b|{_FULL_YEAR}|{_SHORT_YEAR})(?:['’]s\b)?")
+_JOIN = r"(?:\s*(?:,\s*(?:and\s+)?|and\b|or\b|to\b|through\b|versus\b|vs\.?|-|–|—)\s*)"
+_PERIOD_LEAD = (r"(?:\b(?:in|for|during|from|between|since|through|at|on|as\s+of|as\s+at|of|"
+                r"(?:(?:fiscal\s+)?(?:year|quarter|period)s?\s+)?(?:ended|ending)(?:\s+on)?|"
+                r"end\s+of)\s+(?:the\s+)?)*")
+_PERIOD_RE = re.compile(
+    rf"\(?\s*{_PERIOD_LEAD}{_PERIOD}(?:{_JOIN}{_PERIOD})*\s*\)?"
+    r"|\b(?:(?:in|for|during|from)\s+)?last\s+(?:fiscal\s+)?year(?:['’]s)?\b", re.I)
+_DOCUMENT = (r"(?:(?:Form\s+)?10-K(?:\s+(?:filing|report))?|"
+             r"annual\s+report(?:\s+on\s+Form\s+10-K)?)(?![\w-])(?:['’]s)?")
+_VERB_IN = r"(?:as\s+)?(?:reported|disclosed|stated|presented|described|shown|listed)\s+in"
+_FILING_RE = re.compile(
+    rf"\(?(?:\b(?:{_VERB_IN}|according\s+to|based\s+on|in|per|from)\s+)?"
+    rf"(?:\b(?:its|the|their|an?)\s+)?(?:{_PERIOD}\s+)?\b{_DOCUMENT}"
+    rf"(?:\s+for\s+(?:the\s+)?{_PERIOD})?\)?"
+    rf"|\b{_VERB_IN}\b(?=\s*(?:[?.!,;]|$|{_PERIOD}))", re.I)
+_DANGLING_RE = re.compile(
+    r"(?:\b(?:in|for|of|during|from|at|on|to|by|with|than|versus|vs\.?|and|or|between|"
+    r"as|its|their|the)\b\s*)+(?=[?.!,;:)]|$)", re.I)
+# A company alias that names a business segment says what is being asked about.
+_SEGMENT_NAMES = {"amazon web services"}
+
+
+# legal suffix and possessive that belong to the name before them
+_SUFFIX_RE = re.compile(
+    r"(?:,?\s+(?:Inc|Corp|Corporation|Company|Co)\b\.?)?(?:['’]s\b|(?<=s)['’])?")
+
+
+def _cut(text: str, pattern: re.Pattern) -> str:
+    """Remove matches, leaving alone any that touch a year which is not a period."""
+    masked = mask_year_traps(text)
+
+    def replace(m: re.Match) -> str:
+        return m.group() if masked[m.start():m.end()] != m.group() else " "
+
+    return pattern.sub(replace, text)
+
+
+def _cut_companies(text: str, tickers: list[str], names: dict[str, str]) -> str:
+    extra = {t: names.get(t, t) for t in tickers}
+    found = find_corpus_companies(text, extra=extra, brands=False)
+    spans: list[tuple[int, int]] = []
+    for start, end in sorted((s for t in tickers for s in found.get(t, [])),
+                             key=lambda s: (s[0], -s[1])):
+        if spans and start < spans[-1][1]:
+            continue
+        if text[start:end].lower() in _SEGMENT_NAMES:
+            spans.append((start, end))  # recorded so names inside it are skipped
+            continue
+        end = _SUFFIX_RE.match(text, end).end()
+        lead = re.search(r"\bthe\s+$", text[:start], re.I)
+        spans.append((lead.start() if lead else start, end))
+    spans = [(s, e) for s, e in spans if text[s:e].lower() not in _SEGMENT_NAMES]
+    # "between Apple and Microsoft" goes as one piece, connectors included.
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        if merged and re.fullmatch(
+                r"\s*(?:,\s*)?(?:(?:and|or|versus|vs\.?|than|compared\s+(?:to|with))\b\s*)?",
+                text[merged[-1][1]:start], re.I):
+            merged[-1] = (merged[-1][0], end)
+        else:
+            merged.append((start, end))
+    for start, end in reversed(merged):
+        lead = re.search(r"\b(?:between|at|for)\s+$", text[:start], re.I)
+        text = text[:lead.start() if lead else start] + " " + text[end:]
+    return text
+
+
+def _tidy(text: str) -> str:
+    previous = None
+    while text != previous:
+        previous = text
+        text = re.sub(r"\(\s*[,;]?\s*\)", " ", text)
+        text = re.sub(r"\s+", " ", text)
+        text = re.sub(r"\s+(?=[?.!,;:)])", "", text)
+        text = re.sub(r"([,;:])(?=[?.!,;:])", "", text)
+        text = _DANGLING_RE.sub("", text)
+        text = text.strip().lstrip(",;:.- ")
+    return text[:1].upper() + text[1:]
+
+
+def focus_query(question: str, scope: Scope, names: dict[str, str] | None = None) -> str:
+    """The question without what the filing filter already settles.
+
+    Drops the resolved companies, reporting periods and references to the filing
+    itself. `names` maps tickers that have no alias entry to a company name.
+    Returns the question unchanged if fewer than two content words would remain.
+    """
+    from .store import tokenize
+
+    text = _cut_companies(question, scope.tickers, names or {})
+    text = _cut(_cut(text, _FILING_RE), _PERIOD_RE)
+    if text == question:
+        return question
+    text = _tidy(text)
+    return text if len(tokenize(text)) >= 2 else question
