@@ -1,0 +1,54 @@
+[
+  {
+    "filing_id": "NWTL-FY2023",
+    "ticker": "NWTL",
+    "company": "Northwind Tools Inc.",
+    "cik": "0000000001",
+    "sector": "Industrials",
+    "form": "10-K",
+    "accession": "0000000001-24-000001",
+    "filing_date": "2024-02-14",
+    "period_end": "2023-12-31",
+    "fiscal_year": 2023,
+    "url": ""
+  },
+  {
+    "filing_id": "NWTL-FY2024",
+    "ticker": "NWTL",
+    "company": "Northwind Tools Inc.",
+    "cik": "0000000001",
+    "sector": "Industrials",
+    "form": "10-K",
+    "accession": "0000000001-25-000001",
+    "filing_date": "2025-02-14",
+    "period_end": "2024-12-31",
+    "fiscal_year": 2024,
+    "url": ""
+  },
+  {
+    "filing_id": "HGRD-FY2023",
+    "ticker": "HGRD",
+    "company": "Harbor Grid Corp.",
+    "cik": "0000000002",
+    "sector": "Utilities",
+    "form": "10-K",
+    "accession": "0000000002-24-000001",
+    "filing_date": "2024-02-21",
+    "period_end": "2023-12-31",
+    "fiscal_year": 2023,
+    "url": ""
+  },
+  {
+    "filing_id": "HGRD-FY2024",
+    "ticker": "HGRD",
+    "company": "Harbor Grid Corp.",
+    "cik": "0000000002",
+    "sector": "Utilities",
+    "form": "10-K",
+    "accession": "0000000002-25-000001",
+    "filing_date": "2025-02-21",
+    "period_end": "2024-12-31",
+    "fiscal_year": 2024,
+    "url": ""
+  }
+]
