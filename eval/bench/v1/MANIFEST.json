@@ -7,7 +7,7 @@
       "by_company": {
         "AAPL": 8,
         "AMZN": 7,
-        "HD": 8,
+        "HD": 7,
         "JNJ": 8,
         "JPM": 7,
         "MSFT": 9,
@@ -27,13 +27,13 @@
         "knowledge_trap": 5,
         "legal_proceedings": 3,
         "liquidity": 3,
-        "market_risk": 2,
+        "market_risk": 1,
         "mdna_drivers": 1,
         "near_miss": 39,
         "not_disclosed": 3,
         "offset_fiscal_year": 15,
         "properties": 1,
-        "repeated_across_years": 9,
+        "repeated_across_years": 8,
         "restated": 2,
         "risk_factor": 1,
         "stock_split": 2,
@@ -47,12 +47,12 @@
         "compare_companies": 4,
         "compare_years": 8,
         "numeric": 26,
-        "prose": 21,
+        "prose": 20,
         "unanswerable": 12
       },
       "file": "dev.jsonl",
-      "rows": 77,
-      "sha256": "d7e8f8be8d866cefe59f4c9982306b72a471f18c453bad44ce974dfdd2d0d1c9"
+      "rows": 76,
+      "sha256": "a69055819e97edef94b8591c048a7bae4032525a1080b3738de9809a8df3c728"
     },
     "test": {
       "by_company": {
