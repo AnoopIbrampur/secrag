@@ -429,7 +429,9 @@ def test_question_text_cannot_give_the_chooser_orders():
 def test_store_round_trip_and_damage(tmp_path, monkeypatch):
     monkeypatch.setattr(store_mod, "INDEX_DIR", tmp_path)
     factstore.build(fixtures=True)
-    assert factstore.load(fixtures=True).by_filing == {}
+    loaded = factstore.load(fixtures=True)
+    assert len(loaded.by_filing) == 4
+    assert loaded.lookup("NWTL", "us-gaap:NetIncomeLoss", 2024, instant=False).fact.value == Decimal("127000000")
     path = factstore.directory(True) / "facts.jsonl.gz"
     path.write_bytes(path.read_bytes() + b"x")
     with pytest.raises(store_mod.IndexStale):

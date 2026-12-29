@@ -692,7 +692,7 @@ const STATES = {
   insufficient: ["bad", "\u2715", "Not enough evidence", null],
 };
 const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
-function factTable(facts) {
+function factTable(facts, label = "Figures used") {
   if (!facts.length) return null;
   // explicit roles: the stacked phone layout would otherwise drop the table semantics
   const row = f => el("tr", { role: "row" },
@@ -706,7 +706,7 @@ function factTable(facts) {
     el("dd", {}, f.definition), el("dd", {}, `Tag: ${[...new Set(facts.filter(x => x.name === f.name).map(x => x.concept))].join(", ")}`)]);
   const notes = facts.flatMap(f => f.notes.map(n => el("dd", {}, `${f.company}, fiscal ${f.fiscal_year}: ${n}`)));
   return el("div", { class: "facts" },
-    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Figures used" }, el("table", { role: "table" },
+    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": label }, el("table", { role: "table" },
       el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", role: "columnheader", class: i === 2 ? "n" : null }, h)))),
       el("tbody", { role: "rowgroup" }, facts.map(row)))),
     el("details", {}, el("summary", {}, "Definitions and notes"),
@@ -742,18 +742,17 @@ function stopWorker() {
   worker = null; warm = false; turn++;
   askBusy(false);
 }
-function answerCard(data, heading) {
+function answerCard(data, label) {
   const state = STATES[data.verification];
   const unread = data.reason === "needs_model";
   return el("div", { class: "answer" },
     state ? el("p", { class: `state ${state[0]}` }, el("span", { "aria-hidden": "true" }, state[1]), state[2])
       : el("p", { class: "state" }, el("span", { "aria-hidden": "true" }, "\u2026"), "Not settled by rule"),
     state && state[3] ? el("p", { class: "state-note" }, state[3]) : null,
-    heading ? el("h3", {}, heading) : null,
     el("p", { class: "a" }, data.answer),
     unread ? el("p", { class: "note" }, "This page has no language model, so it only answers when the words name a reported line. Try the wording of the financial statements, such as \u201cnet income\u201d or \u201ctotal assets\u201d. The full version uses a local model for other wording and for questions about the text: ",
       el("a", { href: "https://github.com/AnoopIbrampur/secrag#run-it" }, "how to run it"), ".") : null,
-    reading(data), factTable(data.facts),
+    reading(data), factTable(data.facts, label),
     data.assumptions.length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null);
 }
 function askFor(question) {
@@ -812,7 +811,7 @@ async function loadContrast() {
       el("p", { class: "a" }, c.before.answer), el("p", { class: "note bad" }, c.before.problem),
       el("details", {}, el("summary", {}, `Passages it cited (${c.before.passages.length})`), c.before.passages.map(p =>
         el("div", { class: "note" }, el("b", {}, `[${p.n}] ${p.company}, fiscal ${p.fiscal_year}. `), link(p.url, "Filing on SEC.gov \u2197"), el("p", { class: "passage" }, p.text.slice(0, 900)))))),
-    el("div", {}, answerCard(c.after)));
+    el("div", {}, answerCard(c.after, "Figures used in the recorded example")));
   $("#contrast").hidden = false;
 }
 
