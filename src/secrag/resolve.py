@@ -33,6 +33,7 @@ class Metric:
     concepts: tuple[str, ...]
     near: tuple = ()                 # (concept, what is different about it)
     see_also: tuple[str, ...] = ()
+    statement: str = "income"        # the primary statement that prints it, if any does
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,7 @@ def catalogue() -> dict:
     metrics = {m["key"]: Metric(m["key"], m["name"], m["period"] == "instant", m["unit"], m["definition"],
                                 tuple(f"us-gaap:{c}" for c in m["concepts"]),
                                 tuple((f"us-gaap:{c}", why) for c, why in m["near"].items()),
-                                tuple(m["see_also"])) for m in data["metrics"]}
+                                tuple(m["see_also"]), m["statement"]) for m in data["metrics"]}
     ratios = {r["key"]: Ratio(r["key"], r["name"], r["a"], r["b"], r["op"]) for r in data["derived"]}
     phrases: dict[tuple[str, ...], tuple[str, ...]] = {}
     for entry in (*data["metrics"], *data["derived"], *data["vague"]):
@@ -117,9 +118,9 @@ _ASKING = frozenset(words("""
     end ended ending close start beginning during over across since until through throughout time then now latest recent current
     statement line item level size provide providing identify specific same corresponding following
     dollar dollars usd million billion thousand unit term terms per common
-    be been being would could can will if there where when any all of them these those one ones other
+    be been being would could can will if there where when any all of them these those one ones
     amounted come came add added sum stack stacked look looked like well say said according filing filings form exactly
-    their own whether not also so did first second later earlier previous prior next last exact precise answer question
+    their own whether also so did first second later earlier previous prior next last exact precise answer question
     firm firms business businesses corporation group inc corp co plc entity
     regarding concerning including indicate represent span spanning conclusion conclude they list listed itself
     """)) - {"income"}
@@ -207,7 +208,7 @@ def chooser_prompt() -> str:
 Choose from the list by id. Do not answer the question and do not write any figure.
 
 Reply with JSON only: {"metrics": [ids], "covers": "whole company" | "part of the company" | "none of these"}.
-- Choose the one figure that a careful accountant would look up. 
+- Choose the one figure that a careful accountant would look up.
 - If the wording fits two figures equally well, give both ids.
 - "part of the company": the question asks about a segment, product, region, quarter, or anything narrower than the
 whole company for the whole year.

@@ -22,9 +22,19 @@ from pathlib import Path
 from . import config, facts, store
 from .corpus import atomic_write, read_raw
 
-VERSION = 1
+VERSION = 2
 FIELDS = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end",
-          "dimensions", "label", "decimals", "scale")
+          "dimensions", "label", "decimals", "scale", "table")
+# A table holding all of these for the whole company is that primary statement (any one of each group).
+_NET = {"us-gaap:NetIncomeLoss", "us-gaap:ProfitLoss", "us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic"}
+_CASH_FLOW = "us-gaap:NetCashProvidedByUsedIn{}Activities"
+STATEMENTS = {
+    "balance": ({"us-gaap:Assets"}, {"us-gaap:LiabilitiesAndStockholdersEquity"}),
+    "income": (_NET, {"us-gaap:IncomeTaxExpenseBenefit"},
+               {"us-gaap:EarningsPerShareDiluted", "us-gaap:EarningsPerShareBasic", "us-gaap:EarningsPerShareBasicAndDiluted"}),
+    "cash_flow": tuple({_CASH_FLOW.format(k), _CASH_FLOW.format(k) + "ContinuingOperations"}
+                       for k in ("Operating", "Investing", "Financing")),
+}
 
 
 @dataclass(frozen=True)
@@ -42,6 +52,7 @@ class Fact:
     label: str = ""
     decimals: str = ""
     scale: int = 0
+    table: int = -1
 
     @property
     def id(self) -> str:
@@ -92,6 +103,10 @@ class FactStore:
         for record in records:
             self.by_filing.setdefault(record.filing_id, []).append(record)
 
+    def covers(self, filing_ids: list[str]) -> bool:
+        """Every one of these filings carries tagged facts. Older filings do not."""
+        return bool(filing_ids) and all(self.by_filing.get(f) for f in filing_ids)
+
     @cached_property
     def _whole(self) -> dict[tuple, list[Fact]]:
         """(filing, concept, end date) -> whole-company facts for a year or a day."""
@@ -120,6 +135,31 @@ class FactStore:
                     years.setdefault(filing["fiscal_year"] - back, end)
             out[filing_id] = years
         return out
+
+    @cached_property
+    def _faces(self) -> dict[tuple[str, str], int]:
+        """(filing, statement) -> its table. The fullest table wins when several qualify."""
+        tables: dict[tuple[str, int], list[Fact]] = {}
+        for filing_id, records in self.by_filing.items():
+            last = self.filings.get(filing_id, {}).get("period_end")
+            for f in records:
+                if f.table >= 0 and f.consolidated and f.end == last and f.span in ("instant", "year"):
+                    tables.setdefault((filing_id, f.table), []).append(f)
+        out: dict[tuple[str, str], int] = {}
+        for (filing_id, table), records in tables.items():
+            concepts = {f.concept for f in records}
+            for name, groups in STATEMENTS.items():
+                if all(concepts & group for group in groups):
+                    best = out.get((filing_id, name))
+                    if best is None or len(records) > len(tables[filing_id, best]):
+                        out[filing_id, name] = table
+        return out
+
+    def on_face(self, fact: Fact, statement: str) -> bool:
+        """The same figure is printed on the face of that primary statement."""
+        table = self._faces.get((fact.filing_id, statement))
+        return table is not None and any(
+            f.table == table and f.agrees(fact) for f in self._whole.get((fact.filing_id, fact.concept, fact.end), ()))
 
     def period_end(self, filing_id: str, year: int) -> str | None:
         return self._years.get(filing_id, {}).get(year)
@@ -178,7 +218,7 @@ def _raw(filing: dict, fixtures: bool) -> bytes | None:
 def normalize(filing_id: str, extracted: list[facts.Fact]) -> list[Fact]:
     return [Fact(filing_id, x.element, x.concept, Decimal(x.value), x.displayed, x.unit,
                  x.period_start, x.period_end, tuple(sorted(x.dimensions.items())),
-                 x.row_label if any(c.isalpha() for c in x.row_label) else "", x.decimals, x.scale)
+                 x.row_label if any(c.isalpha() for c in x.row_label) else "", x.decimals, x.scale, x.table)
             for x in extracted]
 
 

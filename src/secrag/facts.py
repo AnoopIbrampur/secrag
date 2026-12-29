@@ -46,6 +46,7 @@ class Fact:
     decimals: str = ""      # precision as tagged: "-6" is millions, "INF" is exact
     scale: int = 0          # power of ten between the printed and the actual value
     element: str = ""       # id of the tag, so a link can open the exact cell
+    table: int = -1         # which table of the document it is in, counted from 0; -1 in prose
 
 
 # --- values ------------------------------------------------------------------
@@ -238,13 +239,16 @@ def extract_facts(html: str | bytes, stats: Counter | None = None) -> list[Fact]
     contexts, units = _contexts_and_units(root)
     locator = _Locator()
     facts: list[Fact] = []
+    tables: dict = {}
     for el in root.iter("ix:nonfraction"):
-        tr = None
+        tr = table = None
         hidden = _is_hidden_node(el)
         for ancestor in el.iterancestors():
             hidden = hidden or _is_hidden_node(ancestor)
             if tr is None and ancestor.tag == "tr":
                 tr = ancestor
+            if table is None and ancestor.tag == "table":
+                table = ancestor
         if hidden:
             continue
         if (el.get("xsi:nil") or "").lower() in ("true", "1"):
@@ -270,6 +274,7 @@ def extract_facts(html: str | bytes, stats: Counter | None = None) -> list[Fact]
             in_table=tr is not None,
             surrounding="" if tr is not None else locator.surrounding(el),
             decimals=el.get("decimals") or "", scale=int(el.get("scale") or 0), element=el.get("id") or "",
+            table=-1 if table is None else tables.setdefault(table, len(tables)),
         ))
     return facts
 

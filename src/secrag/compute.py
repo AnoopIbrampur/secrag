@@ -123,12 +123,28 @@ def _read(store: FactStore, metric: Metric, ticker: str, year: int,
     """(fact, restated value, notes, why there is none)"""
     if store.filing_for(ticker, year, allowed) is None:
         return None, None, [], "no indexed filing reports that year"
-    for concept, note in [(c, "") for c in metric.concepts] + list(metric.near):
+    fits = []
+    for concept in metric.concepts:
         found = store.lookup(ticker, concept, year, metric.instant, allowed)
         if found.conflict:
             return None, None, [], "the filing tags two different figures for it"
         if found.fact and found.fact.unit == metric.unit:
-            return found.fact, found.restated, [note] if note else [], ""
+            fits.append(found)
+    if fits:
+        first = fits[0]
+        if any(not f.fact.agrees(first.fact) for f in fits[1:]):
+            # Companies use neighbouring tags for different lines. The one on the primary statement is the
+            # headline figure; without that there is no safe choice.
+            first = next((f for f in fits if store.on_face(f.fact, metric.statement)), None)
+            if first is None:
+                given = "; ".join(f'"{f.fact.label or f.fact.concept.split(":")[1]}" '
+                                  f"{show(f.fact.value, f.fact.unit, f.fact.scale, f.fact.displayed)}" for f in fits)
+                return None, None, [], f"the filing gives different figures that fit the name ({given})"
+        return first.fact, first.restated, [], ""
+    for concept, note in metric.near:
+        found = store.lookup(ticker, concept, year, metric.instant, allowed)
+        if found.fact and found.fact.unit == metric.unit:
+            return found.fact, found.restated, [note], ""
     return None, None, [], "the company does not report a whole-company figure under this name"
 
 
