@@ -14,7 +14,7 @@ happens on 42 SEC filings, fixes what the measurements point to, and reports wha
 **[Open the demo](https://anoopibrampur.github.io/secrag/)**: recorded answers with their evidence, plus
 live search in your browser. No key or sign-up.
 
-![Demo: a question, its cited answer, and the highlighted source row](docs/demo.png)
+![Demo: two companies compared, with the source row highlighted for each figure](docs/demo.png)
 
 ## Results
 
@@ -176,6 +176,9 @@ and rate-limited, and question text is not logged by default.
 - Rounded answers count as wrong below three significant digits, for both systems.
 - An answer takes about 15 to 40 seconds on an Apple M4 laptop. Comparisons are the slow ones, because the model
   reads twice as many passages.
+- **Not reliable for questions across many companies.** A question gets at most 15 passages, about one per company for
+  all 14. Nothing over three filings was evaluated. In one try, "which company had the highest net income" missed
+  several companies' figures, and it can time out on a busy laptop.
 - 14 large US companies. The company list and period rules would need work for smaller filers.
 
 ## History
