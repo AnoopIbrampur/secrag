@@ -16,11 +16,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
-from . import config, fit, scope as scope_mod
+from . import fit, paths, scope as scope_mod
 from .factstore import STATEMENTS, FactStore
 from .words import singular
 
-CATALOGUE_PATH = config.ROOT / "corpus" / "concepts.json"
+CATALOGUE_PATH = paths.ROOT / "corpus" / "concepts.json"
 
 
 @dataclass(frozen=True)

@@ -15,6 +15,7 @@ from .factstore import Fact, FactStore
 
 STATES = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
           "insufficient": ("abstained", "missing_facts")}
+MAX_QUESTION = 1000
 PACKED = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end", "label", "decimals", "scale", "table")
 
 
@@ -34,7 +35,7 @@ def pack(store: FactStore) -> bytes:
 
 def unpack(data: bytes, filings: list[dict]) -> FactStore:
     records = []
-    for line in gzip.decompress(data).decode("utf-8").splitlines():
+    for line in filter(None, gzip.decompress(data).decode("utf-8").split("\n")):  # labels may hold other line breaks
         row = dict(zip(PACKED, json.loads(line)))
         records.append(Fact(**{**row, "value": Decimal(row["value"])}, dimensions=()))
     return FactStore(records, filings)
@@ -42,7 +43,7 @@ def unpack(data: bytes, filings: list[dict]) -> FactStore:
 
 def ask(question: str, store: FactStore) -> dict:
     """The API's fields for one question. `needs_model` when the wording cannot be settled by rules."""
-    question = " ".join((question or "").split())
+    question = " ".join((question or "").split())[:MAX_QUESTION]
     scope = scope_mod.resolve(question, {"filings": list(store.filings.values())}) if question else None
     out = {"question": question, "mode": "facts", "facts": [], "claims": [], "calculations": [], "missing": [], "sources": [],
            "assumptions": list(scope.assumptions) if scope else [], "reading": None}

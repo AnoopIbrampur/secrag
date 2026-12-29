@@ -10,6 +10,10 @@ Writes
                     the latest filing of six companies, for search in the browser
     units-*.bin     one file per company: a vector for every row and sentence, fetched only
                     when that company is searched
+    live.json, facts.bin
+                    the code and the tagged facts behind verified answers. The page runs them
+                    in the visitor's browser, so nothing is sent to a server
+    contrast.json   one recorded wrong answer beside the verified answer to the same question
 
 The output depends only on its inputs, so running it twice gives identical bytes.
 Answer text is copied from the run, never written here.
@@ -20,11 +24,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 
-from . import config, scope, store
+from . import config, factstore, scope, store, verified
 
 SITE_DIR = config.ROOT / "site"
 RESULTS_DIR = config.ROOT / "eval" / "results"
@@ -38,7 +43,11 @@ V1_FINAL_PRESET = "dense_filter"  # what v1's locked test compared with the orig
 MAX_SITE_BYTES = 20_000_000
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 KINDS = ("answer", "refusal", "failure")
-GENERATED = ("chunks.json", "vectors.bin", "meta.json", "examples.json", "results.json")
+GENERATED = ("chunks.json", "vectors.bin", "meta.json", "examples.json", "results.json", "live.json", "facts.bin", "contrast.json")
+# What the browser needs to answer from tagged facts. `verified` imports nothing else.
+LIVE_CODE = ("__init__", "paths", "words", "scope", "fit", "factstore", "resolve", "compute", "verified")
+LIVE_DATA = ("concepts.json", "aliases.json", "known_companies.json")
+_LIVE_FILING = ("filing_id", "ticker", "company", "fiscal_year", "period_end", "filing_date", "url")
 _FILING_FIELDS = ("ticker", "company", "fiscal_year", "filing_date", "form", "url")
 
 
@@ -332,9 +341,44 @@ def export_search(index, filings: list[dict], tickers) -> dict[str, bytes]:
 # ------------------------------------------------------------------ all of it
 
 
+def export_live(facts: factstore.FactStore) -> dict[str, bytes]:
+    packed = verified.pack(facts)
+    here = Path(__file__).parent
+    files = {f"src/secrag/{name}.py": (here / f"{name}.py").read_text(encoding="utf-8") for name in LIVE_CODE}
+    files |= {f"corpus/{name}": (config.ROOT / "corpus" / name).read_text(encoding="utf-8") for name in LIVE_DATA}
+    filings = sorted(facts.filings.values(), key=lambda f: f["filing_id"])
+    return {"facts.bin": packed, "live.json": _dumps({
+        "files": files, "facts_sha256": hashlib.sha256(packed).hexdigest(),
+        "filings": [{k: f.get(k) for k in _LIVE_FILING} for f in filings],
+        "updated": {"latest_filing": max(f["filing_date"] for f in filings),
+                    "downloaded": max((f["retrieved"] for f in filings if f.get("retrieved")), default=None)}})}
+
+
+def export_contrast(spec: dict, index, facts: factstore.FactStore) -> dict:
+    """A recorded answer copied from its run, with the passages it cited, beside the verified answer."""
+    path = config.ROOT / spec["run"]
+    header, records = read_run(path)
+    record = records[spec["id"]]
+    row = {i: n for n, i in enumerate(index.ids)}
+    cited = {int(n) for n in re.findall(r"\[(\d+)\]", record["answer"])}
+    passages = []
+    for source in record["sources"]:
+        if source["n"] in cited:
+            text = index.texts[row[source["id"]]]
+            if _sha(text) != source["sha"]:
+                raise ExportError(f"{spec['id']}: passage {source['id']} differs from the one the run used")
+            meta = index.metadata[row[source["id"]]]
+            passages.append({"n": source["n"], "text": text, **{k: meta.get(k) for k in ("company", "fiscal_year", "section", "url")}})
+    after = verified.ask(record["question"], facts)
+    if after["verification"] != "verified":
+        raise ExportError(f"{spec['id']}: no verified answer to show")
+    return {"question": record["question"], "before": {"answer": record["answer"], "date": _run_date(header), "model": header.get("model"),
+                                                       "run": spec["run"], "id": spec["id"], "passages": passages, "problem": spec["problem"]}, "after": after}
+
+
 def export(out: Path = SITE_DIR, *, run_path: Path | None = None, index=None,
            filings: list[dict] | None = None, tickers=TICKERS, config_path: Path | None = None,
-           results_dir: Path = RESULTS_DIR, split: str = "dev") -> dict:
+           results_dir: Path = RESULTS_DIR, split: str = "dev", facts: factstore.FactStore | None = None) -> dict:
     """Everything is built in memory first, so a failure leaves `out` untouched."""
     out = Path(out)
     run_path = Path(run_path or RUN_PATH)
@@ -345,6 +389,10 @@ def export(out: Path = SITE_DIR, *, run_path: Path | None = None, index=None,
     files = export_search(index, filings, tickers)
     files["examples.json"] = _dumps(examples)
     files["results.json"] = _dumps(export_results(results_dir))
+    facts = facts or factstore.load()
+    files |= export_live(facts)
+    listed = Path(config_path or out / "examples.config.json").with_name("contrast.config.json")
+    files["contrast.json"] = _dumps(export_contrast(_json(listed), index, facts) if listed.exists() else None)
 
     page = out / "index.html"
     total = sum(map(len, files.values())) + (page.stat().st_size if page.exists() else 0)

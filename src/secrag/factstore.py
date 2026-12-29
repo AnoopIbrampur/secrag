@@ -19,7 +19,7 @@ from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
 
-from . import config
+from . import paths
 
 VERSION = 2
 FIELDS = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end",
@@ -218,7 +218,7 @@ def _raw(filing: dict, fixtures: bool) -> bytes | None:
 
     if fixtures:
         return (store.FIXTURES_DIR / f"{filing['accession']}.htm").read_bytes()
-    return read_raw(config.ROOT / filing["raw_path"])
+    return read_raw(paths.ROOT / filing["raw_path"])
 
 
 def normalize(filing_id: str, extracted: list) -> list[Fact]:

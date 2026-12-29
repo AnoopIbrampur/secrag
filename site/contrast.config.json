@@ -1,0 +1,5 @@
+{
+ "run": "eval/results/answers_test_final.jsonl",
+ "id": "test-cmpc-004",
+ "problem": "Both figures are real and correctly cited. But $2,066 million is one Verizon segment, not the company, so the conclusion is the wrong way round."
+}
