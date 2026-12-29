@@ -1,12 +1,13 @@
 """The held-out procedure: gold from print, briefs without values, one scorer for every system."""
 import json
 import random
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from eval.heldout import others, rows, sample, score, tag_lookup
+from eval.heldout import others, packet, rows, sample, score, tag_lookup
 from secrag import factstore
 from secrag.factstore import Fact
 
@@ -171,3 +172,21 @@ def test_unanswerable_questions_ask_for_what_the_filings_do_not_hold():
     absent = [d["question"] for d in drawn if d["kind"] == "line not reported"]
     assert absent and not any("inventories" in q or "goodwill" in q for q in absent)
     assert all(d["gold"] == [] for d in drawn)
+
+
+def test_reviewers_see_neither_the_system_nor_the_verdict():
+    gold = [{"ticker": "KO", "fiscal_year": 2023, "filing_id": "KO-FY2023", "value": "4.424E+9", "displayed": "4,424", "unit": "USD"}]
+    keys = [{"id": f"q{i}", "group": "statement", "gold": gold} for i in range(6)]
+    systems = {"alpha": {k["id"]: {"status": "answered", "answer": "Inventories were $4,424 million."} for k in keys},
+               "beta": {k["id"]: {"status": "answered", "answer": "Inventories were $9 million."} for k in keys}}
+    shown, sealed = packet.make(keys, {k["id"]: "What were the inventories?" for k in keys}, systems, 8)
+    assert len(shown) == 8 and Counter(v["scorer"] for v in sealed.values()) == {"right": 4, "wrong": 4}
+    assert not any(word in json.dumps(shown) for word in ("alpha", "beta", "scorer", "q1"))
+    assert all(r["mark"] == "" and "sec.gov" in r["filings"] for r in shown)
+
+
+def test_agreement_leaves_out_unsure_rows():
+    sealed = {"1": {"scorer": "right"}, "2": {"scorer": "wrong"}, "3": {"scorer": "right"}}
+    out = packet.compare(sealed, {"a": {"1": "right", "2": "right", "3": "unsure"}, "b": {"1": "right", "2": "wrong", "3": ""}})
+    assert out["with the scorer"]["a"] == {"rows": 2, "agree": 1, "differ": ["2"]}
+    assert out["between reviewers"]["a and b"] == {"rows": 2, "agree": 1, "differ": ["2"]}
