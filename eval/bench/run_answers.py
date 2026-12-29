@@ -235,7 +235,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--preset", default="dense_filter", help="retrieval preset for `final`")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--ids", nargs="+")
-    parser.add_argument("--out-dir", type=Path, default=run_retrieval.RESULTS_DIR)
+    parser.add_argument("--bench", choices=run_retrieval.BENCHES, default="v1")
+    parser.add_argument("--out-dir", type=Path, help="default: the results folder of --bench")
     parser.add_argument("--retry-errors", action="store_true")
     parser.add_argument("--unlock-test", action="store_true")
     args = parser.parse_args(argv)
@@ -247,8 +248,10 @@ def main(argv: list[str] | None = None) -> None:
     if not os.getenv("LLM_TIMEOUT_S"):
         config.LLM_TIMEOUT_S = 120.0
 
+    bench_dir, results_dir = run_retrieval.places(args.bench)
+    out_dir = args.out_dir or results_dir
     rows, bench_sha = run_retrieval.read_benchmark(
-        args.split, args.unlock_test,
+        args.split, args.unlock_test, bench_dir, results_dir,
         note=f"answers system={args.system} preset={preset} ids={args.ids} limit={args.limit}")
     if args.ids:
         missing = set(args.ids) - {r["id"] for r in rows}
@@ -260,7 +263,7 @@ def main(argv: list[str] | None = None) -> None:
     retriever = retrieve.Retriever(preset)
     header = header_for(args.system, args.split, bench_sha, preset, retriever)
     warm_up(retriever)
-    path = args.out_dir / f"answers_{args.split}_{args.system}.jsonl"
+    path = out_dir / f"answers_{args.split}_{args.system}.jsonl"
     count = run(rows, args.system, retriever, header, path, args.retry_errors)
     print(f"ran {count} of {len(rows)} questions -> {path}")
 

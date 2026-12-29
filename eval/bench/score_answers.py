@@ -593,12 +593,15 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(prog="score_answers")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
-    parser.add_argument("--dir", type=Path, default=run_retrieval.RESULTS_DIR)
+    parser.add_argument("--bench", choices=run_retrieval.BENCHES, default="v1")
+    parser.add_argument("--dir", type=Path, help="default: the results folder of --bench")
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE)
     parser.add_argument("--unlock-test", action="store_true")
     args = parser.parse_args(argv)
-    rows, bench_sha = run_retrieval.read_benchmark(args.split, args.unlock_test,
-                                                   note="score_answers")
+    bench_dir, results_dir = run_retrieval.places(args.bench)
+    args.dir = args.dir or results_dir
+    rows, bench_sha = run_retrieval.read_benchmark(
+        args.split, args.unlock_test, bench_dir, results_dir, note="score_answers")
     runs = judge.load_runs(args.dir, args.split)
     if not runs:
         raise SystemExit(f"no answers_{args.split}_*.jsonl in {args.dir}")

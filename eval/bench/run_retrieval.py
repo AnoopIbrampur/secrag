@@ -25,9 +25,16 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from eval.bench import metrics  # noqa: E402
 from secrag import retrieve, scope as scope_mod, store  # noqa: E402
 
-BENCH_DIR = ROOT / "eval" / "bench" / "v1"
+BENCH_ROOT = ROOT / "eval" / "bench"
+BENCH_DIR = BENCH_ROOT / "v1"
 RESULTS_DIR = ROOT / "eval" / "results"
+BENCHES = ("v1", "v2")
 _DEPTH = 20  # enough chunks to fill the character budget
+
+
+def places(bench: str) -> tuple[Path, Path]:
+    """(benchmark folder, results folder) of a version."""
+    return BENCH_ROOT / bench, RESULTS_DIR if bench == "v1" else RESULTS_DIR / bench
 
 
 def read_benchmark(split: str, unlock: bool, bench_dir: Path = BENCH_DIR,
@@ -151,15 +158,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--unlock-test", action="store_true")
+    parser.add_argument("--bench", choices=BENCHES, default="v1")
     args = parser.parse_args(argv)
     chosen = args.configs.split(",")
     unknown = [c for c in chosen if c not in retrieve.PRESETS]
     if unknown:
         parser.error(f"unknown configs {unknown}; choose from {sorted(retrieve.PRESETS)}")
 
-    rows, bench_sha = read_benchmark(args.split, args.unlock_test,
+    bench_dir, results_dir = places(args.bench)
+    rows, bench_sha = read_benchmark(args.split, args.unlock_test, bench_dir, results_dir,
                                      note=f"configs={args.configs} k={args.k}")
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
     outputs = {}
     for name in chosen:
         retriever = retrieve.Retriever(name)
@@ -176,7 +185,7 @@ def main(argv: list[str] | None = None) -> None:
             "git_commit": _git_commit(),
             **out,
         }
-        path = RESULTS_DIR / f"retrieval_{args.split}_{name}.json"
+        path = results_dir / f"retrieval_{args.split}_{name}.json"
         path.write_text(json.dumps(out, indent=1), encoding="utf-8")
         outputs[name] = out
 

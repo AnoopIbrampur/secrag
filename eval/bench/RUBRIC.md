@@ -60,3 +60,24 @@ normalized characters after the row label. Chunks must come from the evidence fi
 ## What this does not establish
 No row has been reviewed by a person. Rows say how they were checked. Prose rows depend on model
 judgment on both sides and deserve human review first.
+
+# Version 2: a second locked set
+
+Built on 2026-12-28 by `build_v2.py`, because v1's locked split had been used and any further tuning
+needs questions nobody has tuned on. v1, both splits, is now development data.
+
+- **Same corpus and rules.** The same 42 filings, evidence rules and matcher as v1. The companies are
+  therefore not new; only the questions are.
+- **New facts.** Every figure is for a (company, line item) pair that v1 never asked about. No evidence
+  row or prose passage is shared with v1.
+- **New wording.** Templates were rewritten. Usually one uses the standard name of the line and one
+  uses plain words.
+- **More comparisons.** 30 company and 24 year comparisons. v1's test split had 8 and 14.
+- **Refusals.** Mostly figures the companies do not disclose, because a change to search cannot affect a
+  company that is refused by name before searching.
+- **Prose rows** are drafted by the local model from one passage. A script keeps a draft only if its
+  sentence occurs once in the filing, a second pass that sees the question and passage picks the same
+  sentence, and the question copies no five-word run. They measure search only: with no independent judge
+  available, prose answers are not scored.
+- **Not read.** The generator prints counts, not questions. An early draft with another seed printed
+  some gold values in error messages, so the seed was changed before freezing.
