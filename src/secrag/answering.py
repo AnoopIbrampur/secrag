@@ -15,6 +15,11 @@ from pydantic import BaseModel, Field, ValidationError
 from . import config, fit, grounding, llm, scope as scope_mod
 
 MAX_QUESTION_CHARS = 1000
+# A conclusion drawn from incomplete figures may be false, so it is not shown with a refusal.
+_CONCLUDES = re.compile(
+    r"\b(?:higher|lower|larger|smaller|greater|bigger|more|less|fewer|most|least|highest|lowest|largest|smallest|greatest|biggest|than|compared|both|neither|"
+    r"exceed\w*|r[io]se\w*|rising|fell|fall\w*|gr[eo]w\w*|increas\w*|decreas\w*|declin\w*|drop\w*|went|moved)\b", re.I)
+_PERIOD = re.compile(r"\b(?:19|20)\d\d\b|\b[A-Z][a-z]+ \d{1,2}\b|\b10-K\b")
 _MAX_OUTPUT_TOKENS = 1500
 
 _SYSTEM = """You answer questions about SEC 10-K filings using only the sources given.
@@ -135,6 +140,11 @@ def _evidence(text: str, question: str) -> str:
     return found if terms(found) & terms(question) else text.strip()[:400]
 
 
+def _states_a_figure(text: str) -> bool:
+    """Whether a claim only reports a figure, and so is safe to show next to a refusal."""
+    return bool(re.search(r"\d", _PERIOD.sub("", text))) and not _CONCLUDES.search(text)
+
+
 def answer(question: str, retriever, *, k: int | None = None,
            forced_ticker: str | None = None, generator=None,
            fit_checks=fit.CHECKS) -> AnswerResult:
@@ -239,8 +249,9 @@ def answer(question: str, retriever, *, k: int | None = None,
                         fit_checks, {s.metadata.get("ticker"): s.metadata.get("company") for s in sources}
                         ) if fit_checks else None
     if problem:
-        unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, reason="does_not_answer",
-                                         detail=problem[1]) for c in report.accepted]
+        unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, detail=problem[1],
+                                         reason="does_not_answer" if _states_a_figure(c.text) else "incomplete_basis")
+                 for c in report.accepted]
         return abstain("does_not_answer", problem[1], rejected_claims=report.rejected + unfit)
 
     def marked(claim: grounding.Claim) -> str:

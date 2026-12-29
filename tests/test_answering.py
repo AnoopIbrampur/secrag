@@ -167,3 +167,40 @@ def test_a_supported_answer_to_another_question_is_refused():
     assert [r.reason for r in result.rejected_claims] == ["does_not_answer"] and result.sources
     kept = answering.answer(question, Stub([share]), generator=gen, fit_checks=())
     assert kept.status == "answered" and kept.claims
+
+
+CASH = [{"filing_id": f"{t}-FY2025", "ticker": t, "company": c, "fiscal_year": 2025, "period_end": "2025-12-31"}
+        for t, c in (("VZ", "Verizon Communications Inc"), ("UNH", "UnitedHealth Group Inc"))]
+
+
+class CashStub(Stub):
+    def describe(self):
+        return {"name": "stub", "filings": CASH}
+
+
+def test_a_refusal_never_repeats_a_conclusion_drawn_from_half_the_figures():
+    """From the third locked test: UnitedHealth held more cash, so the model's comparison was false."""
+    gen = Gen(reply(
+        ("Verizon had $19,048 million in cash and cash equivalents at December 31, 2025.", [1]),
+        ("Verizon reported the higher amount of cash and cash equivalents ($19,048 million) in fiscal 2025.", [1])))
+    result = answering.answer("How much cash did Verizon and UnitedHealth have in fiscal 2025, and which had the higher amount?",
+                              CashStub([
+        Hit(id="v", metadata=CASH[0], text="At December 31, | 2025 | 2024\nCash and cash equivalents | $19,048 | $4,194"),
+        Hit(id="u", metadata=CASH[1], text="| 2025 | 2024\nNet decrease in cash and cash equivalents | $(947) | $(115)"),
+    ]), generator=gen)
+    assert (result.status, result.reason) == ("abstained", "does_not_answer")
+    assert "higher" not in result.answer
+    assert [r.reason for r in result.rejected_claims] == ["does_not_answer", "incomplete_basis"]
+
+
+@pytest.mark.parametrize("text, shown", [
+    ("JPMorgan reported retained earnings of $332,901 million at December 31, 2023.", True),
+    ("Coca-Cola recorded income taxes of $2,861 million for the year ended December 31, 2025.", True),
+    ("Coca-Cola's interest expense was $1,527 million in fiscal year 2023.", True),
+    ("Amazon had the larger figure for long-term operating lease liabilities in fiscal 2025.", False),
+    ("Coca-Cola reported the higher number of shares compared to JPMorgan in fiscal 2023.", False),
+    ("Goodwill rose to $10,121 million in fiscal 2024.", False),
+    ("The specific amount for Caterpillar is not in the sources for fiscal 2023.", False),
+])
+def test_only_plain_figures_are_shown_with_a_refusal(text, shown):
+    assert answering._states_a_figure(text) is shown

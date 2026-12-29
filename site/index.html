@@ -583,10 +583,11 @@ function answerText(x, jump) {
   });
 }
 
-// statements that failed a check: untraceable ones are counted, ones about something else are shown
+// statements that failed a check: untraceable ones are counted, figures about something else are shown.
+// A comparison made from incomplete figures (incomplete_basis) may be false, so it is not repeated
 function leftOut(rejected) {
   const close = rejected.filter(c => c.reason === "does_not_answer");
-  const lost = rejected.length - close.length;
+  const lost = rejected.filter(c => c.reason !== "does_not_answer" && c.reason !== "incomplete_basis").length;
   return [
     close.length ? el("p", { class: "note" }, el("b", {}, "Closest thing found: "), close.map(c => c.text).join(" ")) : null,
     lost ? el("p", { class: "note" }, `Left out ${lost} statement(s) that could not be matched to the passages.`) : null];

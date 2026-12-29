@@ -40,8 +40,10 @@ the claim match the cited filings. Claims that fail are removed from the answer 
 The surviving claims are true but may be about something else. When the question asks for an amount, their
 figures must be the right kind (dollars, dollars per share, a share count or a percentage), cover the whole
 company and year, and include every company and year asked about. Otherwise -> abstain,
-`does_not_answer`, and the claims move to `rejected_claims`. Questions for an explanation are left alone.
-Close definitions of the same line pass.
+`does_not_answer`, and the claims move to `rejected_claims`. The pages show the ones that only report a figure.
+A comparison drawn from incomplete figures can be false, so it gets the reason `incomplete_basis` and is not shown. Questions for an explanation are left alone.
+Close definitions of the same line pass. So does a question the rules do not recognise as asking for an amount,
+such as "Which had more cash?".
 
 This proves that a figure appears in the cited passage. It does not prove that the sentence means
 what the passage means. That is measured separately as faithfulness.
