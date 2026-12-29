@@ -51,8 +51,9 @@ def known_companies() -> list[dict]:
     return json.loads(KNOWN_PATH.read_text(encoding="utf-8"))
 
 
-def _bounded(term: str) -> str:
-    return rf"(?<![A-Za-z0-9&]){re.escape(term)}(?![A-Za-z0-9&])"
+@lru_cache(maxsize=None)  # more names than re's own cache holds
+def _bounded(term: str, flags: int = 0) -> re.Pattern:
+    return re.compile(rf"(?<![A-Za-z0-9&]){re.escape(term)}(?![A-Za-z0-9&])", flags)
 
 
 def find_corpus_companies(text: str, extra: dict[str, str] | None = None,
@@ -70,14 +71,14 @@ def find_corpus_companies(text: str, extra: dict[str, str] | None = None,
             entries[ticker] = [stem]
     found: dict[str, list[tuple[int, int]]] = {}
     for ticker, names in entries.items():
-        spans = [m.span() for n in names for m in re.finditer(_bounded(n), text, re.I)]
-        spans += [m.span() for m in re.finditer(_bounded(ticker), text)]
+        spans = [m.span() for n in names for m in _bounded(n, re.I).finditer(text)]
+        spans += [m.span() for m in _bounded(ticker).finditer(text)]
         if spans:
             found[ticker] = sorted(spans)
     if not found and brands:
         for ticker, v in table.items():
             spans = [m.span() for b in v.get("brands", [])
-                     for m in re.finditer(_bounded(b), text, re.I)]
+                     for m in _bounded(b, re.I).finditer(text)]
             if spans:
                 found[ticker] = sorted(spans)
     return found
@@ -97,7 +98,7 @@ def find_unknown_companies(text: str) -> list[str]:
         # Filings and users vary the casing ("FedEx"), but a name made of
         # ordinary words must be written as listed ("Waste Management").
         flags = 0 if c.get("ordinary") or c.get("exact_case") else re.I
-        for m in re.finditer(_bounded(name), text, flags):
+        for m in _bounded(name, flags).finditer(text):
             if flags and (m.group().islower() or text[:m.start()].endswith("$")):
                 continue
             if c.get("ordinary"):
@@ -110,7 +111,7 @@ def find_unknown_companies(text: str) -> list[str]:
             hits.append((m.start(), m.end(), name))
         if len(ticker) >= 3 and ticker not in _ACRONYMS and not c.get("ordinary_ticker"):
             hits += [(m.start(), m.end(), name)
-                     for m in re.finditer(_bounded(ticker), text)]
+                     for m in _bounded(ticker).finditer(text)]
     out: list[str] = []
     taken: list[tuple[int, int]] = []
     for start, end, name in sorted(hits, key=lambda h: (h[0] - h[1], h[0])):  # longest first
