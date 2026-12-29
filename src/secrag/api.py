@@ -20,7 +20,7 @@ import time
 import uuid
 from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
-from typing import Literal
+from typing import Literal, get_args
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -35,9 +35,9 @@ from . import answering, config, llm, obs, retrieve, store
 MAX_BODY_BYTES = 8 * 1024
 FRONTEND_DIR = config.ROOT / "frontend"
 DEFAULT_PRESET = "dense_filter"
-# Selectable per request. All must share the default preset's index variant.
-PUBLIC_METHODS = ("hybrid_filter", "dense_filter", "bm25_filter", "hybrid_filter_rerank")
-Method = Literal["hybrid_filter", "dense_filter", "bm25_filter", "hybrid_filter_rerank"]
+# Selectable per request, if the server's index can run it.
+Method = Literal["units", "dense_filter", "hybrid_filter", "bm25_filter", "hybrid_filter_rerank"]
+PUBLIC_METHODS = get_args(Method)
 
 
 # --- schemas ---
@@ -184,18 +184,24 @@ class State:
             self.problem = "index or retrieval model failed to load"
             obs.emit("index_load_failed", **obs.where(error))
 
+    def can_run(self, method: str) -> bool:
+        index = getattr(self.retriever, "index", None)
+        return method == self.preset or index is not None and retrieve.PRESETS[method].variant in (
+            index.variant, *store.ALSO_SERVES.get(index.variant, ()))
+
+    def methods(self) -> list[str]:
+        return [m for m in PUBLIC_METHODS if self.can_run(m)]
+
     def for_method(self, method: str | None):
         if self.retriever is None:
             raise ApiError(503, "index_not_ready", "The search index is not ready.", 10)
         if method is None or method == self.preset:
             return self.retriever
-        cfg = retrieve.PRESETS[method]
-        index = getattr(self.retriever, "index", None)
-        if index is None or cfg.variant != index.variant:
+        if not self.can_run(method):
             raise ApiError(422, "invalid_request", "That method is not available on this server.")
         with self.lock:
             if method not in self.others:
-                self.others[method] = retrieve.Retriever(cfg, index=index)
+                self.others[method] = retrieve.Retriever(method, index=self.retriever.index)
             return self.others[method]
 
 
@@ -431,7 +437,7 @@ def create_app(*, loader=_load_retriever, generator=None, preset: str | None = N
             "counts": {"companies": len(companies), "filings": len(filings),
                        "chunks": description.get("chunks")},
             "retrieval": {k: v for k, v in description.items() if k != "filings"} or None,
-            "methods": list(PUBLIC_METHODS),
+            "methods": state.methods(),
             "provider": llm.provider(),
             "model": _model_name(),
             "mode": "extractive" if llm.provider() == "none" else "generated",

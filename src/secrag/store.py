@@ -34,6 +34,8 @@ from . import config, units
 from .parse import PARSER_VERSION, parse_filing
 
 VARIANTS = ("v1", "v2", "v2h", "v2u")
+# v2u holds everything v2h does, so presets made for v2h can run on it.
+ALSO_SERVES = {"v2u": ("v2h",)}
 INDEX_DIR = config.DATA_DIR / "index"
 FIXTURES_DIR = config.ROOT / "tests" / "fixtures"
 TOKENIZER_VERSION = 1
