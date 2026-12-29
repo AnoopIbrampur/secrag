@@ -156,6 +156,17 @@ Run once, 2026-12-28, on 175 questions. Reproduce with `python -m eval.bench.rou
 - 9 questions that the old search got are now missed, against 56 gained.
 - Round 2 rejected focused questions for whole passages. That stands: it is the combination that works.
 
+**With answers.** The 56 development questions outside prose, answered with D + B by the same model:
+49 handled correctly against 45 with the shipped search (0.875 against 0.804). Company comparisons
+went from 1 of 4 to 4 of 4, year comparisons from 5 to 7 of 8, single figures stayed at 22 of 26, and
+questions with no year fell from 2 to 1 of 3. Wrong answers fell from 6 to 3. Ten questions were
+fixed and six broke, each because a similar row now ranks above the right one: "cash
+equivalents" in a table of securities, for example, above the balance sheet line. Three of the six are
+wrong answers, not refusals.
+
+The plan was to choose the number of passages by answers. Only five was tested with answers, for lack
+of computing time, so five stays.
+
 These are development numbers, chosen from 8 configurations on questions that had been read. The
 [locked test](test-protocol-v2.md) decides.
 
