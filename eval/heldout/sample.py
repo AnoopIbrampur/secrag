@@ -46,7 +46,7 @@ SIGNED = {"net cash from operating activities", "net cash from investing activit
 # A label that names both directions, or an amount that is normally positive, keeps its sign when it is negative.
 _BOTH_WAYS = re.compile(r"\((?:[\w ]*\b)?(income|loss|losses|gains?|benefit|credit|used|paid|received|expense|provided)\b[^)]*\)", re.I)
 _USUALLY_POSITIVE = re.compile(r"\b(?:income|earnings|profit|margin|gains?|equity|net cash|cash flows?)\b", re.I)
-_COST = re.compile(r"\b(?:expenses?|tax|taxes|payments?|paid|purchases?|loss|losses|costs?|repayments?|amortization|depreciation)\b", re.I)
+_COST = re.compile(r"\b(?:expenses?|tax|taxes|payments?|paid|purchases?|loss|losses|costs?|repayments?|acquisitions?|amortization|depreciation)\b", re.I)
 # A bracket on these cannot be read as a size or as a sign without knowing the company's layout, so they are not drawn.
 _CHANGE = re.compile(r"\b(?:increase|decrease|changes?)\b", re.I)
 _SKIP = re.compile(r"^(?:consolidated|total|other|other,? net|balance|current|net|less|deferred|federal|foreign|state|domestic|thereafter)\W*$|par value|"

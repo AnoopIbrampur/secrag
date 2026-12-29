@@ -239,6 +239,11 @@ def test_two_measure_names_side_by_side_are_one_unknown_name():
     assert not resolve.one_name_of_two("net income, operating income")
 
 
+@pytest.mark.parametrize("value, text", [("0.543", "0.54%"), ("6.42", "6.4%"), ("-0.543", "-0.54%"), ("24.09", "24.1%")])
+def test_small_percentages_keep_two_decimals(value, text):
+    assert compute._percent(Decimal(value)) == text
+
+
 def test_taxes_and_tax_are_one_word():
     assert resolve.match_phrases(resolve.words("provision for income taxes")) == ([("income_tax",)], [])
 
@@ -273,6 +278,15 @@ def test_its_own_statement_line_is_offered_beside_the_usual_meaning():
 def test_a_full_statement_label_is_not_split_into_two_measures():
     out = asked("What were Verizon's total liabilities and shareholders' equity in fiscal 2023?", factstore.FactStore(BALANCE, FILINGS))
     assert [f.value for f in out.facts] == ["380255000000"]
+
+
+def test_a_line_that_counts_losses_as_positive_keeps_its_own_direction():
+    lines = statement("KO-FY2023", *((c, v, "2023-01-01", label) for c, v, label in (
+        ("Revenues", "45754000000", "Net operating revenues"), ("OperatingIncomeLoss", "11311000000", "Operating income"),
+        ("NonoperatingIncomeExpense", "-794000000", "Other (gains) and losses"), ("IncomeTaxExpenseBenefit", "2249000000", "Income taxes"),
+        ("NetIncomeLoss", "10714000000", "Net income"), ("EarningsPerShareDiluted", "2.47", "Diluted net income per share"))))
+    out = asked("What were Coca-Cola's other (gains) and losses in fiscal 2023?", factstore.FactStore(lines, FILINGS))
+    assert out.facts[0].name == "Other (gains) and losses" and out.facts[0].value == "794000000" and "-$" not in out.text
 
 
 # --- neighbouring tags ---

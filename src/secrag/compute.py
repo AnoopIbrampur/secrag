@@ -7,7 +7,7 @@ no conclusion, only what was found and what is missing.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
@@ -80,6 +80,11 @@ def _round(value: Decimal, places: int) -> str:
 
 def _trim(text: str) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def _percent(value: Decimal) -> str:
+    """One decimal, or two below 1%, where one would hide much of the figure."""
+    return f"{_round(value, 2 if abs(value) < 1 else 1)}%"
 
 
 def show(value: Decimal, unit: str, scale: int = 6, printed: str = "") -> str:
@@ -170,6 +175,8 @@ class _Reader:
         if fact is None and year == self.added_year:  # not in the filing asked about, so use that year's own
             fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
         notes: list[str] = []
+        if metric.reverse:
+            fact, restated = (f and replace(f, value=-f.value) for f in (fact, restated))
         if fact is None:
             self.missing.append(Missing(ticker=ticker, company=self.company(ticker), fiscal_year=year,
                                         name=metric.name, why=why))
@@ -238,7 +245,7 @@ def _change(old: FactOut, new: FactOut) -> Calculation | None:
         return None
     change = (after - before) / before * 100
     return Calculation(kind="percent_change", of=[old.id, new.id], value=str(change / 100),
-                       display=f"{_round(abs(change), 1)}%")
+                       display=_percent(abs(change)))
 
 
 def _ratio(plan: Plan, a: FactOut, b: FactOut) -> Calculation | None:
@@ -248,7 +255,7 @@ def _ratio(plan: Plan, a: FactOut, b: FactOut) -> Calculation | None:
     if y <= 0:
         return None
     if op == "/":
-        return Calculation(kind="percentage", of=[a.id, b.id], value=str(x / y), display=f"{_round(x / y * 100, 1)}%")
+        return Calculation(kind="percentage", of=[a.id, b.id], value=str(x / y), display=_percent(x / y * 100))
     return Calculation(kind="multiple", of=[a.id, b.id], value=str(x / y), display=_round(x / y, 2))
 
 

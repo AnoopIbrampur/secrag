@@ -34,6 +34,7 @@ class Metric:
     near: tuple = ()                 # (concept, what is different about it, may it be used with that caveat)
     see_also: tuple[str, ...] = ()
     statement: str = "income"        # the primary statement that prints it, if any does
+    reverse: bool = False            # the line counts losses as positive, the tag counts gains
 
 
 @dataclass(frozen=True)
@@ -227,15 +228,16 @@ def _own_metric(store: FactStore, concept: str, label: str = "") -> Metric:
             return metric
     sample = next(f for fs in store._whole.values() for f in fs if f.concept == concept)
     return Metric(f"tag:{concept}", label or sample.label or concept, sample.start is None, sample.unit,
-                  f"As tagged by the company: {re.sub(r'(?<!^)(?=[A-Z])', ' ', concept.split(':')[1])}.", (concept,))
+                  f"As tagged by the company: {re.sub(r'(?<!^)(?=[A-Z])', ' ', concept.split(':')[1])}.", (concept,),
+                  reverse=bool(re.search(r"\((?:gains?|income|earnings)\)", label, re.I) and re.search("GainLoss|IncomeExpense|IncomeLoss", concept)))
 
 
-def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[str, ...]) -> str | None:
-    """The concept of the primary-statement line that the company itself calls exactly this."""
-    found = {f.concept for fid in filing_ids for f in store.by_filing.get(fid, ())
+def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[str, ...]) -> tuple[str, str] | None:
+    """(concept, label) of the primary-statement line that the company itself calls exactly this."""
+    found = {f.concept: f.label for fid in filing_ids for f in store.by_filing.get(fid, ())
              if f.label and not f.dimensions and tuple(w for w in words(f.label) if w not in _ASKING) == target
              and any(store.on_face(f, name) for name in STATEMENTS)}
-    return next(iter(found)) if len(found) == 1 else None
+    return next(iter(found.items())) if len(found) == 1 else None
 
 
 # "after accumulated depreciation", "leaving out marketable securities", "per share of common stock"
@@ -332,16 +334,16 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     filings = [fid for t in scope.tickers for y in years if (fid := store.filing_for(t, y, scope.filing_ids))]
     if len(scope.tickers) == 1:  # a line of its own statements that goes by exactly this name
         said = tuple(w for w in words(text) if w not in _ASKING)
-        concept = own_statement_line(store, filings, said) if said else None
-        quoted = bool(concept and work)  # "increase (decrease) in cash" is part of the name here
+        line = own_statement_line(store, filings, said) if said else None
+        quoted = bool(line and work)  # "increase (decrease) in cash" is part of the name here
         if quoted:
             work = set()
-        elif not concept:
+        elif not line:
             said = tuple(w for w in said if w not in work)
-            concept = own_statement_line(store, filings, said) if said else None
+            line = own_statement_line(store, filings, said) if said else None
         fitting = {c for target in found for k in target if k in known["metrics"] for c in known["metrics"][k].concepts}
-        if concept and concept not in fitting:
-            own = _own_metric(store, concept)
+        if line and line[0] not in fitting:
+            own = _own_metric(store, *line)
             one = not quoted and not left and len(found) == 1 and all(k in known["metrics"] for k in found[0])
             if one:  # the usual meaning and the company's own line differ: show both
                 out.options = [known["metrics"][k] for k in found[0]] + [own]
