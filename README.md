@@ -145,6 +145,7 @@ cp .env.example .env
 export PYTHONPATH=src
 python -m secrag.corpus sync                 # downloads 42 filings from the SEC, checks their hashes
 python -m secrag.store build --variant v2u   # builds the search index, 120 MB
+python -m secrag.factstore build             # reads the tagged figures, 5 seconds
 uvicorn secrag.api:app --port 8000           # http://localhost:8000
 ```
 
