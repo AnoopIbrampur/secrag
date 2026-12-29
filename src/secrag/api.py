@@ -34,7 +34,7 @@ from . import answering, config, llm, obs, retrieve, store
 
 MAX_BODY_BYTES = 8 * 1024
 FRONTEND_DIR = config.ROOT / "frontend"
-DEFAULT_PRESET = "dense_filter"
+DEFAULT_PRESET = "units"
 # Selectable per request, if the server's index can run it.
 Method = Literal["units", "dense_filter", "hybrid_filter", "bm25_filter", "hybrid_filter_rerank"]
 PUBLIC_METHODS = get_args(Method)
