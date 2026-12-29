@@ -20,6 +20,7 @@ def load(name):
 match = load("match")
 validate = load("validate")
 build_v2 = load("build_v2")
+build_v3 = load("build_v3")
 
 ROW = {"accession": "a", "label": "Research and development", "value": "34550"}
 
@@ -218,3 +219,17 @@ def test_v2_comparison_evidence_follows_the_order_of_its_values():
 def test_shared_run_finds_copied_wording():
     assert build_v2.shared_run("How much cash did we give to owners?", "In May how much cash did we give?")
     assert not build_v2.shared_run("How much cash went to owners?", "We return cash to our owners")
+
+
+def test_v3_rewording_must_keep_the_company_year_and_item():
+    build_v3.build.METRICS.update(build_v3.NEW)
+    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+    row = {"question": "What was Verizon's cash paid for interest in fiscal 2024, and what was it in fiscal 2025?",
+           "gold_values": [{"metric": "interest_paid"}]}
+    assert build_v3.must_keep(row) == ["cash paid for interest", "Verizon", "fiscal 2024", "fiscal 2025"]
+    ok = "For fiscal 2024 and fiscal 2025, how much was Verizon's cash paid for interest?"
+    assert build_v3.acceptable(row, ok, manifest)
+    for bad in (ok.replace("Verizon", "Walmart"), ok.replace("fiscal 2024", "fiscal 2023"), row["question"],
+                ok.replace("cash paid for interest", "interest expense"), ok.replace("fiscal 2024 and ", ""),
+                ok + "\nHere is why."):
+        assert not build_v3.acceptable(row, bad, manifest), bad
