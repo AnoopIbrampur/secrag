@@ -130,6 +130,15 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 .facts .value{font-weight:600;white-space:nowrap;text-align:right}
 .facts tr>:first-child{min-width:110px}
 .facts .sec{display:block}
+@media (max-width:640px){
+  .facts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .facts table,.facts tbody{display:block}
+  .facts tbody tr{display:grid;grid-template-columns:1fr auto;padding:10px 12px;border-bottom:1px solid var(--hair)}
+  .facts tbody tr:last-child{border-bottom:0}
+  .facts tbody tr>*{border:0;padding:2px 0;min-width:0;position:static}
+  .facts tbody .value{grid-area:1/2;font-size:1.02rem}
+  .facts tbody td:not(.value){grid-column:1/-1}
+}
 .about{margin:12px 0 0;font-size:.88rem}
 .about dt{font-weight:600;margin-top:10px}
 .about dd{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
@@ -553,20 +562,21 @@ const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { ye
 // Each verified figure, with its period, the row it is printed in and a link to the cell.
 function factTable(facts) {
   if (!facts.length) return null;
-  const row = f => el("tr", {},
-    el("th", { scope: "row" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
-    el("td", {}, f.name, el("span", { class: "sec" }, f.period_start ? `${day(f.period_start)} to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
-    el("td", { class: "value" }, f.display),
-    el("td", {}, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
+  // explicit roles: the stacked phone layout would otherwise drop the table semantics
+  const row = f => el("tr", { role: "row" },
+    el("th", { scope: "row", role: "rowheader" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
+    el("td", { role: "cell" }, f.name, el("span", { class: "sec" }, f.period_start ? `${day(f.period_start)} to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
+    el("td", { class: "value", role: "cell" }, f.display),
+    el("td", { role: "cell" }, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
       el("span", { class: "sec" }, link(f.url, "Open this cell on SEC.gov \u2197") || "")));
   const seen = new Set();
   const about = facts.filter(f => !seen.has(f.name) && seen.add(f.name)).map(f => [el("dt", {}, f.name),
     el("dd", {}, f.definition), el("dd", {}, `Tag: ${[...new Set(facts.filter(x => x.name === f.name).map(x => x.concept))].join(", ")}`)]);
   const notes = facts.flatMap(f => f.notes.map(n => el("dd", {}, `${f.company}, fiscal ${f.fiscal_year}: ${n}`)));
   return el("div", { class: "facts" },
-    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Figures used" }, el("table", {},
-      el("thead", {}, el("tr", {}, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", class: i === 2 ? "n" : null }, h)))),
-      el("tbody", {}, facts.map(row)))),
+    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Figures used" }, el("table", { role: "table" },
+      el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", role: "columnheader", class: i === 2 ? "n" : null }, h)))),
+      el("tbody", { role: "rowgroup" }, facts.map(row)))),
     el("details", {}, el("summary", {}, "Definitions and notes"),
       el("dl", { class: "about" }, about, notes.length ? [el("dt", {}, "Worth knowing"), notes] : null)));
 }
