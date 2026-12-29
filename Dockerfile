@@ -24,7 +24,8 @@ ENV HF_HUB_OFFLINE=1
 COPY . .
 
 # A small invented corpus, served when SECRAG_FIXTURES=1 (smoke tests, first run).
-RUN python -m secrag.store build --variant v2u --fixtures
+RUN python -m secrag.store build --variant v2u --fixtures \
+    && python -m secrag.factstore build --fixtures
 
 # store.build creates index directories with mode 0700 (a mkdtemp staging dir
 # renamed into place), so open them up for the unprivileged user.

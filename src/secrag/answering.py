@@ -220,8 +220,13 @@ def answer(question: str, retriever, *, k: int | None = None,
     latency: dict[str, float] = {}
     base: dict = {"request_id": uuid.uuid4().hex}
 
+    labelled = facts is not None
+
     def done(**fields) -> AnswerResult:
         latency["total_ms"] = round((time.perf_counter() - started) * 1000, 1)
+        if labelled and fields.get("mode") != "extractive":
+            fields.setdefault("verification", "text_supported" if fields["status"] == "answered" else "insufficient"
+                              if fields["status"] == "abstained" else "ambiguous")
         return AnswerResult(**base, latency_ms=latency, **fields)
 
     question = (question or "").strip()
@@ -239,6 +244,8 @@ def answer(question: str, retriever, *, k: int | None = None,
         status = "needs_clarification" if scope.decision == "clarify" else "abstained"
         return done(status=status, reason=scope.reason, answer=scope.message)
 
+    if facts is not None and not facts.covers(scope.filing_ids):
+        facts = None  # nothing tagged to check against: passages alone are used
     if facts is not None:
         t = time.perf_counter()
         if chooser is None and generator is None and llm.provider() != "none":
@@ -338,7 +345,6 @@ def answer(question: str, retriever, *, k: int | None = None,
             claim.verification = "text_supported"
         if not problem and (mismatch := bind.check(question, scope, bound, names)):
             problem = ("different_measures", mismatch)
-        base["verification"] = "insufficient" if problem else "text_supported"
     if problem:
         unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, detail=problem[1],
                                          reason="does_not_answer" if _states_a_figure(c.text) else "incomplete_basis")

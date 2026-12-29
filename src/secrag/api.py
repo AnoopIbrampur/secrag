@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 
-from . import answering, config, llm, obs, retrieve, store
+from . import answering, config, factstore, llm, obs, retrieve, store
 
 MAX_BODY_BYTES = 8 * 1024
 FRONTEND_DIR = config.ROOT / "frontend"
@@ -159,10 +159,14 @@ def _load_retriever(preset: str):
     return retriever
 
 
+def _load_facts():
+    return factstore.load(os.getenv("SECRAG_FIXTURES") == "1")
+
+
 class State:
-    def __init__(self, preset: str, loader):
-        self.preset, self.loader = preset, loader
-        self.retriever = None
+    def __init__(self, preset: str, loader, facts_loader):
+        self.preset, self.loader, self.facts_loader = preset, loader, facts_loader
+        self.retriever = self.facts = None
         self.problem = "index is still loading"
         self.others: dict = {}
         self.lock = threading.Lock()
@@ -170,6 +174,12 @@ class State:
     def load(self) -> None:
         if self.preset not in retrieve.PRESETS:
             self.problem = f"unknown RETRIEVAL_PRESET {self.preset!r}"
+            return
+        try:
+            self.facts = self.facts_loader() if self.facts_loader else None
+        except (store.IndexMissing, store.IndexStale) as error:
+            self.problem = "fact store is missing or stale; run python -m secrag.factstore build"
+            obs.emit("fact_store_load_failed", **obs.where(error))
             return
         try:
             self.retriever = self.loader(self.preset)
@@ -347,11 +357,14 @@ class Gateway:
 
 # --- app ---
 
-def create_app(*, loader=_load_retriever, generator=None, preset: str | None = None,
+def create_app(*, loader=_load_retriever, facts_loader=None, generator=None, preset: str | None = None,
                rate_per_minute: int | None = None, concurrency: int | None = None,
                busy_wait_s: float | None = None) -> FastAPI:
-    """`loader(preset)` returns a retriever; `generator` replaces the model in tests."""
-    state = State(preset or _preset(), loader)
+    """`loader(preset)` returns a retriever; `generator` replaces the model in tests.
+    Tagged facts are loaded with the real index, or by `facts_loader`."""
+    if facts_loader is None and loader is _load_retriever:
+        facts_loader = _load_facts
+    state = State(preset or _preset(), loader, facts_loader)
     limiter = RateLimiter(rate_per_minute if rate_per_minute is not None
                           else int(os.getenv("RATE_LIMIT_PER_MIN", "20")))
     slots = threading.BoundedSemaphore(
@@ -359,13 +372,18 @@ def create_app(*, loader=_load_retriever, generator=None, preset: str | None = N
     wait_s = busy_wait_s if busy_wait_s is not None \
         else float(os.getenv("GENERATION_WAIT_S", "30"))
 
-    def guarded(system, user, schema):
-        if not slots.acquire(timeout=wait_s):
-            raise Busy("no generation slot free")
-        try:
-            return (generator or answering._default_generator)(system, user, schema)
-        finally:
-            slots.release()
+    def in_slot(call):
+        def guarded(system, user, schema):
+            if not slots.acquire(timeout=wait_s):
+                raise Busy("no generation slot free")
+            try:
+                return call(system, user, schema)
+            finally:
+                slots.release()
+        return guarded
+
+    guarded = in_slot(generator or answering._default_generator)
+    chooser = in_slot(generator or answering._default_chooser)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -467,7 +485,8 @@ def create_app(*, loader=_load_retriever, generator=None, preset: str | None = N
             result = answering.answer(
                 body.question, retriever, k=body.top_k,
                 forced_ticker=body.ticker.upper() if body.ticker else None,
-                generator=None if offline else guarded)
+                generator=None if offline else guarded,
+                facts=state.facts, chooser=None if offline else chooser)
         except llm.ProviderError as error:
             status, code, message, retry = next(
                 v for kind, v in _PROVIDER_ERRORS.items() if isinstance(error, kind)) \
@@ -482,7 +501,8 @@ def create_app(*, loader=_load_retriever, generator=None, preset: str | None = N
         result.request_id = request.state.request_id
         log.update(reason=result.reason, latency_ms=result.latency_ms,
                    model=(result.model or {}).get("model"), sources=len(result.sources),
-                   rejected_claims=len(result.rejected_claims), answer_status=result.status)
+                   rejected_claims=len(result.rejected_claims), answer_status=result.status,
+                   verification=result.verification)
         data = result.model_dump()
         data["sources"] = _views(result.sources)
         return QueryResponse(question=body.question, **data)
