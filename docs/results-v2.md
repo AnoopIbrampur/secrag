@@ -33,5 +33,26 @@ The new search fixed 42 questions and broke 3 (exact McNemar p = 8.7e-10). Provi
 | | Previous | New | Difference (95% interval) | n |
 |---|---|---|---|---|
 | Answerable questions refused (lower is better) | 0.317 | 0.067 | -0.250 [-0.342, -0.158] | 120 |
+| Answerable questions given a wrong answer (lower is better) | 0.250 | 0.175 | -0.075 [-0.175, +0.025] | 120 |
+
+## Checking the scorer
+
+After the locked run was scored, a language model (Claude) read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.
+
+It disagreed with the scorer on 7 of 194. The scorer's mistakes favoured the new system, so the corrected gain is smaller:
+
+| | Previous | New | Difference (95% interval) | n |
+|---|---|---|---|---|
+| Handled correctly, after the re-read | 0.522 | 0.772 | +0.250 [+0.162, +0.338] | 136 |
+
+| Question | System | Re-read verdict | Why |
+|---|---|---|---|
+| test-v2-cmpy-021 | new | wrong | Both figures are given but tied to the wrong fiscal years. The previous system gave nearly the same answer and was marked wrong. |
+| test-v2-cmpy-019 | new | wrong | Says the cash flow became less negative, from $(6,881) to $(7,893) million. It became more negative. |
+| test-v2-num-043 | new | wrong | The figure is right, but the answer says Amazon used the cash. Operations generated it. |
+| test-v2-num-055 | new | right | Gives $1,044 million as of January 28, 2024, which is the reference. The scorer read 2024 as the fiscal year. |
+| test-v2-cmpy-015 | previous | right | Says a use of $51.7 billion, then a use of $52.5 billion. The scorer did not read 'a use of' as negative. |
+| test-v2-cmpy-019 | previous | right | Both amounts and the direction are right. The scorer missed that they are outflows. |
+| test-v2-cmpy-024 | previous | right | The question asks by how much, and $3.54 is right. The scorer wants both yearly figures. |
 
 Generator `qwen3.5:9b`. Written-text answers were not scored: no independent judge was available. Same 14 companies as the first test, so this shows the change holds for new questions, not for new companies.

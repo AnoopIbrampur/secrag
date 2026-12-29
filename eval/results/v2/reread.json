@@ -1,0 +1,13 @@
+{
+  "note": "After the locked run was scored, a language model (Claude) read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.",
+  "read": {"previous": 82, "final": 112},
+  "corrections": [
+    {"id": "test-v2-cmpy-021", "system": "final", "correct": false, "why": "Both figures are given but tied to the wrong fiscal years. The previous system gave nearly the same answer and was marked wrong."},
+    {"id": "test-v2-cmpy-019", "system": "final", "correct": false, "why": "Says the cash flow became less negative, from $(6,881) to $(7,893) million. It became more negative."},
+    {"id": "test-v2-num-043", "system": "final", "correct": false, "why": "The figure is right, but the answer says Amazon used the cash. Operations generated it."},
+    {"id": "test-v2-num-055", "system": "final", "correct": true, "why": "Gives $1,044 million as of January 28, 2024, which is the reference. The scorer read 2024 as the fiscal year."},
+    {"id": "test-v2-cmpy-015", "system": "previous", "correct": true, "why": "Says a use of $51.7 billion, then a use of $52.5 billion. The scorer did not read 'a use of' as negative."},
+    {"id": "test-v2-cmpy-019", "system": "previous", "correct": true, "why": "Both amounts and the direction are right. The scorer missed that they are outflows."},
+    {"id": "test-v2-cmpy-024", "system": "previous", "correct": true, "why": "The question asks by how much, and $3.54 is right. The scorer wants both yearly figures."}
+  ]
+}

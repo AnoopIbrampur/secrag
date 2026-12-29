@@ -38,6 +38,20 @@ def test_report_counts_fixed_and_broken_questions(tmp_path):
     assert "refused (lower is better) | 0.900 | 0.100" in text  # the right refusal is not counted
 
 
+def test_reread_changes_the_second_figure_only(tmp_path):
+    write(tmp_path, [False] * 4, [True] * 4)
+    change = {"id": "q1", "system": "final", "correct": False, "why": "Wrong year."}
+    data = {"note": "Read.", "read": {"previous": 4, "final": 4}, "corrections": [change]}
+    (tmp_path / "reread.json").write_text(json.dumps(data))
+    text, outcome = report_v2.build(tmp_path)
+    assert (outcome["answers"]["new"], outcome["reread"]["new"]) == (1.0, 0.8)
+    assert "| q1 | new | wrong | Wrong year. |" in text
+    data["corrections"] = [{**change, "correct": True}]  # the scorer already says so
+    (tmp_path / "reread.json").write_text(json.dumps(data))
+    with pytest.raises(SystemExit, match="does not match"):
+        report_v2.build(tmp_path)
+
+
 def test_report_refuses_runs_that_do_not_belong_together(tmp_path):
     write(tmp_path, [True], [True], sha=("x", "x", "x", "y"))
     with pytest.raises(SystemExit, match="different versions"):
