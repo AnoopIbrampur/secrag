@@ -60,7 +60,8 @@ def build(results=None) -> tuple[str, dict]:
               for s in (PREVIOUS, NEW)]
     if len({d["benchmark_sha256"] for d in (*found, *scored)}) != 1:
         raise SystemExit("the runs used different versions of the questions")
-    if any("not run" in d["skipped"].values() for d in scored):
+    prose = {q["id"] for q in found[0]["questions"] if q["type"] == "prose"}  # left out by the protocol
+    if any(set(d["skipped"]) - prose for d in scored):
         raise SystemExit("an answer run is not finished")
     passages, t1 = section(tuple(d["questions"] for d in found),
                            lambda r: r["metrics"]["complete_sent"], "All answerable questions")

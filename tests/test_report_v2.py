@@ -13,21 +13,21 @@ def test_decision_follows_the_protocol(low, diff, ships):
     assert report_v2.decide({"low": low}, {"diff": diff})[0] is ships
 
 
-def write(folder, before, after, sha=("x",) * 4):
+def write(folder, before, after, sha=("x",) * 4, skipped={"p": "not run"}):
     """Runs over len(before) numeric rows plus one prose row and one refusal."""
     ids = [f"q{i}" for i in range(len(before))]
     for n, (preset, good) in enumerate((("dense_filter", before), ("units", after))):
         questions = [{"id": i, "type": "numeric", "metrics": {"complete_sent": float(g), "passages_sent": 5}}
                      for i, g in zip(ids, good)]
+        questions.append({"id": "p", "type": "prose", "metrics": {"complete_sent": 1.0, "passages_sent": 5}})
         (folder / f"retrieval_test_{preset}.json").write_text(json.dumps(
             {"benchmark_sha256": sha[n], "questions": questions}))
     for n, (system, good) in enumerate((("previous", before), ("final", after))):
         rows = [{"id": i, "type": "numeric", "correct": g, "abstained": not g, "error": None}
                 for i, g in zip(ids, good)]
-        rows += [{"id": "p", "type": "prose", "correct": None, "abstained": False, "error": None},
-                 {"id": "u", "type": "unanswerable", "correct": True, "abstained": True, "error": None}]
+        rows += [{"id": "u", "type": "unanswerable", "correct": True, "abstained": True, "error": None}]
         (folder / f"answers_test_{system}.score.json").write_text(json.dumps(
-            {"benchmark_sha256": sha[2 + n], "skipped": {}, "rows": rows, "header": {"model": "m"}}))
+            {"benchmark_sha256": sha[2 + n], "skipped": skipped, "rows": rows, "header": {"model": "m"}}))
 
 
 def test_report_counts_fixed_and_broken_questions(tmp_path):
@@ -41,4 +41,10 @@ def test_report_counts_fixed_and_broken_questions(tmp_path):
 def test_report_refuses_runs_that_do_not_belong_together(tmp_path):
     write(tmp_path, [True], [True], sha=("x", "x", "x", "y"))
     with pytest.raises(SystemExit, match="different versions"):
+        report_v2.build(tmp_path)
+
+
+def test_report_waits_for_every_question_but_prose(tmp_path):
+    write(tmp_path, [True], [True], skipped={"p": "not run", "q9": "not run"})
+    with pytest.raises(SystemExit, match="not finished"):
         report_v2.build(tmp_path)
