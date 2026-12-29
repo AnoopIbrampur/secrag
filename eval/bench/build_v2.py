@@ -444,7 +444,10 @@ def problems(rows: list[dict]) -> list[str]:
     manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     both = {"dev": [], "test": rows}
     found = [p for p in validate.static_problems(both, manifest)
-             if not re.match(r"(dev: |test: ambiguous |test: unanswerable )", p)]
+             if not re.search(r"^(dev|test): \w+ \d+ < quota \d+$|^dev: ", p)]  # v1's quotas
+    counts = Counter(r["type"] for r in rows)
+    wanted = {**QUOTA, "unanswerable": len(UNINDEXED) + len(UNDISCLOSED), "prose": PROSE}
+    found += [f"{kind}: {counts[kind]} rows, not {n}" for kind, n in wanted.items() if counts[kind] != n]
     found += validate.source_problems(both, manifest)
     old = v1_rows()
 
