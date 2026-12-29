@@ -83,11 +83,12 @@ def _source(n: int, hit) -> dict:
 
 
 class Once:
-    """Retrieves once per question, deep enough for the retrieval metrics."""
+    """Retrieves once per question, and once more, deeper, for the retrieval metrics."""
 
     def __init__(self, retriever):
         self.retriever = retriever
-        self.hits: list | None = None
+        self.hits: list | None = None  # deep ranking, for the metrics only
+        self.passages: list = []  # what the model is given
         self.ms = 0.0
 
     def describe(self) -> dict:
@@ -96,9 +97,10 @@ class Once:
     def search(self, question, scope, k):
         if self.hits is None:
             started = time.perf_counter()
-            self.hits = self.retriever.search(question, scope, max(k, DEPTH))
+            self.passages = self.retriever.search(question, scope, k)
             self.ms = (time.perf_counter() - started) * 1000
-        return self.hits[:k]
+            self.hits = self.retriever.search(question, scope, max(k, DEPTH))
+        return self.passages
 
 
 def run_baseline(question: str, once: Once, record: dict) -> None:
@@ -169,7 +171,8 @@ def answer_row(row: dict, system: str, retriever, corpus) -> dict:
     if row.get("expected") == "answered" and row.get("evidence"):
         record["retrieval_metrics"] = (
             metrics.failed(row["evidence"], K) if once.hits is None
-            else metrics.evaluate(row["evidence"], once.hits, corpus, K))
+            else {**metrics.evaluate(row["evidence"], once.hits, corpus, K),
+                  **metrics.sent(row["evidence"], once.passages, corpus)})
     return record
 
 

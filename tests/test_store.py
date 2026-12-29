@@ -41,6 +41,15 @@ def base(tmp_path_factory):
     return path
 
 
+def test_units_point_at_their_chunks(base):
+    index = _load("v2u", base)
+    parts = index.units
+    assert len(parts.owner) == len(parts.text) == index.meta["counts"]["units"]
+    assert set(parts.owner.tolist()) == set(range(len(index.ids)))  # every chunk has one
+    assert len(parts.vectors) == index.meta["counts"]["distinct_units"] == parts.text.max() + 1
+    assert index.ids == _load("v2h", base).ids and _load("v2h", base).units is None
+
+
 @pytest.mark.parametrize("variant", store.VARIANTS)
 def test_load_round_trip(base, variant):
     index = _load(variant, base)

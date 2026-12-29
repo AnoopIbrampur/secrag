@@ -28,6 +28,8 @@ class RetrievalConfig:
     rerank: bool = False
     per_target: bool = False
     focus: bool = False  # search on the question minus company and period words
+    units: bool = False  # rank a passage by its best row or sentence
+    per_filing: bool = False  # comparisons: k passages from each filing, not k in all
     pool: int = 50
     rrf_k: int = 60
     name: str = ""
@@ -52,6 +54,7 @@ def _presets() -> dict[str, RetrievalConfig]:
     for name in ("dense_filter", "bm25_filter", "hybrid_filter", "baseline_filter"):
         base[f"{name}_focus"] = replace(base[name], focus=True)
     base["hybrid_filter_focus_rerank"] = replace(base["hybrid_filter_focus"], rerank=True)
+    base["units"] = RetrievalConfig("v2u", filter=True, focus=True, units=True, per_filing=True)
     base["hybrid_filter_focus_nohdr"] = replace(base["hybrid_filter_focus"], variant="v2")
     return {name: replace(cfg, name=name) for name, cfg in base.items()}
 
@@ -115,6 +118,8 @@ class Retriever:
         self._ids = np.array(self.index.ids)
         self._id_rank = np.argsort(np.argsort(self._ids, kind="stable"))
         self._filing = np.array([m["filing_id"] for m in self.index.metadata])
+        if self.cfg.units and self.index.units is None:
+            raise ValueError(f"index {self.index.variant!r} has no rows and sentences to search")
         fixtures = self.index.path.parent.name == "fixtures"
         self._filings = store.read_manifest(store.manifest_path(fixtures))
 
@@ -137,6 +142,16 @@ class Retriever:
     def _top(self, scores: np.ndarray, candidates: np.ndarray, n: int) -> list[int]:
         order = np.lexsort((self._id_rank[candidates], -scores[candidates]))
         return candidates[order[:n]].tolist()
+
+    def _best_units(self, vector: np.ndarray, filing_ids: list[str]) -> np.ndarray:
+        """Each chunk's highest similarity over its rows and sentences."""
+        parts = self.index.units
+        rows = np.flatnonzero(np.isin(self._filing, filing_ids)[parts.owner])
+        texts, back = np.unique(parts.text[rows], return_inverse=True)
+        best = np.full(len(self.index.ids), -1.0, dtype=np.float32)
+        np.maximum.at(best, parts.owner[rows],
+                      (parts.vectors[texts].astype(np.float32) @ vector)[back])
+        return best
 
     def _ranked(self, question: str, dense, lexical, allowed: np.ndarray, n: int,
                 timings: dict, header: bool = True) -> list[tuple[int, float, dict]]:
@@ -199,18 +214,23 @@ class Retriever:
             timings["embed_ms"] = (time.perf_counter() - started) * 1000
         started = time.perf_counter()
         if cfg.method != "bm25":
-            dense = self.index.vectors @ vector
+            # Units leave out the company, so they only rank inside chosen filings.
+            dense = (self._best_units(vector, filing_ids) if cfg.units and focused
+                     else self.index.vectors @ vector)
         if cfg.method != "dense":
             lexical = self.index.bm25.scores(question)
         timings["search_ms"] = (time.perf_counter() - started) * 1000
 
         everything = np.ones(len(self.index.ids), dtype=bool)
-        if cfg.per_target and len(filing_ids) > 1 and getattr(scope, "comparison", False):
+        if (cfg.per_target or cfg.per_filing) and len(filing_ids) > 1 \
+                and getattr(scope, "comparison", False):
             per = [self._ranked(question, dense, lexical, self._filing == f, k, timings,
                                 not focused)
                    for f in filing_ids]
             # Round robin by rank: an even split, with shortfalls filled by the others.
-            chosen = [ranking[i] for i in range(k) for ranking in per if i < len(ranking)][:k]
+            chosen = [ranking[i] for i in range(k) for ranking in per if i < len(ranking)]
+            if not cfg.per_filing:
+                chosen = chosen[:k]
         else:
             allowed = np.isin(self._filing, filing_ids) if cfg.filter and filing_ids \
                 else everything

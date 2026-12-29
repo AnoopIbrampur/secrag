@@ -86,6 +86,41 @@ def test_per_target_splits_evenly_and_interleaves():
     assert _ids(_retriever(**cfg).search("q", scope, 3)) == ["a", "b", "d"]
 
 
+def _with_units(**kwargs):
+    """F1's chunk "c" is weak as a whole but has one row that matches exactly."""
+    index = _index()
+    vectors = np.array([[0.0, 1.0], [1.0, 0.0], [0.5, 0.5]], dtype=np.float16)
+    owner = np.arange(5, dtype=np.int32)  # one unit per chunk, and a second one for "c"
+    index.units = store.Units(vectors, np.array([0, 0, 0, 2, 0, 1], dtype=np.int32),
+                              np.append(owner, 2).astype(np.int32))
+    cfg = RetrievalConfig("v2", filter=True, focus=True, units=True, **kwargs)
+    return Retriever(cfg, index=index, query_embedder=lambda q: np.array([1.0, 0.0], np.float32))
+
+
+def test_a_passage_is_ranked_by_its_best_unit():
+    scope = Scope(filing_ids=["F1"], tickers=["CO"])
+    hits = _with_units().search("What did Co pay in dividends?", scope, 3)
+    assert _ids(hits) == ["c", "a", "b"]
+    assert hits[0].score == pytest.approx(1.0)
+
+
+def test_units_are_not_used_without_a_filing_filter():
+    assert _ids(_with_units().search("revenue", Scope(), 2)) == ["a", "b"]
+
+
+def test_units_need_an_index_that_has_them():
+    with pytest.raises(ValueError, match="no rows and sentences"):
+        Retriever(RetrievalConfig("v2", filter=True, units=True), index=_index())
+
+
+def test_per_filing_gives_each_side_of_a_comparison_its_own_k():
+    scope = Scope(filing_ids=["F1", "F2"], comparison=True)
+    hits = _retriever(filter=True, per_filing=True).search("revenue", scope, 2)
+    assert _ids(hits) == ["a", "d", "b", "e"]
+    scope.comparison = False
+    assert len(_retriever(filter=True, per_filing=True).search("revenue", scope, 2)) == 2
+
+
 def test_rerank_reorders_and_sees_headers():
     seen = []
 

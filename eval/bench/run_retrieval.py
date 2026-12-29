@@ -67,6 +67,10 @@ def _percentiles(values: list[float]) -> dict:
     return {f"p{p}": round(float(np.percentile(values, p)), 2) for p in (50, 95)}
 
 
+def _columns(k: int) -> list[str]:
+    return ["complete_sent", "passages_sent", *metrics.names(k)]
+
+
 def run(retriever, rows: list[dict], k: int = 5) -> dict:
     """Score one retriever on every answerable row that carries evidence."""
     index = retriever.index
@@ -87,18 +91,20 @@ def run(retriever, rows: list[dict], k: int = 5) -> dict:
             record.update(returned=[], metrics=metrics.failed(row["evidence"], k))
         else:
             started = time.perf_counter()
-            hits = retriever.search(row["question"], scope, max(k, _DEPTH))
+            passages = retriever.search(row["question"], scope, k)
             elapsed = (time.perf_counter() - started) * 1000
             for stage, value in retriever.timings.items():
                 stages[stage].append(value)
             stages["total_ms"].append(elapsed)
-            record.update(returned=[h.id for h in hits],
-                          metrics=metrics.evaluate(row["evidence"], hits, corpus, k))
+            hits = retriever.search(row["question"], scope, max(k, _DEPTH))
+            record.update(returned=[h.id for h in hits], sent=[h.id for h in passages],
+                          metrics={**metrics.evaluate(row["evidence"], hits, corpus, k),
+                                   **metrics.sent(row["evidence"], passages, corpus)})
         results.append(record)
 
     def summarize(records):
         values = [r["metrics"] for r in records]
-        return {"n": len(records), **{m: metrics.mean(values, m) for m in metrics.names(k)}}
+        return {"n": len(records), **{m: metrics.mean(values, m) for m in _columns(k)}}
 
     return {
         "summary": summarize(results),
@@ -127,7 +133,7 @@ def _fmt(value) -> str:
 
 
 def table(outputs: dict[str, dict], k: int) -> str:
-    cols = metrics.names(k)
+    cols = _columns(k)
     head = ["config", "type", "n", *cols]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for name, out in outputs.items():
@@ -147,7 +153,7 @@ def compare(outputs: dict[str, dict], k: int) -> dict:
         out[name] = {
             m: metrics.paired_bootstrap([q["metrics"][m] for q in outputs[name]["questions"]],
                                         [q["metrics"][m] for q in reference])
-            for m in metrics.names(k)
+            for m in _columns(k)
         }
     return out
 
