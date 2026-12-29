@@ -233,3 +233,21 @@ def test_v3_rewording_must_keep_the_company_year_and_item():
                 ok.replace("cash paid for interest", "interest expense"), ok.replace("fiscal 2024 and ", ""),
                 ok + "\nHere is why."):
         assert not build_v3.acceptable(row, bad, manifest), bad
+
+
+def test_v3_shares_no_fact_question_or_evidence_with_v1_or_v2():
+    old = build_v2.v1_rows() + build_v2.rows_of(build_v2.OUT / "test.jsonl")
+    new = build_v2.rows_of(build_v3.OUT / "test.jsonl")
+
+    def facts(rows):
+        return [(g["ticker"], g["metric"]) for r in rows for g in {g["ticker"]: g for g in r.get("gold_values", [])}.values()]
+
+    def cells(rows):
+        return {(i["accession"], match.normalize(i["label"]), i["value"])
+                for r in rows for g in r["evidence"] for i in g if i.get("label")}
+
+    assert facts(new) and not set(facts(old)) & set(facts(new))
+    assert len(facts(new)) == len(set(facts(new)))  # one question per company and line item
+    assert not cells(old) & cells(new)
+    assert not {r["question"].lower() for r in old} & {r["question"].lower() for r in new}
+    assert len({r["id"] for r in new}) == len(new) == sum(build_v3.QUOTA.values())

@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SPLITS = ("dev", "test")
-VERSIONS = {"v1": SPLITS, "v2": ("test",)}  # v2 is one more locked set, not a new dev set
+VERSIONS = {"v1": SPLITS, "v2": ("test",), "v3": ("test",)}  # v2 and v3 are locked sets only
 
 
 def sha256(path: Path) -> str:
@@ -76,11 +76,13 @@ def check(directory: Path, corpus_manifest: Path) -> list[str]:
 def validation_problems(version: str) -> list[str]:
     for folder in (HERE, ROOT / "src"):
         sys.path.insert(0, str(folder))
-    if version == "v2":
+    if version != "v1":
         import build_v2
+        import build_v3
 
         build_v2.read_filings_in_parallel()
-        return build_v2.problems(build_v2.rows_of(HERE / "v2" / "test.jsonl"))
+        module = {"v2": build_v2, "v3": build_v3}[version]
+        return module.problems(build_v2.rows_of(HERE / version / "test.jsonl"))
     import validate
 
     corpus = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
@@ -105,8 +107,9 @@ def main(argv: list[str] | None = None) -> int:
         if not problems:
             import build
             import build_v2
+            import build_v3
 
-            seed = {"v1": build.SEED, "v2": build_v2.SEED}[version]
+            seed = {"v1": build.SEED, "v2": build_v2.SEED, "v3": build_v3.SEED}[version]
             manifest = freeze(HERE / version, corpus_manifest, seed, date.today().isoformat())
             print(f"frozen {manifest['frozen']}: " + ", ".join(
                 f"{s}={info['rows']}" for s, info in manifest["splits"].items()))
