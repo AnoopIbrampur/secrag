@@ -1,9 +1,10 @@
-"""Answer benchmark questions with the original system or the current one.
+"""Answer benchmark questions with the original, the previous or the current system.
 
-    python -m eval.bench.run_answers --system baseline|final --split dev [--preset NAME]
+    python -m eval.bench.run_answers --system baseline|previous|final --split dev [--preset NAME]
         [--limit N] [--ids ...] [--out-dir DIR] [--retry-errors]
 
-Both systems use the same local model at temperature 0 and seed 0 with k=5, and
+`previous` is the system as shipped before round 3: the same answer pipeline on the
+`dense_filter` search. All systems use the same local model at temperature 0 and seed 0 with k=5, and
 each question is retrieved once. One JSON line per question is appended to
 answers_{split}_{system}.jsonl; a rerun skips the ids already there and refuses
 to mix runs made under different settings. No answer is scored here.
@@ -32,6 +33,7 @@ from secrag import scope as scope_mod  # noqa: E402
 
 K = 5
 DEPTH = 20
+PRESET_OF = {"baseline": "baseline", "previous": "dense_filter", "final": "units"}
 BASELINE_MAX_TOKENS = 1024
 MUST_MATCH = ("system", "split", "benchmark_sha256", "corpus_sha", "preset", "code_sha",
               "provider", "model", "k", "num_ctx", "prompt_sha")
@@ -233,9 +235,11 @@ def warm_up(retriever) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="run_answers")
-    parser.add_argument("--system", choices=["baseline", "final"], required=True)
+    parser.add_argument("--system", choices=list(PRESET_OF), required=True)
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
-    parser.add_argument("--preset", default="dense_filter", help="retrieval preset for `final`")
+    parser.add_argument("--preset", help="retrieval preset for `final`, default "
+                                         f"{PRESET_OF['final']}")
+    parser.add_argument("--types", nargs="+", help="only these question types")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--ids", nargs="+")
     parser.add_argument("--bench", choices=run_retrieval.BENCHES, default="v1")
@@ -243,7 +247,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--retry-errors", action="store_true")
     parser.add_argument("--unlock-test", action="store_true")
     args = parser.parse_args(argv)
-    preset = "baseline" if args.system == "baseline" else args.preset
+    preset = PRESET_OF[args.system]
+    if args.preset and args.system == "final":
+        preset = args.preset
     if preset not in retrieve.PRESETS:
         parser.error(f"unknown preset {preset!r}")
 
@@ -261,6 +267,8 @@ def main(argv: list[str] | None = None) -> None:
         if missing:
             parser.error(f"unknown ids {sorted(missing)}")
         rows = [r for r in rows if r["id"] in set(args.ids)]
+    if args.types:
+        rows = [r for r in rows if r["type"] in args.types]
     rows = rows[: args.limit]
 
     retriever = retrieve.Retriever(preset)

@@ -102,7 +102,7 @@ def _parse(kind: str, text: str) -> list[_Verdict]:
 def load_runs(directory: Path, split: str) -> dict:
     """system -> (header, record by id), for the runs present."""
     out = {}
-    for system in ("baseline", "final"):
+    for system in run_answers.PRESET_OF:
         header, records = run_answers.read_run(directory / f"answers_{split}_{system}.jsonl")
         if header is not None:
             out[system] = (header, records)
@@ -183,7 +183,7 @@ def read_cache(path: Path) -> dict[str, dict]:
 
 def verdicts_by_row(items: list[dict], cache: dict) -> dict:
     """system -> id -> {kind: verdict}."""
-    out: dict = {"baseline": {}, "final": {}}
+    out: dict = {system: {} for system in run_answers.PRESET_OF}
     for item in items:
         if item["key"] not in cache:
             continue
