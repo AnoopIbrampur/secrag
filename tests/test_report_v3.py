@@ -38,3 +38,13 @@ def test_a_reread_changes_the_verdict_but_not_the_refusal():
     assert report_v3.effect(after)["lost"] == 1 and report_v3.effect(after)["removed"] == 0
     with pytest.raises(SystemExit):
         report_v3.corrected(before, [{"id": "missing", "correct": True}])
+
+
+def test_the_reread_must_cover_every_refusal_and_reports_the_lenient_verdict():
+    before = rows(removed=9, lost=1, right=105, wrong=17)
+    ids = [r["id"] for r in before if r["after"] == "refused"]
+    data = {"corrections": [], "refused": {"incomplete": ids}, "borderline": ids[:2]}
+    text = "\n".join(report_v3.what_was_refused(before, data))
+    assert "removed 7 and lost 3" in text and "not have passed" in text
+    with pytest.raises(SystemExit):
+        report_v3.what_was_refused(before, {**data, "refused": {"incomplete": ids[1:]}})

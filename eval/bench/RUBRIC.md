@@ -102,3 +102,4 @@ Built by `build_v3.py` for [test protocol 3](../../docs/test-protocol-v3.md). It
 - **Wording.** The local model rewords each template without seeing the checks. A script keeps a rewording
   only if the item, companies, years and dates survive and the scope reads the same. `drafted_by` says which.
 - **Not read** by whoever wrote the checks until the answers were scored. The generator prints counts.
+- **Used once**, on 2026-12-29. It is now development data.
