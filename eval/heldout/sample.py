@@ -14,6 +14,7 @@ import random
 import re
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -28,7 +29,7 @@ COMMON = {
     "total assets": ("balance", r"total assets"),
     "total liabilities": ("balance", r"total liabilities"),
     "cash and cash equivalents": ("balance", r"cash and cash equivalents"),
-    "accounts payable": ("balance", r"accounts payable(?: and accrued liabilities)?|accounts payable, trade"),
+    "accounts payable": ("balance", r"accounts payable|accounts payable, trade"),
     "goodwill": ("balance", r"goodwill(?:, net)?"),
     "inventories": ("balance", r"(?:total )?inventor(?:y|ies)(?:, net)?"),
     "retained earnings": ("balance", r"retained earnings|reinvested earnings|earnings reinvested"),
@@ -42,8 +43,15 @@ COMMON = {
     "depreciation and amortization": ("cash_flow", r"depreciation(?:, depletion)? and amortization(?: expense)?"),
 }
 SIGNED = {"net cash from operating activities", "net cash from investing activities", "income before income taxes", "retained earnings"}
-_SKIP = re.compile(r"^(?:total|other|other,? net|balance|current|net|less|deferred|federal|foreign|state|domestic|thereafter)\W*$|par value|"
-                   r"balance at|beginning|end(?:ing)? of|^\W*\d|authorized|\bshares\b(?! repurchased)", re.I)
+# A label that names both directions, or an amount that is normally positive, keeps its sign when it is negative.
+_BOTH_WAYS = re.compile(r"\((?:[\w ]*\b)?(income|loss|losses|gains?|benefit|credit|used|paid|received|expense|provided)\b[^)]*\)", re.I)
+_USUALLY_POSITIVE = re.compile(r"\b(?:income|earnings|profit|margin|gains?|equity|net cash|cash flows?)\b", re.I)
+_COST = re.compile(r"\b(?:expenses?|tax|taxes|payments?|paid|purchases?|loss|losses|costs?|repayments?|amortization|depreciation)\b", re.I)
+# A bracket on these cannot be read as a size or as a sign without knowing the company's layout, so they are not drawn.
+_CHANGE = re.compile(r"\b(?:increase|decrease|changes?)\b", re.I)
+_SKIP = re.compile(r"^(?:consolidated|total|other|other,? net|balance|current|net|less|deferred|federal|foreign|state|domestic|thereafter)\W*$|par value|"
+                   r"balance at|beginning|end(?:ing)? of|^\W*\d|authorized|\bshares\b(?! repurchased)|stock (?:outstanding|issued)", re.I)
+_PARENT = re.compile(r"\bparent\b|registrant", re.I)
 _PART = re.compile(r"segment|geograph|by region|by product|product line|disaggregat", re.I)
 _CALC = [("provision for income taxes", "income before income taxes", "percentage"),
          ("total liabilities", "total assets", "percentage"), ("goodwill", "total assets", "percentage"),
@@ -54,39 +62,63 @@ def clean(label: str) -> str:
     return re.sub(r"\s*(?:\(\w{1,2}\)|\d)$", "", " ".join(label.split())).strip(" :")
 
 
-def power(row: printed.Row, fallback: int | None) -> int:
+def is_per_share(row: printed.Row, cell: str) -> bool:
+    text = f"{row.parents} {row.label}"
+    return bool(re.search(r"per (?:\w+ )?share|per common", text, re.I)
+                or row.statement and "." in cell and re.search(r"\bbasic\b|\bdiluted\b|per (?:\w+ )?share", f"{text} {row.caption}", re.I))
+
+
+def power(row: printed.Row, cell: str, fallback: int | None) -> int:
     """Power of ten of a cell. Per-share lines are never scaled."""
-    if re.search(r"per (?:\w+ )?share|per common", f"{row.parents} {row.label}", re.I):
+    if is_per_share(row, cell):
         return 0
     return row.scale if row.scale is not None else fallback or 0
 
 
 def gold(row: printed.Row, filing: dict, year: int, fallback: int | None, line: str | None = None) -> dict:
-    """`sign`: whether an answer must give the sign. Brackets around a cost or a payment are only layout, so a
-    named line that is not in SIGNED is a magnitude, and a single bracketed cell is scored on its size."""
+    """The printed cell as a value. Brackets around a cost or a payment are only layout, so such a line is scored on
+    its size. A line that can go either way keeps its sign (`signed`), and `negative` lists words that state it."""
     cell = dict(row.cells)[year]
     value = printed.number(cell)
-    scale = power(row, fallback)
+    scale = power(row, cell, fallback)
     percent = "%" in cell
-    per_share = scale == 0 and bool(re.search(r"per (?:\w+ )?share|per common", f"{row.parents} {row.label}", re.I))
-    signed = line in SIGNED
+    per_share = is_per_share(row, cell)
+    label = clean(row.label)
+    both = _BOTH_WAYS.findall(label)
+    signed = line in SIGNED if line else bool(both) or bool(_USUALLY_POSITIVE.search(label)) and not _COST.search(label)
     if not signed:
         value = abs(value)
     return {"ticker": filing["ticker"], "fiscal_year": year, "bracketed": cell.strip().startswith(("(", "$(", "-")), "period_end": filing["period_end"] if year == filing["fiscal_year"] else None,
             "value": str(value / 100 if percent else value.scaleb(scale)), "displayed": cell,
             "unit": "pure" if percent else "USD/shares" if per_share else "USD",
             "filing_id": filing["filing_id"], "label": row.label, "caption": row.caption, "parents": row.parents,
-            "statement": row.statement}
+            "statement": row.statement, "signed": signed, "negative": sorted({w.lower() for w in both}) if value < 0 else []}
 
 
 def usable(row: printed.Row, year: int) -> bool:
     cell = dict(row.cells).get(year)
     label = clean(row.label)
-    return cell is not None and printed.number(cell) not in (None, 0) and 4 <= len(label) <= 110 and not _SKIP.search(label)
+    if cell is None or printed.number(cell) in (None, 0) or not 4 <= len(label) <= 110 or _SKIP.search(label) or _PARENT.search(row.caption):
+        return False
+    bracketed = printed.number(cell) < 0
+    if bracketed and (_CHANGE.search(f"{row.parents} {label}") or re.search(r"\btax", label, re.I) and not _BOTH_WAYS.search(label)):
+        return False
+    return row.scale is not None or bool(row.statement) or "." not in cell
 
 
-def _rows(job: tuple[str, str]) -> list[printed.Row]:
-    return list(printed.rows(job[0], corpus.read_raw(Path(job[1])).decode("utf-8", "replace")))
+def fiscal(row: printed.Row, filing: dict) -> printed.Row | None:
+    """Columns as fiscal years. "January 28, 2024" is fiscal 2023 at a company that names years that way. Where only
+    the caption hints that columns are dates, nothing is guessed and the row is not used."""
+    gap = int(filing["period_end"][:4]) - filing["fiscal_year"]
+    if not gap or row.dated is False:
+        return row
+    return None if row.dated is None else replace(row, cells=tuple((y - gap, cell) for y, cell in row.cells))
+
+
+def _rows(job: tuple[dict, str]) -> list[printed.Row]:
+    filing, path = job
+    found = printed.rows(filing["filing_id"], corpus.read_raw(Path(path)).decode("utf-8", "replace"))
+    return [r for row in found if (r := fiscal(row, filing))]
 
 
 def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
@@ -95,7 +127,7 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
     by_id = {f["filing_id"]: f for f in filings}
     fallback: dict[str, int | None] = {}
     with ProcessPoolExecutor(max_workers=4) as pool:
-        table = dict(zip([f["filing_id"] for f in filings], pool.map(_rows, [(f["filing_id"], str(root / f["raw_path"])) for f in filings])))
+        table = dict(zip([f["filing_id"] for f in filings], pool.map(_rows, [(f, str(root / f["raw_path"])) for f in filings])))
     for f in filings:
         declared = [r.scale for r in table[f["filing_id"]] if r.scale]
         fallback[f["filing_id"]] = max(set(declared), key=declared.count) if declared else None
@@ -121,7 +153,9 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
                         style="everyday" if sum(d["group"] == group for d in drawn) % 2 else "plain")
 
     spread("statement", lambda r: bool(r.statement))
-    spread("note", lambda r: not r.statement and not _PART.search(r.caption + r.parents))
+    on_statement = {(r.filing_id, dict(r.cells).get(by_id[r.filing_id]["fiscal_year"], "").strip("$() ")) for rows in table.values() for r in rows if r.statement}
+    spread("note", lambda r: not r.statement and not _PART.search(r.caption + r.parents)
+           and (r.filing_id, dict(r.cells)[by_id[r.filing_id]["fiscal_year"]].strip("$() ")) not in on_statement)
     spread("part", lambda r: not r.statement and bool(_PART.search(r.caption + r.parents)))
 
     # lines shared across companies and years: the statement row whose whole label is the common name
@@ -158,7 +192,7 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
 def brief(d: dict) -> dict:
     """What the writer sees. No value, and nothing about how any system works."""
     return {"id": d["id"], "group": d["group"], "style": d.get("style"), "line": d.get("line"),
-            "rows": [{"company": c, "fiscal_year": g["fiscal_year"], "caption": g["caption"], "heading": g["parents"], "row": g["label"]}
+            "rows": [{"company": c, "fiscal_year": g["fiscal_year"], "caption": g["caption"], "heading": g["parents"], "row": clean(g["label"])}
                      for c, g in zip(d["company"], d["gold"])]}
 
 

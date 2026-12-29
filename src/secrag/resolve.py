@@ -17,7 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 from . import config, fit, scope as scope_mod
-from .factstore import FactStore
+from .factstore import STATEMENTS, FactStore
 from .store import _singular
 
 CATALOGUE_PATH = config.ROOT / "corpus" / "concepts.json"
@@ -210,6 +210,14 @@ def _own_metric(store: FactStore, concept: str, label: str = "") -> Metric:
                   f"As tagged by the company: {re.sub(r'(?<!^)(?=[A-Z])', ' ', concept.split(':')[1])}.", (concept,))
 
 
+def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[str, ...]) -> str | None:
+    """The concept of the primary-statement line that the company itself calls exactly this."""
+    found = {f.concept for fid in filing_ids for f in store.by_filing.get(fid, ())
+             if f.label and not f.dimensions and tuple(w for w in words(f.label) if w not in _ASKING) == target
+             and any(store.on_face(f, name) for name in STATEMENTS)}
+    return next(iter(found)) if len(found) == 1 else None
+
+
 # --- asking a model to choose ---
 
 class Choice(BaseModel):
@@ -272,13 +280,31 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     left = [t for t in left if t not in work or t in _DIRECTION and len(years) < 2]
     if _COUNTING.search(question) or _SUMMING.search(question) and len(years) * len(scope.tickers) * len(found or "1") > 1:
         return Unresolved("unsupported", "a count or a sum")
+    filings = [fid for t in scope.tickers for y in years if (fid := store.filing_for(t, y, scope.filing_ids))]
+    if len(scope.tickers) == 1:  # a line of its own statements that goes by exactly this name
+        said = tuple(w for w in words(text) if w not in _ASKING)
+        concept = own_statement_line(store, filings, said) if said else None
+        quoted = bool(concept and work)  # "increase (decrease) in cash" is part of the name here
+        if quoted:
+            work = set()
+        elif not concept:
+            said = tuple(w for w in said if w not in work)
+            concept = own_statement_line(store, filings, said) if said else None
+        fitting = {c for target in found for k in target if k in known["metrics"] for c in known["metrics"][k].concepts}
+        if concept and concept not in fitting:
+            own = _own_metric(store, concept)
+            one = not quoted and not left and len(found) == 1 and all(k in known["metrics"] for k in found[0])
+            if one:  # the usual meaning and the company's own line differ: show both
+                out.options = [known["metrics"][k] for k in found[0]] + [own]
+            else:
+                out.metrics, out.read_by = [own], "label"
+            return _checked(out, question, work)
     if found and not left:
         return _checked(_with(out, found, question, known), question, work)
 
     if not asks_for_amount(question):
         return Unresolved("not_numeric")
     if not found:  # the company's own wording for a line outside the catalogue
-        filings = [fid for t in scope.tickers for y in years if (fid := store.filing_for(t, y, scope.filing_ids))]
         target = tuple(w for w in words(text) if w not in _ASKING)
         for label, concepts in own_lines(store, filings).items():
             if len(concepts) == 1 and target and tuple(w for w in label if w not in _ASKING) == target:

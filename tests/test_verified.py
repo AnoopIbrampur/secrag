@@ -219,6 +219,30 @@ def test_model_is_not_asked_about_reasons():
     assert isinstance(out, resolve.Unresolved)
 
 
+# --- the company's own statement lines ---
+
+def statement(filing, *lines, table=7):
+    end = next(f["period_end"] for f in FILINGS if f["filing_id"] == filing)
+    return [fact(filing, concept, value, end, start, label=label, table=table) for concept, value, start, label in lines]
+
+
+BALANCE = statement("VZ-FY2023", ("Assets", "380255000000", None, "Total assets"), ("Liabilities", "286456000000", None, "Total liabilities"),
+                    ("StockholdersEquity", "92430000000", None, "Total equity"),
+                    ("LiabilitiesAndStockholdersEquity", "380255000000", None, "Total liabilities and shareholders' equity"),
+                    ("PropertyPlantAndEquipmentGross", "320108000000", None, "Property, plant and equipment"),
+                    ("PropertyPlantAndEquipmentNet", "108310000000", None, "Property, plant and equipment, net"))
+
+
+def test_its_own_statement_line_is_offered_beside_the_usual_meaning():
+    out = asked("What was Verizon's property, plant and equipment in fiscal 2023?", factstore.FactStore(BALANCE, FILINGS))
+    assert out.verification == "ambiguous" and "$320,108 million" in out.text and "$108,310 million" in out.text
+
+
+def test_a_full_statement_label_is_not_split_into_two_measures():
+    out = asked("What were Verizon's total liabilities and shareholders' equity in fiscal 2023?", factstore.FactStore(BALANCE, FILINGS))
+    assert [f.value for f in out.facts] == ["380255000000"]
+
+
 # --- neighbouring tags ---
 
 def test_a_narrower_line_is_mentioned_but_not_used():

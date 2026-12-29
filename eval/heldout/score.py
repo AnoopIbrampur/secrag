@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -37,11 +38,25 @@ def judge(key: dict, record: dict) -> dict:
         gold = {**key["gold"][0], "value": key["result"], "unit": "pure"}
         found = [n for n in rules.amounts(answer) if n.percent and rules._equals(n, Decimal(gold["value"]), "pure", 2)]
         return {"outcome": "right"} if found else {"outcome": "wrong", "why": ["wrong_result"]}
-    results = [rules.check_value(answer, g, rules.V3) for g in key["gold"]]
+    results = [_value(answer, g) for g in key["gold"]]
     why = [r for r in results if r != "ok"]
     if group in KIND and rules.direction({"type": KIND[group], "gold_values": key["gold"]}, answer) is False:
         why.append("wrong_direction")
     return {"outcome": "wrong", "why": why} if why else {"outcome": "right"}
+
+
+def _value(answer: str, gold: dict) -> str:
+    """The published value check, plus the sign of a line that can go either way."""
+    result = rules.check_value(answer, gold, rules.V3)
+    if not gold.get("signed"):
+        return result
+    if result == "sign_missing" and any(re.search(rf"\b{w}\b", answer, re.I) for w in gold["negative"]):
+        return "ok"
+    if result == "ok" and Decimal(gold["value"]) > 0:
+        hits = [n for n in rules.amounts(rules.plain(answer)) if rules._equals(n, Decimal(gold["value"]), gold["unit"], 2)]
+        if hits and all(n.negative for n in hits):
+            return "sign_wrong"
+    return result
 
 
 def same_cell(key: dict, record: dict) -> bool | None:

@@ -24,6 +24,39 @@ def test_statement_is_read_from_the_caption():
     assert rows.statement_of("Consolidated Balance Sheets") == "balance"
     assert rows.statement_of("Consolidated Statements of Comprehensive Income") == ""
     assert rows.statement_of("Parent company balance sheets") == ""
+    assert rows.statement_of("9. Employee obligations / At year end, obligations recorded on the Consolidated Balance Sheets were:") == ""
+
+
+def test_a_date_column_is_read_as_the_company_names_the_year():
+    january = {**FILING, "period_end": "2024-01-28"}   # fiscal 2023 ends in January 2024
+    printed = rows.Row("x", "balance", "Balance Sheets", "", "Goodwill", ((2024, "8,455"), (2023, "7,444")), 6, 1, True)
+    assert dict(sample.fiscal(printed, january).cells) == {2023: "8,455", 2022: "7,444"}
+    assert sample.fiscal(printed, FILING) is printed
+    unsure = rows.Row("x", "balance", "As of January", "", "Goodwill", ((2024, "8,455"), (2023, "7,444")), 6, 1, None)
+    assert sample.fiscal(unsure, january) is None
+
+
+def test_a_total_closes_its_heading():
+    assert rows._closes("Total current liabilities", ["Current liabilities:"])
+    assert rows._closes("Interest, net", ["Interest:"]) and not rows._closes("Accounts payable", ["Current liabilities:"])
+
+
+@pytest.mark.parametrize("label, cell, signed, negative", [
+    ("Other income (expense), net", "(300)", True, ["expense"]), ("Net income", "(67)", True, []),
+    ("Purchases of investments", "(17,732)", False, []), ("Cash dividends paid", "(7,916)", False, [])])
+def test_sign_is_kept_only_where_a_line_can_go_either_way(label, cell, signed, negative):
+    got = sample.gold(row(label, cell), FILING, 2023, None)
+    assert (got["signed"], got["negative"], Decimal(got["value"]) < 0) == (signed, negative, signed)
+
+
+def test_a_sign_in_words_counts_and_a_wrong_sign_does_not():
+    loss = {**key(value="-300E+6", label="Other income (expense), net")}
+    loss["gold"][0] |= {"signed": True, "negative": ["expense"]}
+    assert score.judge(loss, {"status": "answered", "answer": "Coca-Cola had other expense of $300 million in fiscal 2023."})["outcome"] == "right"
+    assert score.judge(loss, {"status": "answered", "answer": "Coca-Cola had other income of $300 million in fiscal 2023."})["outcome"] == "wrong"
+    gain = {**key(value="300E+6")}
+    gain["gold"][0] |= {"signed": True, "negative": []}
+    assert score.judge(gain, {"status": "answered", "answer": "It was -$300 million in fiscal 2023."})["outcome"] == "wrong"
 
 
 def row(label="Interest expense", cell="(1,527)", scale=6):
