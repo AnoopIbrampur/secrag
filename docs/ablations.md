@@ -95,6 +95,41 @@ The "within 0.02 of the best" rule in round 2 was added after round 1 results we
 RRF + filter would ship. The two rules conflict, so the earlier one governs. RRF + filter does have the
 highest point estimate and stays selectable (`RETRIEVAL_PRESET=hybrid_filter`).
 
+## Round 3: smaller search units (plan, written before running)
+
+*2026-12-28.* v1's locked split has been used, so both v1 splits are development data here: 175 answerable
+questions. The result of this round is tested once on a new locked set,
+[v2](../eval/bench/RUBRIC.md), frozen before this plan.
+
+**What the misses look like.** With the shipped search, all evidence is in the top 5 for 102 of 175
+questions, in the top 20 for 141 and in the top 60 for 163. Every needed passage is in the index. So the
+passages are there and ranked too low. Questions that name a line exactly ("total current liabilities",
+"goodwill") still find it at rank 18 to 35.
+
+**Hypothesis.** One vector for a passage of up to 1,400 characters averages away the one row or sentence that
+answers the question. Scoring a passage by its best single row or sentence will rank it higher.
+
+**Tested, in this order**
+
+| step | change |
+|---|---|
+| A | more passages from the shipped search: k = 5, 10, 15 |
+| B | comparisons: k passages from **each** filing, not k shared between them (round 1 split the same 5) |
+| C1 | rank a passage by its best row or sentence, each with its section and table title |
+| C2 | C1 fused with the whole-passage ranking (RRF) |
+| C3 | C2 fused with BM25 as well |
+| D | C1 and C2 with company and period words removed from the question, once the filter is on |
+
+**Rules**
+- Configurations are compared at the same number of passages, because more passages always find more.
+- A step is kept only if it raises complete@k over the version without it and the paired 95% interval
+  excludes zero.
+- How many passages the model gets is decided by answers on v1, not by search scores.
+- Ollama's own token count must show that no prompt was cut.
+- Gold figures come from XBRL tags, so answers are never read from those tags.
+- No list of finance synonyms is written by hand: whoever wrote it would have read the questions.
+- v2 is run once, after everything is fixed, against the shipped system.
+
 ## What this does not show
 - **That the new parser is needed for retrieval.** The original parser with the filter and a focused
   query reaches 0.607, and the shipped configuration's lead over it is +0.033 [-0.131, +0.197]. The
