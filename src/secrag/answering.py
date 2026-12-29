@@ -236,7 +236,8 @@ def answer(question: str, retriever, *, k: int | None = None,
                        rejected_claims=report.rejected)
 
     problem = fit.check(question, scope, [c.text for c in report.accepted], report.figures,
-                        fit_checks) if fit_checks else None
+                        fit_checks, {s.metadata.get("ticker"): s.metadata.get("company") for s in sources}
+                        ) if fit_checks else None
     if problem:
         unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, reason="does_not_answer",
                                          detail=problem[1]) for c in report.accepted]

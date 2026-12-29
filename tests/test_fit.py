@@ -162,3 +162,9 @@ def test_contexts_come_from_labels_headings_and_section_titles():
 
 def test_checks_can_be_turned_off_one_by_one():
     assert fit.check("What was AAA's equity?", ONE, ["x"], [figure("shares")], ("incomplete",)) is None
+
+
+def test_the_message_names_the_company():
+    problem = fit.check("Whose revenue was larger in 2024, AAA's or BBB's?", TWO, ["x"], [figure()],
+                        names={"BBB": "Bee Corp"})
+    assert problem == ("incomplete", "No matching figure was found for Bee Corp.")

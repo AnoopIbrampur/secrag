@@ -157,8 +157,8 @@ def _same_item(a: Figure, b: Figure) -> bool:
 
 
 def check(question: str, scope, claims: list[str], figures: list[Figure],
-          checks=CHECKS) -> tuple[str, str] | None:
-    """(check that failed, what is missing) or None when the answer fits."""
+          checks=CHECKS, names: dict[str, str] | None = None) -> tuple[str, str] | None:
+    """(check that failed, what is missing) or None when the answer fits. `names`: ticker -> company."""
     kinds = asked_kinds(question)
     if kinds is None:
         return None
@@ -187,7 +187,7 @@ def check(question: str, scope, claims: list[str], figures: list[Figure],
         if len(tickers) > 1:
             for ticker in tickers:
                 if not any(ticker in f.tickers for f in fitting):
-                    return "incomplete", f"No matching figure was found for {ticker}."
+                    return "incomplete", f"No matching figure was found for {(names or {}).get(ticker, ticker)}."
         elif len(years) > 1:
             undated = [f for f in fitting if f.year is None]
             sides = [[f for f in fitting if f.year == year] or undated for year in years]
