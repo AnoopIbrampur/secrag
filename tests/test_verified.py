@@ -89,7 +89,7 @@ def test_catalogue_is_consistent():
         assert set(target) <= keys
     for m in known["metrics"].values():
         assert set(m.see_also) <= keys and m.statement in factstore.STATEMENTS
-        assert not set(m.concepts) & {c for c, _ in m.near}
+        assert not set(m.concepts) & {c for c, _, _ in m.near}
     for r in known["ratios"].values():
         assert {r.a, r.b} <= set(known["metrics"]) and r.op in "/x-"
 
@@ -170,9 +170,77 @@ def test_unusable_model_choice_leaves_the_question_open(reply):
 
 
 def test_two_model_choices_are_an_ambiguity_not_an_answer():
-    out = asked("What did Coca-Cola pull in altogether in fiscal 2023?",
+    out = asked("How much did Coca-Cola take in altogether in fiscal 2023?",
                 chooser=lambda *_: '{"metrics": ["revenue", "operating_income"], "covers": "whole company"}')
     assert out.verification == "ambiguous"
+
+
+# --- words that ask for something to be worked out ---
+
+@pytest.mark.parametrize("question", [
+    "How much did Walmart's accounts payable change in fiscal 2023?",       # balance change or cash flow line?
+    "What was the increase in Coca-Cola's EPS and operating income together from fiscal 2022 to fiscal 2023?",
+    "How many years did Coca-Cola's operating income grow?",
+    "What was Coca-Cola's total operating income across fiscal 2022 and fiscal 2023?",
+    "What percentage was Coca-Cola's operating income in fiscal 2023?",
+    "What was Coca-Cola's highest operating income in fiscal 2023?",
+    "Which had the larger increase in operating income in fiscal 2023, Coca-Cola or Verizon?",
+    "What was Coca-Cola's current operating income expense in fiscal 2023?",
+])
+def test_a_level_is_never_given_for_something_else(question):
+    assert isinstance(asked(question), resolve.Unresolved)
+
+
+def test_a_change_within_one_year_is_worked_out_and_says_so():
+    question = "By what percentage did Coca-Cola's operating income grow in fiscal 2023?"
+    out = asked(question)
+    assert values(out) == {("KO", 2022): 10909000000, ("KO", 2023): 11311000000}
+    assert "rose by $402 million, or 3.7%," in out.text
+    plan = resolve.plan(question, scope_mod.resolve(question, {"filings": FILINGS}), STORE)
+    assert plan.assumed == ["Compared with the year before, fiscal 2022."]
+
+
+def test_difference_between_two_lines():
+    out = asked("What was the difference between Coca-Cola's total revenue and operating income in fiscal 2023?")
+    assert out.calculations[0].display == "$34,443 million"
+
+
+def test_per_share_question_rejects_a_total_even_from_the_model():
+    question = "What total dividend per share did Coca-Cola declare for fiscal 2023?"
+    out = asked(question, chooser=lambda *_: '{"metrics": ["dividends_declared"], "covers": "whole company"}')
+    assert out.reason == "wrong_kind"
+
+
+def test_model_is_not_asked_about_reasons():
+    def never(*_):
+        raise AssertionError("no model call expected")
+
+    out = asked("What did Coca-Cola credit for the better cash generated from operations in fiscal 2023?", chooser=never)
+    assert isinstance(out, resolve.Unresolved)
+
+
+# --- neighbouring tags ---
+
+def test_a_narrower_line_is_mentioned_but_not_used():
+    store = factstore.FactStore([fact("KO-FY2023", "FiniteLivedIntangibleAssetsNet", "900000000", "2023-12-31", label="Amortized intangibles")], FILINGS)
+    out = asked("What were Coca-Cola's intangible assets at the end of fiscal 2023?", store)
+    assert out.verification == "insufficient" and not out.facts
+    assert "$900 million, which is not the same" in out.missing[0].why
+
+
+def test_a_usable_neighbour_carries_its_caveat_in_the_answer():
+    common = year("KO-FY2023", "NetIncomeLossAvailableToCommonStockholdersBasic", "10700000000")
+    other = year("VZ-FY2023", "NetIncomeLoss", "11614000000")
+    store = factstore.FactStore([common, other], FILINGS)
+    assert "available to common shareholders" in asked("What was Coca-Cola's net income in fiscal 2023?", store).text
+    both = asked("Which had higher net income in fiscal 2023, Coca-Cola or Verizon?", store)
+    assert "No comparison is given" in both.text and "higher" not in both.text
+
+
+def test_different_tags_for_one_line_are_disclosed():
+    store = factstore.FactStore([year("KO-FY2023", "InterestExpense", "1527000000"), year("VZ-FY2023", "InterestExpenseNonoperating", "5524000000")], FILINGS)
+    out = asked("Which had higher interest expense in fiscal 2023, Coca-Cola or Verizon?", store)
+    assert "higher" in out.text and any("different tags" in a for a in out.assumptions)
 
 
 # --- values ---

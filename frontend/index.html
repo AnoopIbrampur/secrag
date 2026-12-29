@@ -441,6 +441,7 @@ const REASONS = {
 // What the reader can rely on. The words carry the meaning; colour only repeats it.
 const STATES = {
   verified: ["good", "\u2713", "Verified figures", "Read from the figures the company tagged in its own filing. No language model wrote a number here."],
+  interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means, so check the reading below."],
   text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
   ambiguous: ["", "?", "More than one reading", null],
   insufficient: ["bad", "\u2715", "Not enough evidence", null],
@@ -581,6 +582,15 @@ function factTable(facts) {
       el("dl", { class: "about" }, about, notes.length ? [el("dt", {}, "Worth knowing"), notes] : null)));
 }
 
+function reading(data) {
+  const r = data.reading;
+  if (!r || !r.metrics.length || data.verification === "ambiguous") return null;
+  return el("p", { class: "note" }, el("b", {}, "Read as: "),
+    r.calculated ? r.calculated : r.metrics.map(m => m.name).join("; "),
+    r.read_by === "model" ? " (interpreted by a language model). " : ". ",
+    r.calculated || r.metrics.length > 1 ? "" : r.metrics[0].definition);
+}
+
 function shareButton() {
   const b = el("button", { type: "button", class: "quiet" }, "Copy link to this question");
   b.addEventListener("click", async () => {
@@ -598,11 +608,12 @@ function render(data) {
     : data.status === "answered" ? "Answer"
     : data.status === "needs_clarification" ? "Needs more detail" : "No answer given";
   const text = extractive ? "No language model is configured, showing passages only."
-    : fromFacts && data.verification !== "verified" ? data.answer
+    : fromFacts && data.status !== "answered" ? data.answer
     : claims.length ? claims.map(c => [c.text, " ", c.citations.map(marker), " "]) : data.answer;
   const head = el("div", { class: "answer" },
     stateOf(data) || el("p", { class: "kicker" }, title),
     el("p", { class: "a" }, text),
+    reading(data),
     factTable(data.facts || []),
     !extractive && REASONS[data.reason] && !PLAIN.has(data.reason) ? el("p", { class: "note" }, el("b", {}, "Why: "), REASONS[data.reason]) : null,
     claims.some(c => (c.notes || []).includes("column_unverified"))

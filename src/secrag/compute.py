@@ -41,6 +41,7 @@ class FactOut(BaseModel):
     row_label: str
     filing_id: str
     url: str
+    caveat: str = ""            # how this differs from the usual measure of that name
     notes: list[str] = Field(default_factory=list)
 
 
@@ -112,22 +113,22 @@ def _its(name: str) -> str:
 
 
 def _article(name: str) -> str:
-    return "" if name in ("free cash flow", "working capital") or " as a percentage of " in name else \
+    return "a " if name.startswith("difference") else "" if name in ("free cash flow", "working capital") or " as a percentage of " in name else \
         "an " if name[0] in "aeiou" else "a "
 
 
 # --- reading ---
 
 def _read(store: FactStore, metric: Metric, ticker: str, year: int,
-          allowed: list[str] | None) -> tuple[Fact | None, Fact | None, list[str], str]:
-    """(fact, restated value, notes, why there is none)"""
+          allowed: list[str] | None) -> tuple[Fact | None, Fact | None, str, str]:
+    """(fact, restated value, caveat, why there is none)"""
     if store.filing_for(ticker, year, allowed) is None:
-        return None, None, [], "no indexed filing reports that year"
+        return None, None, "", "no indexed filing reports that year"
     fits = []
     for concept in metric.concepts:
         found = store.lookup(ticker, concept, year, metric.instant, allowed)
         if found.conflict:
-            return None, None, [], "the filing tags two different figures for it"
+            return None, None, "", "the filing tags two different figures for it"
         if found.fact and found.fact.unit == metric.unit:
             fits.append(found)
     if fits:
@@ -139,18 +140,23 @@ def _read(store: FactStore, metric: Metric, ticker: str, year: int,
             if first is None:
                 given = "; ".join(f'"{f.fact.label or f.fact.concept.split(":")[1]}" '
                                   f"{show(f.fact.value, f.fact.unit, f.fact.scale, f.fact.displayed)}" for f in fits)
-                return None, None, [], f"the filing gives different figures that fit the name ({given})"
-        return first.fact, first.restated, [], ""
-    for concept, note in metric.near:
+                return None, None, "", f"the filing gives different figures that fit the name ({given})"
+        return first.fact, first.restated, "", ""
+    why = "the company does not report a whole-company figure under this name"
+    for concept, note, usable in metric.near:
         found = store.lookup(ticker, concept, year, metric.instant, allowed)
         if found.fact and found.fact.unit == metric.unit:
-            return found.fact, found.restated, [note], ""
-    return None, None, [], "the company does not report a whole-company figure under this name"
+            if usable:
+                return found.fact, found.restated, note, ""
+            shown = show(found.fact.value, found.fact.unit, found.fact.scale, found.fact.displayed)
+            why += f'. The nearest line is "{found.fact.label or concept.split(":")[1]}", {shown}, which is not the same: {note[0].lower()}{note[1:].rstrip(".")}'
+            break
+    return None, None, "", why
 
 
 class _Reader:
-    def __init__(self, store: FactStore, allowed: list[str] | None):
-        self.store, self.allowed = store, allowed
+    def __init__(self, store: FactStore, allowed: list[str] | None, added_year: int | None = None):
+        self.store, self.allowed, self.added_year = store, allowed, added_year
         self.facts: dict[str, FactOut] = {}
         self.missing: list[Missing] = []
         self.names = {f["ticker"]: f["company"] for f in store.filings.values()}
@@ -159,7 +165,10 @@ class _Reader:
         return short_name(ticker, self.names.get(ticker, ticker))
 
     def get(self, metric: Metric, ticker: str, year: int) -> FactOut | None:
-        fact, restated, notes, why = _read(self.store, metric, ticker, year, self.allowed)
+        fact, restated, caveat, why = _read(self.store, metric, ticker, year, self.allowed)
+        if fact is None and year == self.added_year:  # not in the filing asked about, so use that year's own
+            fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
+        notes: list[str] = []
         if fact is None:
             self.missing.append(Missing(ticker=ticker, company=self.company(ticker), fiscal_year=year,
                                         name=metric.name, why=why))
@@ -177,7 +186,7 @@ class _Reader:
                       definition=metric.definition, concept=fact.concept, standard=fact.standard, fiscal_year=year,
                       period_start=fact.start, period_end=fact.end, unit=fact.unit, value=str(fact.value),
                       display=show(fact.value, fact.unit, fact.scale, fact.displayed), printed=fact.displayed,
-                      row_label=fact.label, filing_id=fact.filing_id, url=self.store.url(fact), notes=notes)
+                      row_label=fact.label, filing_id=fact.filing_id, url=self.store.url(fact), caveat=caveat, notes=notes)
         self.facts.setdefault(out.id + metric.key, out)
         return out
 
@@ -185,7 +194,25 @@ class _Reader:
 def sentence(f: FactOut) -> str:
     when = f"at the end of fiscal {f.fiscal_year} ({_date(f.period_end)})" if f.period_start is None \
         else f"in fiscal {f.fiscal_year} (year ended {_date(f.period_end)})"
-    return f"{f.company} reported {f.name} of {f.display} {when}."
+    return f"{f.company} reported {f.name} of {f.display} {when}{f' ({f.caveat})' if f.caveat else ''}."
+
+
+def _mixed(facts: list[FactOut]) -> str:
+    """How the sides of a comparison differ in what they measure, or ""."""
+    if len({bool(f.caveat) for f in facts}) > 1 or len({f.caveat for f in facts}) > 1:
+        return "differs"
+    return "tags" if len({f.concept for f in facts}) > 1 else ""
+
+
+def _apart(facts: list[FactOut]) -> tuple[str, list[str]]:
+    odd = [f for f in facts if f.caveat]
+    return ("No comparison is given, because the figures do not measure the same thing: "
+            + "; ".join(f"{f.company}, fiscal {f.fiscal_year}, is {f.caveat}" for f in odd) + ".", [f.id for f in facts])
+
+
+def _tag_note(facts: list[FactOut]) -> str:
+    used = "; ".join(f"{f.company} {f.fiscal_year}: {f.concept.split(':')[1]}" for f in facts)
+    return f"These figures carry different tags for the same line, so their definitions may differ slightly ({used})."
 
 
 # --- calculating ---
@@ -225,7 +252,7 @@ def _ratio(plan: Plan, a: FactOut, b: FactOut) -> Calculation | None:
 
 
 def run(plan: Plan, store: FactStore, allowed: list[str] | None = None) -> Outcome:
-    reader = _Reader(store, allowed)
+    reader = _Reader(store, allowed, plan.added_year)
     if plan.options:
         return _options(plan, reader)
     if plan.ratio:
@@ -243,12 +270,19 @@ def run(plan: Plan, store: FactStore, allowed: list[str] | None = None) -> Outco
         claims += [(sentence(f), [f.id]) for f in have]
         if len(have) < len(grid):
             continue
-        if plan.operation == "compare_companies":
-            for year in plan.years:
-                ends += _between(metric, [grid[t, year] for t in plan.tickers], year, claims, calculations)
-        if len(plan.years) > 1:
-            for ticker in plan.tickers:
-                _over_time(metric, [grid[ticker, y] for y in sorted(plan.years)], claims, calculations)
+        sets = [[grid[t, year] for t in plan.tickers] for year in plan.years] if plan.operation == "compare_companies" else []
+        spans = [[grid[t, y] for y in sorted(plan.years)] for t in plan.tickers] if len(plan.years) > 1 else []
+        for i, facts in enumerate([*sets, *spans]):
+            mixed = _mixed(facts)
+            if mixed == "differs":
+                claims.append(_apart(facts))
+                continue
+            if mixed:
+                ends.append(_tag_note(facts))
+            if i < len(sets):
+                ends += _between(metric, facts, facts[0].fiscal_year, claims, calculations)
+            else:
+                _over_time(metric, facts, claims, calculations)
     return _finish(plan, reader, claims, calculations, ends)
 
 
@@ -279,6 +313,8 @@ def _over_time(metric: Metric, facts: list[FactOut], claims, calculations) -> No
     gap, change = _gap(new, old), _change(old, new)
     calculations += [c for c in (gap, change) if c]
     share = f", or {change.display}," if change else ""
+    if change is None and new.unit != "pure":
+        span += ". No percentage is given, because one of the figures is zero or negative"
     claims.append((f"{_its(new.company)} figure {'rose' if after > before else 'fell'} by {gap.display}{share} {span}.",
                    [old.id, new.id]))
 

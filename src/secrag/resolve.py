@@ -31,7 +31,7 @@ class Metric:
     unit: str
     definition: str
     concepts: tuple[str, ...]
-    near: tuple = ()                 # (concept, what is different about it)
+    near: tuple = ()                 # (concept, what is different about it, may it be used with that caveat)
     see_also: tuple[str, ...] = ()
     statement: str = "income"        # the primary statement that prints it, if any does
 
@@ -56,11 +56,13 @@ class Plan:
     lowest: bool = False             # rank from the bottom
     options: list[Metric] = field(default_factory=list)   # the wording fits all of these
     read_by: str = "rules"           # rules | label | model
+    assumed: list[str] = field(default_factory=list)
+    added_year: int | None = None    # the year before, needed to work out a change
 
 
 @dataclass
 class Unresolved:
-    reason: str                      # not_numeric | part_of_company | unknown_metric
+    reason: str                      # not_numeric | part_of_company | unknown_metric | unsupported | wrong_kind
     detail: str = ""
 
 
@@ -71,7 +73,7 @@ def catalogue() -> dict:
     data = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8"))
     metrics = {m["key"]: Metric(m["key"], m["name"], m["period"] == "instant", m["unit"], m["definition"],
                                 tuple(f"us-gaap:{c}" for c in m["concepts"]),
-                                tuple((f"us-gaap:{c}", why) for c, why in m["near"].items()),
+                                tuple((f"us-gaap:{c}", n["note"], n["use"]) for c, n in m["near"].items()),
                                 tuple(m["see_also"]), m["statement"]) for m in data["metrics"]}
     ratios = {r["key"]: Ratio(r["key"], r["name"], r["a"], r["b"], r["op"]) for r in data["derived"]}
     phrases: dict[tuple[str, ...], tuple[str, ...]] = {}
@@ -103,27 +105,43 @@ def words(text: str) -> tuple[str, ...]:
     return tuple(_singular(w) for w in re.findall(r"[a-z]+|\d[\d.,]*", text) if w not in _JOINING)
 
 
-# Words that ask, compare or describe the document, and say nothing about which line is meant.
+# Words that ask or describe the document, and change nothing about which figure is meant.
 _ASKING = frozenset(words("""
     what was were are did do does how much many which company whose who whom give given show tell me us please
     figure figures number numbers amount amounts value values total totals overall consolidated altogether
     report reported reports reporting disclose disclosed record recorded recognize recognized recognise recognised
     post posted state stated list book booked have had has having hold held carry carried make made earn earned
-    generate generated bring brought incur incurred pay paid spend spent owe owed show showed shown see saw stand stood
-    compare compared comparing comparison versus vs between than against relative respectively both each two either or
-    higher lower larger smaller greater bigger more less most least highest lowest largest smallest biggest fewer
-    rise rose risen fall fell fallen increase increased decrease decreased grow grew grown growth decline declined
-    change changed move moved go went up down drop dropped shrink shrank improve improved worsen worsened
-    difference differ gap rate percent percentage year years yearly annual annually fiscal financial calendar period periods
-    end ended ending close start beginning during over across since until through throughout time then now latest recent current
+    generate generated bring brought incur incurred show showed shown see saw stand stood
+    between than against relative respectively both each two either or
+    year years yearly annual annually fiscal financial calendar period periods
+    end ended ending close start beginning during over since until through throughout time then now latest recent
     statement line item level size provide providing identify specific same corresponding following
-    dollar dollars usd million billion thousand unit term terms per common
+    dollar dollars usd million billion thousand unit term terms outstanding
     be been being would could can will if there where when any all of them these those one ones
-    amounted come came add added sum stack stacked look looked like well say said according filing filings form exactly
+    amounted come came look looked like well say said according filing filings form exactly
     their own whether also so did first second later earlier previous prior next last exact precise answer question
     firm firms business businesses corporation group inc corp co plc entity
     regarding concerning including indicate represent span spanning conclusion conclude they list listed itself
     """)) - {"income"}
+# Words that ask for something to be worked out. They count as explained only when the plan does it.
+_CHANGING = frozenset(words("""rise rose risen rising fall fell fallen falling increase increased increasing decrease decreased
+    decreasing grow grew grown growing growth decline declined declining change changed changing drop dropped shrink shrank shrunk
+    improve improved worsen worsened"""))
+_DIRECTION = frozenset(words("up down go went gone move moved"))
+_COMPARING = frozenset(words("""compare compared comparing comparison versus vs higher lower larger smaller greater bigger more less
+    fewer difference differ gap"""))
+_EXTREME = frozenset(words("most least highest lowest largest smallest biggest greatest fewest"))
+_SHARE = frozenset(words("percent percentage"))
+_WORKED_OUT = _CHANGING | _DIRECTION | _COMPARING | _EXTREME | _SHARE
+_COUNTING = re.compile(r"\bhow many (?:\w+ )?(?:years?|times|companies|quarters?|months?|days)\b", re.I)
+_SUMMING = re.compile(r"\b(?:combined|cumulative(?:ly)?|sum|together|aggregate|across|in all|added)\b", re.I)
+_DIFFERENCE = re.compile(r"\bdifference between\b", re.I)
+# A question put to the model must ask for an amount in so many words. "What did it credit for ..." does not.
+_AMOUNT = re.compile(
+    r"\bhow (?:much|many|large|big|high|low|sizable)\b|\bwh(?:at|ich)(?:'s| is| was| were| are)\b|\bat what\b|"
+    r"\bwhat (?:\w+[ -]){0,4}(?:amount|figure|total|value|balance|rate|percentage|share|charge|cost|expense|dividend|sum|price|earnings)\b|"
+    r"\bwhat did\b.*\b(?:earn|make|record|report|pay|spend|cost|owe|take|bring|generate|post|expense|carry|hold|borrow|book|total|"
+    r"put|return|come to|add up)\b", re.I)
 _PART = re.compile(
     r"\b(?:segments?|divisions?|business units?|quarter(?:s|ly)?|Q[1-4]|three months|six months|nine months|half[- ]year|"
     r"monthly|discontinued|adjusted|non-GAAP|organic|constant[- ]currency|pro forma|guidance|forecasts?|"
@@ -153,7 +171,7 @@ def match_phrases(tokens: tuple[str, ...]) -> tuple[list[tuple[str, ...]], list[
                 taken.append((i, i + size, target))
     taken.sort()
     covered = {i for start, end, _ in taken for i in range(start, end)}
-    left = [t for i, t in enumerate(tokens) if i not in covered and t not in _ASKING]
+    left = [t for i, t in enumerate(tokens) if i not in covered and t not in _ASKING]  # may hold _WORKED_OUT words
     found: list[tuple[str, ...]] = []
     for _, _, target in taken:
         if target not in found:
@@ -250,8 +268,12 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     known = catalogue()
 
     found, left = match_phrases(words(text))
+    work = {t for t in left if t in _WORKED_OUT}
+    left = [t for t in left if t not in work or t in _DIRECTION and len(years) < 2]
+    if _COUNTING.search(question) or _SUMMING.search(question) and len(years) * len(scope.tickers) * len(found or "1") > 1:
+        return Unresolved("unsupported", "a count or a sum")
     if found and not left:
-        return _with(out, found, question, known)
+        return _checked(_with(out, found, question, known), question, work)
 
     if not asks_for_amount(question):
         return Unresolved("not_numeric")
@@ -261,9 +283,9 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
         for label, concepts in own_lines(store, filings).items():
             if len(concepts) == 1 and target and tuple(w for w in label if w not in _ASKING) == target:
                 out.metrics, out.read_by = [_own_metric(store, next(iter(concepts)))], "label"
-                return out
+                return _checked(out, question, work)
 
-    if chooser is None:
+    if chooser is None or not _AMOUNT.search(question):
         return Unresolved("unknown_metric", " ".join(left))
     choice = _choose(question, chooser)
     if choice is None or choice.covers == "none of these" or not choice.metrics:
@@ -278,8 +300,50 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
         if any(k in known["ratios"] for k in keys):
             return Unresolved("unknown_metric", " ".join(left))
         out.options = [known["metrics"][k] for k in keys]
+        return _checked(out, question, work)
+    return _checked(_with(out, [(k,) for k in keys], question, known), question, work)
+
+
+_PER_SHARE = re.compile(r"\b(?:per|each|a)[- ](?:(?:diluted|basic|common|ordinary)[- ])*share\b|\bEPS\b", re.I)
+_HOW_MANY = re.compile(r"\bhow many\b", re.I)
+_HOW_MANY_UNITS = re.compile(r"\bhow many (?:(?!of\b)[\w-]+ ){0,4}(?:shares?|dollars|millions|billions|stock)\b", re.I)
+_KIND = {"USD": "money", "USD/shares": "per_share", "shares": "shares", "pure": "percent"}
+
+
+def _checked(out: Plan | Unresolved, question: str, work: set[str]) -> Plan | Unresolved:
+    """The plan must do what the question asks, whoever read it: the right kind of amount, and every
+    change, comparison, extreme or percentage worked out rather than dropped."""
+    if isinstance(out, Unresolved):
         return out
-    return _with(out, [(k,) for k in keys], question, known)
+    metrics = out.options or out.metrics
+    one_company, one_year = len(out.tickers) == 1, len(out.years) == 1
+    changing = work & _CHANGING
+    if changing and not one_company:
+        return Unresolved("unsupported", "changes compared between companies")
+    if changing and one_year:
+        if out.options or any(m.instant for m in metrics):
+            # the change in the balance and the line in the cash flow statement are different figures
+            return Unresolved("unsupported", "the change in a balance within one year")
+        out.added_year = out.years[0] - 1
+        out.years, out.operation = [out.added_year, out.years[0]], "compare_years"
+        out.assumed.append(f"Compared with the year before, fiscal {out.added_year}.")
+    if work & (_COMPARING | _EXTREME) and one_company and len(out.years) == 1:
+        if not (_DIFFERENCE.search(question) and len(out.metrics) == 2 and not out.ratio
+                and out.metrics[0].unit == out.metrics[1].unit):
+            return Unresolved("unsupported", "a comparison without two sides")
+        a, b = out.metrics
+        out.ratio = Ratio(f"{a.key}-{b.key}", f"difference between {a.name} and {b.name}", a.key, b.key, "-")
+    if work & _SHARE and not changing and not out.ratio and any(m.unit != "pure" for m in metrics):
+        return Unresolved("unsupported", "a percentage of something not named")
+    kinds = fit.asked_kinds(question)
+    if _PER_SHARE.search(question):  # also when it opens with "what total ..."
+        kinds = {"per_share"}
+    elif _HOW_MANY.search(question) and not _HOW_MANY_UNITS.search(question):
+        return Unresolved("wrong_kind", "asks for a count of something else")
+    given = {"percent" if out.ratio.op == "/" else "money"} if out.ratio else {_KIND.get(m.unit, "other") for m in metrics}
+    if kinds is not None and not given & kinds and not (out.ratio and out.ratio.op == "x"):
+        return Unresolved("wrong_kind", f"asks for {' or '.join(sorted(kinds))}")
+    return out
 
 
 def _with(out: Plan, found: list[tuple[str, ...]], question: str, known: dict) -> Plan | Unresolved:

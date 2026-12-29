@@ -61,8 +61,9 @@ class AnswerResult(BaseModel):
     reason: str | None = None
     answer: str = ""
     mode: Literal["facts", "generated", "extractive"] | None = None
-    # verified: figures read from tagged facts. text_supported: stated in a cited passage.
-    verification: Literal["verified", "text_supported", "ambiguous", "insufficient"] | None = None
+    # verified: figures read from tagged facts. interpreted: the same, but a model decided which metric the
+    # wording means. text_supported: stated in a cited passage.
+    verification: Literal["verified", "interpreted", "text_supported", "ambiguous", "insufficient"] | None = None
     claims: list[grounding.Claim] = Field(default_factory=list)
     rejected_claims: list[grounding.RejectedClaim] = Field(default_factory=list)
     sources: list[SourceOut] = Field(default_factory=list)
@@ -193,7 +194,8 @@ def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever) -> dict
                               verification="verified") for text, ids in outcome.claims]
     status, reason = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
                       "insufficient": ("abstained", "missing_facts")}[outcome.verification]
-    return {"status": status, "reason": reason, "mode": "facts", "verification": outcome.verification, "answer": outcome.text,
+    label = "interpreted" if outcome.verification == "verified" and plan.read_by == "model" else outcome.verification
+    return {"status": status, "reason": reason, "mode": "facts", "verification": label, "answer": outcome.text,
             "claims": claims, "facts": outcome.facts, "calculations": outcome.calculations,
             "missing": outcome.missing, "sources": sources}
 
@@ -259,7 +261,7 @@ def answer(question: str, retriever, *, k: int | None = None,
             t = time.perf_counter()
             outcome = compute.run(plan, facts, scope.filing_ids)
             base["reading"] = _reading(plan)
-            base["assumptions"] += outcome.assumptions
+            base["assumptions"] += plan.assumed + outcome.assumptions
             fields = _from_facts(plan, outcome, retriever)
             latency["facts_ms"] = round((time.perf_counter() - t) * 1000, 1)
             return done(**fields)
