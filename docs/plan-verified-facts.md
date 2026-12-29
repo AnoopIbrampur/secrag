@@ -15,18 +15,19 @@ Questions about text still use passage search, and their answers are labelled as
 |---|---|---|---|
 | 1 | Baseline: failures by cause, hashes, latency | Every wrong v2/v3 answer has a cause; old results untouched | done |
 | 2 | Normalized fact store | Built from filings only; each fact has company, concept, period, unit, scope, sign, precision and a link to its cell; damage and staleness detected | done |
-| 3 | Question to metric | No unexplained word is ignored; two readings give an ambiguity; unknown wording is never guessed by rule | done, under review |
-| 4 | Comparisons and calculations | Same metric on every side; no conclusion with a missing side; every figure traces to a fact id | done, under review |
+| 3 | Question to metric | No unexplained word is ignored; two readings give an ambiguity; unknown wording is never guessed by rule | done; checked on development data only |
+| 4 | Comparisons and calculations | Same metric on every side; no conclusion with a missing side; every figure traces to a fact id | done; checked on development data only |
 | 5 | Regression tests for the known mistakes | NVIDIA cash, Walmart suppliers, Verizon segment, wrong year, missing side, sign, duplicates, revisions | done |
-| 6 | Frozen protocol | Questions, scoring, primary metric, exclusions, threshold and baselines committed before any run | next |
-| 7 | New locked test: new companies, questions not worded by the author of the resolver | Three systems, same questions; each run once; raw answers kept | |
-| 8 | FinanceBench public sample | Eligibility decided from filing type and tags alone; full funnel published | |
-| 9 | Live answer flow with evidence view | Ask, see verified figures, open the exact cell; ambiguous, refused and failed states | |
-| 10 | Operations | Docker smoke, concurrency, corrupt index, malformed model reply, security review | |
-| 11 | Written results | Case study and README report the locked result, good or bad | |
-| 12 | Human review | Reviewer packet ready; review itself is pending until a person does it | |
+| 6 | Frozen protocol | Questions, scoring, primary metric, exclusions, threshold and baselines committed before any run | drafted and rehearsed, [not frozen](test-protocol-v4.md); waits for the 33 filings |
+| 7 | New locked test: new companies, questions not worded by the author of the resolver | Three systems, same questions; each run once; raw answers kept | not run; waits for the filings |
+| 8 | FinanceBench public sample | Eligibility decided from filing type and tags alone; full funnel published | not run; eligible filings not downloaded |
+| 9 | Live answer flow with evidence view | Ask, see verified figures, open the exact cell; ambiguous, refused and failed states | done; public only after the branch is merged |
+| 10 | Operations | Docker smoke, concurrency, corrupt index, malformed model reply, security review | done; [runbook](runbook.md) |
+| 11 | Written results | Case study and README report the locked result, good or bad | [case study](verified-figures.md) written without a locked result |
+| 12 | Human review | Reviewer packet ready; review itself is pending until a person does it | packet tool ready (`eval/heldout/packet.py`); no person has reviewed anything |
 
 **Targets for the locked test, not promises:** under 5% wrong among answered supported numeric questions,
 with at least 80% answered.
 
-**Needs the owner's approval:** merging to `main`, publishing a backend, anything that costs money.
+**Needs the owner's approval:** the contact address to send to the SEC when downloading filings, merging to `main`,
+publishing a backend, anything that costs money.
