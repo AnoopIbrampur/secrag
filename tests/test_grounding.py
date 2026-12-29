@@ -154,6 +154,14 @@ def test_dates_sections_and_markers_are_not_quantities():
     assert nums[0].negative
 
 
+@pytest.mark.parametrize("day", ["Jan 28, 2024", "Jan. 28, 2024", "January 28, 2024", "Sept 28, 2024"])
+def test_a_short_month_name_is_still_a_date(day):
+    """NVIDIA heads its columns "Jan 28, 2024"; the 28 was once rejected as an unsupported figure."""
+    text = f"Stock-based compensation was $3,549 million in the year ended {day}."
+    assert [str(n.value) for n in grounding.parse_numbers(text)] == ["3549"]
+    assert [str(n.value) for n in grounding.parse_numbers("Dec 500 million, Janus 28")] == ["500", "28"]
+
+
 REAL_SHAPES = """Year ended December 31, (in millions, except per share data and ratios)
 | 2025 | 2024 | Change
 Net interest income | 95,443 | 92,583 | 3

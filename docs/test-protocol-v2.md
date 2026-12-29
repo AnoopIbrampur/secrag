@@ -8,6 +8,9 @@ answered. v2 is a new locked set: [how it was built](../eval/bench/RUBRIC.md).
   period words removed from the question. A comparison gets five passages from each filing it needs.
 - **Same for both:** filings, passages, question scope, prompt, claim checks, `qwen3.5:9b`, temperature 0,
   seed 0, 12,288-token context.
+- **One fix, applied to both:** the claim check read the day in a date such as "Jan 28, 2024" as an
+  unsupported figure and rejected a correct answer. Found on a v1 question before v2 was run. So
+  "previous" is the published system with this fix. It changes no published v1 score.
 - **Runs:** once each. A question that fails with a provider error may be retried once and is reported.
   Nothing is changed after results are seen.
 
