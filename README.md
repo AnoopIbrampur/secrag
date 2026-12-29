@@ -50,9 +50,9 @@ questions. Without it, 5 of 28, and the model gave a wrong answer (16) more ofte
 **A third test measured one added check, and the gain is narrow.** The check refuses an answer whose figures do
 not fit the question. On 140 new questions it stopped 9 of 26 answers scored wrong and lost 1 of 106 right ones,
 a net effect of 5.7% of questions (95% interval 1.4% to 10.0%), which met the rule set in advance. All 9 were
-incomplete, such as one company's figure missing from a comparison. None gave a false figure, so **the check does
-not catch a wrong figure from a similar row**. Two of the 9 did name the right company; had those counted as
-right, the check would not have passed ([results](docs/results-v3.md)).
+missing a figure, usually one company's in a comparison, and one of them also named the wrong company. **It caught
+no wrong figure taken from a similar row.** Two of the 9 did name the right company; had those counted as right,
+the check would not have passed ([results](docs/results-v3.md)).
 
 ## How it works
 
@@ -187,7 +187,8 @@ and rate-limited, and question text is not logged by default.
 - The claim check proves a figure is in the cited passage, not that it is the figure asked for.
 - Small groups: 24 year comparisons and 6 questions with no stated year.
 - Questions follow templates or were drafted by a model, so real users will ask messier ones.
-- Rounded answers count as wrong below three significant digits, for both systems.
+- In the first two tests, rounded answers count as wrong below three significant digits, for both systems. The
+  third accepts two.
 - An answer takes about 15 to 40 seconds on an Apple M4 laptop. Comparisons are the slow ones, because the model
   reads twice as many passages.
 - **Not reliable for questions across many companies.** A question gets at most 15 passages, about one per company for
