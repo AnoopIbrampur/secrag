@@ -1,5 +1,5 @@
 {
-  "note": "After the locked run was scored, a language model (Claude) read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.",
+  "note": "After the locked run was scored, a language model read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.",
   "read": {"previous": 82, "final": 112},
   "corrections": [
     {"id": "test-v2-cmpy-021", "system": "final", "correct": false, "why": "Both figures are given but tied to the wrong fiscal years. The previous system gave nearly the same answer and was marked wrong."},

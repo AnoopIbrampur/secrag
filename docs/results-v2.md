@@ -37,7 +37,7 @@ The new search fixed 42 questions and broke 3 (exact McNemar p = 8.7e-10). Provi
 
 ## Checking the scorer
 
-After the locked run was scored, a language model (Claude) read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.
+After the locked run was scored, a language model read all 194 answers the two systems gave to answerable questions, next to the reference figures. It was not blind to which system wrote them, and no person has reviewed this. The locked score is not changed; docs/results-v2.md shows both.
 
 It disagreed with the scorer on 7 of 194. The scorer's mistakes favoured the new system, so the corrected gain is smaller:
 
