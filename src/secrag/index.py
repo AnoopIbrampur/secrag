@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import sys
 
-import chromadb
-
 from . import config, embed
 from .chunk import Chunk, chunk_all
 
 
-def _client() -> chromadb.ClientAPI:
+def _client():
+    import chromadb  # only for this first version of search; see requirements-eval.txt
+
     config.CHROMA_DIR.mkdir(parents=True, exist_ok=True)
     return chromadb.PersistentClient(path=str(config.CHROMA_DIR))
 
