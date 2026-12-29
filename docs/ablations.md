@@ -130,6 +130,35 @@ answers the question. Scoring a passage by its best single row or sentence will 
 - No list of finance synonyms is written by hand: whoever wrote it would have read the questions.
 - v2 is run once, after everything is fixed, against the shipped system.
 
+### Round 3 results
+Run once, 2026-12-28, on 175 questions. Reproduce with `python -m eval.bench.round3`.
+
+"All evidence" is the share of questions where every needed passage was given to the model.
+
+| step | configuration, k=5 | passages | all evidence | against the shipped search (95% CI) | kept |
+|---|---|---|---|---|---|
+| A | shipped search | 5.0 | 0.583 | | |
+| B | shipped search, k per filing | 6.1 | 0.623 | +0.040 [+0.011, +0.069] | yes |
+| C1 | rows and sentences | 5.0 | 0.297 | -0.286 [-0.371, -0.206] | no |
+| C2 | C1 + whole passage | 5.0 | 0.474 | -0.109 [-0.177, -0.046] | no |
+| C3 | C2 + BM25 | 5.0 | 0.583 | +0.000 [-0.074, +0.074] | no |
+| **D** | **rows and sentences, focused question** | 5.0 | **0.794** | +0.211 [+0.131, +0.291] | **yes** |
+| D | C2 with a focused question for the units | 5.0 | 0.749 | +0.166 [+0.109, +0.223] | no |
+| **D + B** | **D, k per filing** | 6.1 | **0.851** | +0.269 [+0.189, +0.349] | **yes** |
+
+- **The hypothesis was half right.** Small units alone were much worse. The question names the company and
+  the year, a row does not, so the match was driven by words that no row contains. With those words
+  removed, small units gave the largest gain since the company and year header.
+- **Every kind of question gained:** figures 0.69 to 0.78, two years 0.36 to 0.91, two companies 0.25 to
+  0.92, prose 0.57 to 0.91. Questions with no year stayed at 0.78 (n=9).
+- **It is not only the extra passages.** With ten passages the old search reached 0.691, below the new one with five.
+- D + B over D alone is +0.057 [+0.029, +0.091].
+- 9 questions that the old search got are now missed, against 56 gained.
+- Round 2 rejected focused questions for whole passages. That stands: it is the combination that works.
+
+These are development numbers, chosen from 8 configurations on questions that had been read. The
+[locked test](test-protocol-v2.md) decides.
+
 ## What this does not show
 - **That the new parser is needed for retrieval.** The original parser with the filter and a focused
   query reaches 0.607, and the shipped configuration's lead over it is +0.033 [-0.131, +0.197]. The
