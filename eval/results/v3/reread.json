@@ -1,0 +1,40 @@
+{
+ "note": "A language model re-read the 10 answers the checks refused and the 17 wrong ones they let through, against the cited passages. It also wrote the checks. It disagreed with the scorer once. The 105 answers scored right in both columns were not re-read. A mistake there would move the counts of right and wrong answers, but not the net effect, which depends only on the 10 refused answers.",
+ "corrections": [
+  {
+   "id": "test-v3-cmpc-003",
+   "correct": true,
+   "why": "Both figures and the conclusion are right."
+  }
+ ],
+ "refused": {
+  "says one of the figures is missing": [
+   "test-v3-cmpc-016",
+   "test-v3-cmpc-027",
+   "test-v3-cmpc-049",
+   "test-v3-cmpy-041"
+  ],
+  "says one of the figures is missing, and still names the wrong company": [
+   "test-v3-cmpc-033"
+  ],
+  "leaves a figure out without saying so": [
+   "test-v3-cmpc-035",
+   "test-v3-cmpy-019"
+  ],
+  "names the right company but leaves out a figure it was asked for": [
+   "test-v3-cmpc-009",
+   "test-v3-cmpc-017"
+  ],
+  "is right: it cites a parent-only statement that shows the same figure as the group's": [
+   "test-v3-cmpy-007"
+  ]
+ },
+ "borderline": [
+  "test-v3-cmpc-009",
+  "test-v3-cmpc-017"
+ ],
+ "dropped_by_claim_check": [
+  "test-v3-cmpc-017",
+  "test-v3-cmpy-019"
+ ]
+}

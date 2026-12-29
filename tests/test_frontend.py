@@ -211,3 +211,30 @@ def test_a_search_result_opens_on_the_row_that_was_asked_about():
     assert plain[-1]["lines"][0].startswith("| 2026 | 2025")
     assert plain[-1]["lines"][-2:] == ["…", "Total current liabilities | 7 | 6"]
     assert node(MATCHING, ["Nothing to see here.", "Which banks?"]) is None
+
+
+LEFT_OUT = r"""
+const el = (tag, attrs, ...kids) => kids.flat(Infinity).filter(k => k != null).join("");
+const rejected = JSON.parse(require("fs").readFileSync(0, "utf8"));
+console.log(JSON.stringify(leftOut(rejected).filter(Boolean)));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize("name", PAGES)
+def test_a_refusal_shows_found_figures_but_never_an_unsupported_comparison(name):
+    page = PAGES[name].read_text()
+    start = page.index("function leftOut(")
+    source = page[start:page.index("\n}\n", start) + 3]
+    rejected = [{"reason": "does_not_answer", "text": "Verizon had $19,048 million in cash."},
+                {"reason": "incomplete_basis", "text": "Verizon reported the higher amount."},
+                {"reason": "unsupported_number", "text": "UnitedHealth had $1 million."}]
+
+    def shown(claims):
+        run = subprocess.run(["node", "-e", source + LEFT_OUT], input=json.dumps(claims), capture_output=True,
+                             text=True, check=True, timeout=30)
+        return json.loads(run.stdout)
+
+    assert shown(rejected) == ["Closest thing found: Verizon had $19,048 million in cash.",
+                               "Left out 1 statement(s) that could not be matched to the passages."]
+    assert shown(rejected[1:2]) == []

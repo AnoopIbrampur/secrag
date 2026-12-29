@@ -28,7 +28,7 @@ from secrag import retrieve, scope as scope_mod, store  # noqa: E402
 BENCH_ROOT = ROOT / "eval" / "bench"
 BENCH_DIR = BENCH_ROOT / "v1"
 RESULTS_DIR = ROOT / "eval" / "results"
-BENCHES = ("v1", "v2")
+BENCHES = ("v1", "v2", "v3")
 _DEPTH = 20  # enough chunks to fill the character budget
 
 

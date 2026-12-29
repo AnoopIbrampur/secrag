@@ -33,10 +33,12 @@ import json
 import math
 import re
 import sys
+from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -48,6 +50,17 @@ from secrag import config, grounding, scope as scope_mod, store  # noqa: E402
 
 DEFAULT_JUDGE = "gemini-2.5-flash"
 COMPARISONS = ("compare_years", "compare_companies")
+
+
+@dataclass(frozen=True)
+class Rules:
+    """How answers are scored. v1 and v2 keep the rules they were published with."""
+    min_digits: int = 3          # digits a rounded figure needs: $1.35 billion for $1,354 million
+    period_dates: bool = False   # read "as of January 28, 2024" as the filer's fiscal 2023
+
+
+PUBLISHED = Rules()
+V3 = Rules(min_digits=2, period_dates=True)  # fixes mistakes found by re-reading the v2 answers
 
 
 def plain(text: str) -> str:
@@ -85,8 +98,8 @@ def _in_gold_terms(n, unit: str) -> tuple[Decimal, Decimal] | None:
     return n.value * scale, step * scale
 
 
-def _equals(n, value: Decimal, unit: str) -> bool:
-    """At the printed precision, or a correct rounding to 3+ significant digits."""
+def _equals(n, value: Decimal, unit: str, min_digits: int = 3) -> bool:
+    """At the printed precision, or a correct rounding to `min_digits`+ significant digits."""
     got = _in_gold_terms(n, unit)
     if got is None:
         return False
@@ -95,7 +108,7 @@ def _equals(n, value: Decimal, unit: str) -> bool:
     if number == target:
         return True
     digits = len(str(n.value).replace(".", "").lstrip("0"))
-    return digits >= 3 and (target / step).quantize(Decimal(1), ROUND_HALF_UP) * step == number
+    return digits >= min_digits and (target / step).quantize(Decimal(1), ROUND_HALF_UP) * step == number
 
 
 def _company_of(text: str, n) -> str | None:
@@ -111,12 +124,15 @@ def _company_of(text: str, n) -> str | None:
     return before[-1] if before else None
 
 
-def check_value(answer: str, gold: dict) -> str:
+def check_value(answer: str, gold: dict, rules: Rules = PUBLISHED) -> str:
     """"ok", or why this gold value does not count as given."""
     text = plain(answer)
+    if rules.period_dates and gold.get("period_end"):
+        filer = SimpleNamespace(meta={"period_end": gold["period_end"], "fiscal_year": gold["fiscal_year"]})
+        text = grounding._relabel_dates(text, [filer])
     nums = amounts(text)
     value, unit = Decimal(gold["value"]), gold.get("unit", "USD")
-    hits = [n for n in nums if _equals(n, value, unit)]
+    hits = [n for n in nums if _equals(n, value, unit, rules.min_digits)]
     if not hits:
         shifted = any(_equals(n, value.scaleb(shift), unit)
                       for n in nums for shift in (-9, -6, -3, 3, 6, 9))
@@ -341,7 +357,8 @@ def citation_counts(record: dict) -> dict:
 
 # --- one row ---
 
-def score_row(row: dict, record: dict, chunks: dict, verdicts: dict, facts=facts_for) -> dict:
+def score_row(row: dict, record: dict, chunks: dict, verdicts: dict, facts=facts_for,
+              rules: Rules = PUBLISHED) -> dict:
     """`verdicts` maps kind -> True/False for this answer, when judged."""
     kind, expected = row["type"], row["expected"]
     out: dict = {"id": row["id"], "type": kind, "error": None, "correct": None,
@@ -385,7 +402,7 @@ def score_row(row: dict, record: dict, chunks: dict, verdicts: dict, facts=facts
         out["correct"] = out["judged"]
     else:
         golds = row["gold_values"]
-        results = [check_value(answer, g) for g in golds]
+        results = [check_value(answer, g, rules) for g in golds]
         out["correct"] = all(r == "ok" for r in results)
         out["diagnoses"] = [r for r in results if r != "ok"]
         if not out["correct"]:
@@ -518,7 +535,7 @@ def summarize(rows: list[dict], scored: dict, records: dict,
 
 
 def score(rows: list[dict], records: dict, chunks: dict, verdicts: dict,
-          facts=facts_for, exclude_prose: bool | None = None) -> dict:
+          facts=facts_for, exclude_prose: bool | None = None, rules: Rules = PUBLISHED) -> dict:
     """`verdicts` maps id -> {kind: bool}. `exclude_prose` is decided from this run
     when not given; a comparison must give both runs the same value."""
     scored, skipped, present = {}, {}, []
@@ -530,7 +547,8 @@ def score(rows: list[dict], records: dict, chunks: dict, verdicts: dict,
             skipped[row["id"]] = "question changed since the run"
         else:
             present.append(row)
-            scored[row["id"]] = score_row(row, record, chunks, verdicts.get(row["id"], {}), facts)
+            scored[row["id"]] = score_row(row, record, chunks, verdicts.get(row["id"], {}), facts,
+                                          rules)
     for row in present:
         if scored[row["id"]]["correct"] is None:
             skipped[row["id"]] = "not judged"
@@ -611,7 +629,8 @@ def main(argv: list[str] | None = None) -> None:
     verdicts = judge.verdicts_by_row(items, cache)
 
     def scored(name, exclude=None):
-        return score(rows, runs[name][1], lookups[name], verdicts[name], exclude_prose=exclude)
+        return score(rows, runs[name][1], lookups[name], verdicts[name], exclude_prose=exclude,
+                     rules=V3 if args.bench == "v3" else PUBLISHED)
 
     pending_prose = prose_pending([scored(name) for name in runs])
     results = {}

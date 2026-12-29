@@ -83,3 +83,23 @@ needs questions nobody has tuned on. v1, both splits, is now development data.
   only: with no independent judge available, prose answers are not scored.
 - **Not read.** The generator prints counts, not questions. An early draft with another seed printed
   some gold values in error messages, so the seed was changed before freezing.
+
+# Version 3: a locked set for the answer-fit checks
+
+Built by `build_v3.py` for [test protocol 3](../../docs/test-protocol-v3.md). It measures one thing: what
+`fit.py` changes when it is switched on.
+
+- **Same corpus and evidence rules** as v1 and v2, so the companies are not new.
+- **New facts.** No (company, line item) pair or evidence row is shared with v1 or v2, and most line items
+  were never asked about.
+- **140 questions:** 50 company comparisons, 45 year comparisons, 45 single figures. Weighted to
+  comparisons because most wrong answers in v2 were comparisons. No prose, refusal or no-year questions:
+  the checks can only turn an answer into a refusal.
+- **Exact names.** Each question names its line item exactly, so the limit on repeating row labels does not
+  apply. This makes search easier, so v3's overall accuracy must not be compared with v1 or v2.
+- **Left out:** flows that are often negative, where "higher" can be read two ways, and names whose figure
+  depends on the reader's definition (net income, equity, capital spending).
+- **Wording.** The local model rewords each template without seeing the checks. A script keeps a rewording
+  only if the item, companies, years and dates survive and the scope reads the same. `drafted_by` says which.
+- **Not read** by whoever wrote the checks until the answers were scored. The generator prints counts.
+- **Used once**, on 2026-12-29. It is now development data.

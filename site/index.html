@@ -190,7 +190,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
   <section id="numbers" aria-labelledby="numbers-h" hidden>
     <h2 id="numbers-h">Results</h2>
-    <p class="sub">An earlier version of the system compared with the current one.</p>
+    <p class="sub">The previous search compared with the new one.</p>
     <ul class="boxes stats" id="stats"></ul>
     <p class="statnote" id="statnote"></p>
     <div class="toplinks">
@@ -538,7 +538,7 @@ function evidence(full, first, paint, isHit, label) {
 /* ---------- recorded answers ---------- */
 
 // the recorded message for these already says why
-const PLAIN = new Set(["not_found_in_sources", "no_sources", "empty_question", "question_too_long"]);
+const PLAIN = new Set(["not_found_in_sources", "does_not_answer", "no_sources", "empty_question", "question_too_long"]);
 const REASONS = {
   company_not_in_corpus: "The question is about a company whose filing is not in the collection.",
   period_not_in_corpus: "The question asks about a fiscal year that the indexed filings do not cover.",
@@ -546,6 +546,7 @@ const REASONS = {
   ambiguous_period: "The question does not say which period is meant.",
   not_found_in_sources: "The passages it retrieved did not contain the answer.",
   answer_not_supported: "A draft answer was written, but none of its statements could be matched to the cited passages, so it was withheld.",
+  does_not_answer: "The passages support a statement, but not the figure the question asks for.",
   malformed_model_output: "The model's reply could not be read.",
   no_sources: "No indexed passage matched the question.",
 };
@@ -582,6 +583,16 @@ function answerText(x, jump) {
   });
 }
 
+// statements that failed a check: untraceable ones are counted, figures about something else are shown.
+// A comparison made from incomplete figures (incomplete_basis) may be false, so it is not repeated
+function leftOut(rejected) {
+  const close = rejected.filter(c => c.reason === "does_not_answer");
+  const lost = rejected.filter(c => c.reason !== "does_not_answer" && c.reason !== "incomplete_basis").length;
+  return [
+    close.length ? el("p", { class: "note" }, el("b", {}, "Closest thing found: "), close.map(c => c.text).join(" ")) : null,
+    lost ? el("p", { class: "note" }, `Left out ${lost} statement(s) that could not be matched to the passages.`) : null];
+}
+
 function showExample(x) {
   const ident = n => `src-${x.id}-${n}`;
   const jump = n => {
@@ -601,8 +612,7 @@ function showExample(x) {
     x.claims.some(c => c.notes.includes("column_unverified"))
       ? el("p", { class: "note" }, "The automatic check found the figure but could not confirm which table column it came from.") : null,
     x.assumptions.length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), x.assumptions.join(" ")) : null,
-    x.rejected_claims.length
-      ? el("p", { class: "note" }, `Left out ${x.rejected_claims.length} statement(s) that could not be matched to the passages.`) : null,
+    leftOut(x.rejected_claims),
     x.note ? el("p", { class: x.kind === "failure" ? "note bad" : "note" },
       x.kind === "failure" ? el("b", {}, "What went wrong: ") : null, x.note) : null);
 
@@ -651,14 +661,15 @@ async function loadResults() {
   const side = (value, label) => el("div", {}, el("b", { class: "num" }, percent(value)), el("span", {}, label));
   $("#stats").replaceChildren(...data.metrics.map(m => el("li", { class: "box" },
     el("p", {}, m.label),
-    el("div", { class: "pair" }, side(m.baseline.value, data.bench === "v2" ? "previous version" : "first version"), el("i", {}, "→"), side(m.final.value, "current")),
+    el("div", { class: "pair" }, side(m.baseline.value, data.bench === "v2" ? "previous version" : "first version"), el("i", {}, "→"), side(m.final.value, data.bench === "v2" ? "new search" : "current")),
     el("p", { class: "was" }, m.baseline.n === m.final.n ? `n = ${m.final.n} questions`
       : `n = ${m.baseline.n} first, ${m.final.n} current`))));
   $("#statnote").textContent = data.bench === "v2"
-    ? "Second locked test: 166 new questions, run once on the version published 26 December 2026 and on the current one. " +
+    ? "Second locked test: 166 new questions, run once on the version published 26 December 2026 and on the new search. " +
       "It has far more comparisons than the first test, where the first version handled 35% correctly and the 26 December version 67%, so the two tests cannot be compared directly. " +
       "A later re-read of every answer corrected 7 scoring mistakes, which makes it 52% to 77% handled correctly instead of 50% to 79%. " +
-      "Answers to written-text questions were not graded."
+      "Answers to written-text questions were not graded. " +
+      "A check added since then refuses incomplete answers. It had its own test and is not part of these numbers."
     : data.split === "test" ? "Locked test questions, run once after the setup was fixed."
     : "Development questions. They were also used to choose the setup, so expect these numbers to be optimistic. The locked test questions are not included.";
   $("#numbers").hidden = false;

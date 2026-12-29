@@ -259,3 +259,20 @@ def test_the_model_gets_every_passage_the_search_returns():
 def test_each_system_has_its_own_search():
     assert run_answers.PRESET_OF == {"baseline": "baseline", "previous": "dense_filter",
                                      "final": "units"}
+
+
+def test_v3_rules_accept_a_correct_rounding_and_the_filers_own_dates():
+    gold = {"value": "1354000000", "unit": "USD", "ticker": "JNJ", "fiscal_year": 2025}
+    rounded = "Johnson & Johnson's expense was $1.4 billion in fiscal 2025."
+    assert sa.check_value(rounded, gold) == "missing"  # v1 and v2 as published
+    assert sa.check_value(rounded, gold, sa.V3) == "ok"
+    assert sa.check_value(rounded.replace("1.4", "1.5"), gold, sa.V3) == "missing"
+    assert sa.check_value(rounded.replace("1.4", "1"), gold, sa.V3) == "missing"
+
+    gold = {"value": "1044000000", "unit": "USD", "ticker": "HD", "fiscal_year": 2023,
+            "period_end": "2024-01-28"}
+    dated = "Home Depot's equity as of January 28, 2024 was $1,044 million."
+    assert sa.check_value(dated, gold) == "tied_to_wrong_year"
+    assert sa.check_value(dated, gold, sa.V3) == "ok"
+    assert sa.check_value(dated.replace("January 28, 2024", "fiscal 2024"), gold,
+                                     sa.V3) == "tied_to_wrong_year"

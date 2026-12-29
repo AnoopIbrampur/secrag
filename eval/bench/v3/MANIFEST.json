@@ -1,0 +1,39 @@
+{
+  "corpus_manifest_sha256": "2137b08958a71def2e0d4ff7a25aadad4c6561577073182e5761ca1cb4d4fd2f",
+  "frozen": "2026-12-28",
+  "seed": 20270103,
+  "splits": {
+    "test": {
+      "by_company": {
+        "AAPL": 14,
+        "AMZN": 14,
+        "CAT": 14,
+        "DIS": 14,
+        "HD": 14,
+        "JNJ": 14,
+        "JPM": 9,
+        "KO": 14,
+        "MSFT": 14,
+        "NVDA": 14,
+        "UNH": 14,
+        "VZ": 14,
+        "WMT": 15,
+        "XOM": 12
+      },
+      "by_tag": {
+        "near_miss": 38,
+        "offset_fiscal_year": 41,
+        "table": 139
+      },
+      "by_type": {
+        "compare_companies": 50,
+        "compare_years": 45,
+        "numeric": 45
+      },
+      "file": "test.jsonl",
+      "rows": 140,
+      "sha256": "6d2d193813f489c2c47597a7c5726d63b879fa79e2ee1e99b7df53532daa0599"
+    }
+  },
+  "version": "v3"
+}

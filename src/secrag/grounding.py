@@ -15,7 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from pydantic import BaseModel, Field
 
-from . import scope as scope_mod
+from . import fit, scope as scope_mod
 
 
 class Claim(BaseModel):
@@ -41,6 +41,7 @@ class ValidationReport(BaseModel):
     accepted: list[Claim] = Field(default_factory=list)
     rejected: list[RejectedClaim] = Field(default_factory=list)
     checks: list[Check] = Field(default_factory=list)
+    figures: list = Field(default_factory=list, exclude=True)  # fit.Figure, accepted claims only
 
 
 # --- numbers ---
@@ -499,9 +500,55 @@ def _has_year(source: _Source, year: int) -> bool:
             or any(n.year == year for n in source.nums))
 
 
+def _around(source: _Source, row: int) -> tuple[str, str]:
+    """(column headings, title lines) printed above a table row."""
+    top = source.headers.get(row)
+    if top is None:
+        return "", ""
+    end = top + 1
+    while end < row and "|" in source.lines[end] and not parse_numbers(source.lines[end]):
+        end += 1
+    start = top
+    while start > 0 and "|" in source.lines[start - 1] and not parse_numbers(source.lines[start - 1]):
+        start -= 1
+    title = []
+    for line in reversed(source.lines[max(0, start - 3):start]):
+        if "|" in line:
+            break
+        title.append(line)
+    return "\n".join(source.lines[start:end]), "\n".join(title)
+
+
+def _figure(index: int, text: str, n: Num, year: int | None, found: list) -> fit.Figure:
+    """What the cited passages say about one figure of a claim."""
+    labels, contexts = set(), []
+    for source, sn, _ in found:
+        if sn.row is None:
+            contexts.append(fit.contexts(sn.sentence, "", "", source.meta))
+            continue
+        label = _cells(source.lines[sn.row])[0]
+        labels.add(label)
+        contexts.append(fit.contexts(label, *_around(source, sn.row), source.meta))
+    near = text[max(0, n.start - 60):n.end + 30]
+    small = n.scale is None and n.value < 1000 and not n.percent
+    if n.percent or n.bps:
+        kind = "percent"
+    elif small and (re.search(r"\bper[- ](?:\w+[- ]){0,2}share\b|\bEPS\b", near, re.I)
+                    or any(re.search(r"\bper[- ](?:\w+[- ]){0,2}share\b|\bEPS\b", x, re.I) for x in labels)):
+        kind = "per_share"
+    elif n.shares and not any(sn.money for _, sn, _ in found):
+        kind = "shares"
+    else:
+        kind = "money"
+    # Another cited passage may give the same figure for the whole company and year.
+    context = set.intersection(*contexts) if contexts else set()
+    return fit.Figure(index, kind, year, {s.ticker for s, _, _ in found}, labels, context, not found)
+
+
 def _check_claim(index: int, text: str, cited: list[_Source], checks: list[Check],
-                 asked: list[int], suspects: set[int]):
-    """Returns (notes, None) on success or (None, (reason, detail))."""
+                 asked: list[int], suspects: set[int], figures: list | None = None):
+    """Returns (notes, None) on success or (None, (reason, detail)).
+    `figures` collects a fit.Figure for every figure of a claim that passes."""
     notes: set[str] = set()
 
     companies = scope_mod.find_corpus_companies(
@@ -597,6 +644,8 @@ def _check_claim(index: int, text: str, cited: list[_Source], checks: list[Check
 
     for note in sorted(notes - {"calculated"}):
         checks.append(Check(claim=index, check=note))
+    if figures is not None:
+        figures += [_figure(index, text, n, year, found) for n, year, found in records]
     return sorted(notes), None
 
 
@@ -628,7 +677,8 @@ def validate(claims, sources: list[dict], scope=None) -> ValidationReport:
         if not valid:
             reject("invalid_citation", f"no source numbered {cited}")
             continue
-        notes, failure = _check_claim(i, text, [loaded[n] for n in valid], report.checks, asked, suspects)
+        notes, failure = _check_claim(i, text, [loaded[n] for n in valid], report.checks, asked,
+                                      suspects, report.figures)
         if failure:
             reject(*failure)
         else:
