@@ -5,3 +5,4 @@
 2026-12-26T19:34:44+00:00 commit=3f5a6f376a9fd1a28ca1a6cfd7662e8aa559ccf1-dirty judge
 2026-12-26T19:36:04+00:00 commit=3f5a6f376a9fd1a28ca1a6cfd7662e8aa559ccf1-dirty score_answers
 2026-12-28 commit=484dc95 v1 test questions and saved results read directly, outside read_benchmark, to find out why search misses evidence; from here on v1 test is development data
+2026-12-29T03:40:05+00:00 commit=70ce5060031a340b25cb00f2652be8b537a5a67f answers system=final preset=units ids=None limit=None
