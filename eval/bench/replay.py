@@ -25,7 +25,7 @@ BENCH = ROOT / "eval" / "bench"
 DEVELOPMENT = {"v2/answers_test_final": "v2/test", "v2/answers_test_previous": "v2/test",
                "round3/answers_dev_final": "v1/dev", "answers_dev_final": "v1/dev"}
 HELD_OUT = {"round4/answers_test_final": "v1/test"}
-QUESTIONS = DEVELOPMENT | HELD_OUT | {"answers_test_final": "v1/test"}
+QUESTIONS = DEVELOPMENT | HELD_OUT | {"answers_test_final": "v1/test", "v3/answers_test_final": "v3/test"}
 
 
 @dataclass

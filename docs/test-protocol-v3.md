@@ -27,10 +27,21 @@ Decided on answerable, non-prose questions, with a paired 95% bootstrap interval
    must be above zero.
 2. **Limit on harm:** right answers lost are at most 3% of questions.
 
-Both must hold, or the step is not shipped and the result is reported anyway. A system that refuses at
+Both must hold (`decide()` in `eval/bench/report_v3.py`), or the step is not shipped and the result is
+reported anyway. A system that refuses at
 random fails the first, and one that refuses everything fails the second.
 
 Also reported: each check alone, results by question type, and refusals of unanswerable questions.
+
+**The questions.** 140: 50 comparing two companies, 45 comparing two years and 45 single figures. None uses a
+(company, line item) pair from v1 or v2, and most line items are new. The rules and the question templates
+have the same author, so the local model rewords each question without seeing the rules, and a script checks
+that the company, year and item survive. Generator: `eval/bench/build_v3.py`.
+
+**Scoring.** The scorer mistakes found by re-reading v2 are fixed for this test: a correct rounding to two
+digits counts ($1.4 billion for $1,354 million), and "as of January 28, 2024" is read as that filer's fiscal
+2023. Both steps use these rules. Published v1 and v2 scores keep theirs. Every answer the checks refuse is
+then re-read, and corrections are listed next to the result, which keeps the original score.
 
 ## Limits known in advance
 - A model wrote the rules and the questions. No person has reviewed either.
