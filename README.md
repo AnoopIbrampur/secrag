@@ -140,7 +140,7 @@ written answer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt          # add requirements-eval.txt for the tests and charts
 cp .env.example .env
 export PYTHONPATH=src
 python -m secrag.corpus sync                 # downloads 42 filings from the SEC, checks their hashes
