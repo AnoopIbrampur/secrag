@@ -575,7 +575,7 @@ function factTable(facts) {
   // explicit roles: the stacked phone layout would otherwise drop the table semantics
   const row = f => el("tr", { role: "row" },
     el("th", { scope: "row", role: "rowheader" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
-    el("td", { role: "cell" }, f.name, el("span", { class: "sec" }, f.period_start ? `${day(f.period_start)} to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
+    el("td", { role: "cell" }, f.name, el("span", { class: "sec" }, f.period_start ? `Year to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
     el("td", { class: "value", role: "cell" }, f.display),
     el("td", { role: "cell" }, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
       el("span", { class: "sec" }, link(f.url, "Open this cell on SEC.gov \u2197") || "")));
