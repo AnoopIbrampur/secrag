@@ -1,12 +1,16 @@
-# Retrieval ablations (dev split only)
+# Retrieval ablations
 
-**Shipped: dense retrieval over chunks with a company/year/section header, inside a company/year filing
-filter.** All evidence reached the top 5 on 39 of 61 questions, against 15 of 61 for the original
-system (0.639 vs 0.246, +0.393 [+0.262, +0.525]), at the same latency (11.9 vs 13.2 ms median).
+**Shipped since round 3: passages ranked by their best row or sentence, with the company and period removed
+from the question, and five passages from each filing it needs.** On the second
+[locked test](results-v2.md) every needed passage reached the model on 81% of 150 questions, against 47%
+for the search shipped after round 2.
 
-These are development numbers from 18 configurations, so they are optimistic. On the locked split, run
-once, the same two systems scored 0.553 against 0.228 (n=114, +0.325 [+0.228, +0.430]). New chunks are longer than the original ones, so the comparison was also made at an
-equal 6,000 characters of context: evidence recall 0.713 against 0.262.
+Rounds 1 and 2 below used the 61 answerable development questions of benchmark v1. They shipped dense
+retrieval over chunks with a company/year/section header, inside a company/year filing filter: all evidence
+in the top 5 on 39 of 61, against 15 for the original system (0.639 vs 0.246, +0.393 [+0.262, +0.525]). On the
+first locked split the same two systems scored 0.553 against 0.228 (n=114, +0.325 [+0.228, +0.430]). New chunks
+are longer than the original ones, so the comparison was also made at an equal 6,000 characters of context:
+evidence recall 0.713 against 0.262.
 
 Labels: figures come from the filings' XBRL tags. Prose questions were drafted by a language model
 and checked by a second, separate model pass that answered them blind. No human has reviewed them yet.
@@ -133,6 +137,10 @@ answers the question. Scoring a passage by its best single row or sentence will 
 ### Round 3 results
 Run once, 2026-12-28, on 175 questions. Reproduce with `python -m eval.bench.round3`.
 
+Round 2 said there would be no third round on the development split. This round broke that rule on purpose: once
+the first locked test had been run, every v1 question was development data, and more tuning on them could only
+be judged on new questions. That is what the second locked set is for.
+
 "All evidence" is the share of questions where every needed passage was given to the model.
 
 | step | configuration, k=5 | passages | all evidence | against the shipped search (95% CI) | kept |
@@ -168,17 +176,17 @@ The plan was to choose the number of passages by answers. Only five was tested w
 of computing time, so five stays.
 
 These are development numbers, chosen from 8 configurations on questions that had been read. The
-[locked test](test-protocol-v2.md) decides.
+[second locked test](results-v2.md) confirmed them: 0.813 against 0.473.
 
-## What this does not show
+## What rounds 1 and 2 do not show
 - **That the new parser is needed for retrieval.** The original parser with the filter and a focused
   query reaches 0.607, and the shipped configuration's lead over it is +0.033 [-0.131, +0.197]. The
   parser's benefit to answers (labelled table rows) has to be shown by the answer evaluation.
 - **That BM25 fusion is useless.** 61 questions cannot settle a difference this small.
 - Anything firm about comparisons (n=12) or questions with no stated year (n=3).
 
-## Remaining misses
-22 of 61 questions still lack some evidence in the top 5. In 11 of them at least one needed passage is
+## Misses after round 2
+These led to round 3. 22 of 61 questions still lack some evidence in the top 5. In 11 of them at least one needed passage is
 outside the top 20. Typical: statement totals such as JPMorgan's total liabilities or dividends paid,
 one side of a two-company comparison, and prose details buried in long sections.
 
