@@ -12,7 +12,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
-from . import config, fit, grounding, llm, scope as scope_mod
+from . import bind, compute, config, fit, grounding, llm, resolve, scope as scope_mod
+from .factstore import FactStore
 
 MAX_QUESTION_CHARS = 1000
 # A conclusion drawn from incomplete figures may be false, so it is not shown with a refusal.
@@ -59,10 +60,16 @@ class AnswerResult(BaseModel):
     status: Literal["answered", "abstained", "needs_clarification"]
     reason: str | None = None
     answer: str = ""
-    mode: Literal["generated", "extractive"] | None = None
+    mode: Literal["facts", "generated", "extractive"] | None = None
+    # verified: figures read from tagged facts. text_supported: stated in a cited passage.
+    verification: Literal["verified", "text_supported", "ambiguous", "insufficient"] | None = None
     claims: list[grounding.Claim] = Field(default_factory=list)
     rejected_claims: list[grounding.RejectedClaim] = Field(default_factory=list)
     sources: list[SourceOut] = Field(default_factory=list)
+    facts: list[compute.FactOut] = Field(default_factory=list)
+    calculations: list[compute.Calculation] = Field(default_factory=list)
+    missing: list[compute.Missing] = Field(default_factory=list)
+    reading: dict | None = None      # how a numeric question was understood
     scope: dict = Field(default_factory=dict)
     assumptions: list[str] = Field(default_factory=list)
     retrieval: dict = Field(default_factory=dict)
@@ -140,6 +147,63 @@ def _evidence(text: str, question: str) -> str:
     return found if terms(found) & terms(question) else text.strip()[:400]
 
 
+def _default_chooser(system: str, user: str, schema: type[BaseModel]):
+    return llm.generate_with_meta(system, user, max_tokens=80, temperature=0.0, schema=schema)
+
+
+# --- answers from tagged facts ---
+
+def _printed_in(retriever, facts: list[compute.FactOut]) -> tuple[list[SourceOut], dict[str, int]]:
+    """The indexed passages that print these figures, and fact id -> passage number."""
+    index = getattr(retriever, "index", None)
+    sources: list[SourceOut] = []
+    numbers: dict[str, int] = {}
+    if index is None:
+        return sources, numbers
+    wanted: dict[str, list[compute.FactOut]] = {}
+    for f in facts:
+        wanted.setdefault(f.filing_id, []).append(f)
+    lines: dict[str, tuple[int, str]] = {}
+    for row, meta in enumerate(index.metadata):
+        for f in wanted.get(meta["filing_id"], ()):
+            if f.id in lines or f.printed not in index.texts[row]:
+                continue
+            for i, line in enumerate(index.texts[row].split("\n")):
+                if "|" in line and f.row_label and f.row_label[:60] in line and re.search(
+                        rf"(?<![\d,.]){re.escape(f.printed)}(?![\d,]|\.\d)", line):
+                    head = next((h for h in reversed(index.texts[row].split("\n")[:i]) if re.search(r"\b20\d\d\b", h)), "")
+                    lines[f.id] = (row, f"{head.strip()}\n{line.strip()}".strip())
+                    break
+    for f in facts:
+        if f.id not in lines:
+            continue
+        row, excerpt = lines[f.id]
+        same = next((s for s in sources if s.id == index.ids[row]), None)
+        if same is None:
+            same = SourceOut(n=len(sources) + 1, id=index.ids[row], text=index.texts[row],
+                             metadata=dict(index.metadata[row]), score=1.0, excerpt=excerpt)
+            sources.append(same)
+        numbers[f.id] = same.n
+    return sources, numbers
+
+
+def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever) -> dict:
+    sources, numbers = _printed_in(retriever, outcome.facts)
+    claims = [grounding.Claim(text=text, facts=ids, citations=list(dict.fromkeys(numbers[i] for i in ids if i in numbers)),
+                              verification="verified") for text, ids in outcome.claims]
+    status, reason = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
+                      "insufficient": ("abstained", "missing_facts")}[outcome.verification]
+    return {"status": status, "reason": reason, "mode": "facts", "verification": outcome.verification, "answer": outcome.text,
+            "claims": claims, "facts": outcome.facts, "calculations": outcome.calculations,
+            "missing": outcome.missing, "sources": sources}
+
+
+def _reading(plan: resolve.Plan) -> dict:
+    return {"metrics": [{"key": m.key, "name": m.name, "definition": m.definition} for m in plan.options or plan.metrics],
+            "calculated": plan.ratio.name if plan.ratio else None, "operation": plan.operation,
+            "tickers": plan.tickers, "years": plan.years, "read_by": plan.read_by}
+
+
 def _states_a_figure(text: str) -> bool:
     """Whether a claim only reports a figure, and so is safe to show next to a refusal."""
     return bool(re.search(r"\d", _PERIOD.sub("", text))) and not _CONCLUDES.search(text)
@@ -147,9 +211,11 @@ def _states_a_figure(text: str) -> bool:
 
 def answer(question: str, retriever, *, k: int | None = None,
            forced_ticker: str | None = None, generator=None,
-           fit_checks=fit.CHECKS) -> AnswerResult:
+           fit_checks=fit.CHECKS, facts: FactStore | None = None, chooser=None) -> AnswerResult:
     """`generator(system, user, schema)` returns JSON text, or (text, meta).
-    `fit_checks` names the checks that an answer fits its question; () turns them off."""
+    `fit_checks` names the checks that an answer fits its question; () turns them off.
+    With `facts`, questions about reported figures are answered from tagged facts, and `chooser` (called like
+    `generator`) picks the metric when the wording leaves it open. Without, passages alone are used."""
     started = time.perf_counter()
     latency: dict[str, float] = {}
     base: dict = {"request_id": uuid.uuid4().hex}
@@ -172,6 +238,24 @@ def answer(question: str, retriever, *, k: int | None = None,
     if scope.decision != "ok":
         status = "needs_clarification" if scope.decision == "clarify" else "abstained"
         return done(status=status, reason=scope.reason, answer=scope.message)
+
+    if facts is not None:
+        t = time.perf_counter()
+        if chooser is None and generator is None and llm.provider() != "none":
+            chooser = _default_chooser
+        try:
+            plan = resolve.plan(question, scope, facts, chooser)
+        except llm.ProviderError:
+            plan = resolve.Unresolved("unknown_metric", "the model did not answer")
+        latency["resolve_ms"] = round((time.perf_counter() - t) * 1000, 1)
+        if isinstance(plan, resolve.Plan):
+            t = time.perf_counter()
+            outcome = compute.run(plan, facts, scope.filing_ids)
+            base["reading"] = _reading(plan)
+            base["assumptions"] += outcome.assumptions
+            fields = _from_facts(plan, outcome, retriever)
+            latency["facts_ms"] = round((time.perf_counter() - t) * 1000, 1)
+            return done(**fields)
 
     k = k or config.TOP_K
     t = time.perf_counter()
@@ -245,9 +329,16 @@ def answer(question: str, retriever, *, k: int | None = None,
                        "No statement could be verified against the cited filings.",
                        rejected_claims=report.rejected)
 
+    names = {s.metadata.get("ticker"): s.metadata.get("company") for s in sources}
     problem = fit.check(question, scope, [c.text for c in report.accepted], report.figures,
-                        fit_checks, {s.metadata.get("ticker"): s.metadata.get("company") for s in sources}
-                        ) if fit_checks else None
+                        fit_checks, names) if fit_checks else None
+    if facts is not None:
+        bound = bind.bind(facts, report.figures)
+        for claim in report.accepted:
+            claim.verification = "text_supported"
+        if not problem and (mismatch := bind.check(question, scope, bound, names)):
+            problem = ("different_measures", mismatch)
+        base["verification"] = "insufficient" if problem else "text_supported"
     if problem:
         unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, detail=problem[1],
                                          reason="does_not_answer" if _states_a_figure(c.text) else "incomplete_basis")

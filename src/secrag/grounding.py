@@ -22,6 +22,8 @@ class Claim(BaseModel):
     text: str
     citations: list[int] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    verification: str = ""      # verified | text_supported; "" when facts are not in use
+    facts: list[str] = Field(default_factory=list)      # ids of the tagged cells behind it
 
 
 class RejectedClaim(BaseModel):
@@ -542,7 +544,11 @@ def _figure(index: int, text: str, n: Num, year: int | None, found: list) -> fit
         kind = "money"
     # Another cited passage may give the same figure for the whole company and year.
     context = set.intersection(*contexts) if contexts else set()
-    return fit.Figure(index, kind, year, {s.ticker for s, _, _ in found}, labels, context, not found)
+    unit = n.scale or Decimal(1)
+    if found and not n.percent and all(how == "unit_unverified" for _, _, how in found):
+        unit = found[0][1].scale or unit  # written without its unit: the passage's unit applies
+    return fit.Figure(index, kind, year, {s.ticker for s, _, _ in found}, labels, context, not found, n.value,
+                      n.places, unit, {s.meta.get("filing_id") for s, _, _ in found})
 
 
 def _check_claim(index: int, text: str, cited: list[_Source], checks: list[Check],

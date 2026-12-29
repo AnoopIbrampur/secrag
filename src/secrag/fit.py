@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 CHECKS = ("admits_missing", "wrong_context", "wrong_kind", "incomplete")
 
@@ -27,6 +28,10 @@ class Figure:
     labels: set[str] = field(default_factory=set)      # table row labels; empty for prose
     context: set[str] = field(default_factory=set)     # quarter | discontinued | parent_only
     calculated: bool = False                           # worked out from cited figures, not printed
+    value: Decimal | None = None                       # as written, without its unit
+    places: int = 0                                    # decimals as written
+    unit: Decimal | None = None                        # what one written unit is worth: 1000000 for millions
+    filings: set[str] = field(default_factory=set)     # filings of the cited passages that print it
 
 
 # --- what the question asks for ---
