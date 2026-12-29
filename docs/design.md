@@ -36,6 +36,13 @@ source (scale and rounding aware) or is simple arithmetic on numbers that do; ye
 the claim match the cited filings. Claims that fail are removed from the answer and returned in
 `rejected_claims` with a reason. No surviving claim -> abstain, `answer_not_supported`.
 
+## Does it answer the question (`fit.py`), deterministic
+The surviving claims are true but may be about something else. When the question asks for an amount, their
+figures must be the right kind (dollars, dollars per share, a share count or a percentage), cover the whole
+company and year, and include every company and year asked about. Otherwise -> abstain,
+`does_not_answer`, and the claims move to `rejected_claims`. Questions for an explanation are left alone.
+Close definitions of the same line pass.
+
 This proves that a figure appears in the cited passage. It does not prove that the sentence means
 what the passage means. That is measured separately as faithfulness.
 

@@ -399,7 +399,7 @@ function evidence(full, first, paint, isHit, label) {
 // evidence:end
 
 // the recorded message for these already says why
-const PLAIN = new Set(["not_found_in_sources", "no_sources", "empty_question", "question_too_long"]);
+const PLAIN = new Set(["not_found_in_sources", "does_not_answer", "no_sources", "empty_question", "question_too_long"]);
 const REASONS = {
   company_not_in_corpus: "The question is about a company whose filing is not in the collection.",
   period_not_in_corpus: "The question asks about a fiscal year that the indexed filings do not cover.",
@@ -407,6 +407,7 @@ const REASONS = {
   ambiguous_period: "The question does not say which period is meant.",
   not_found_in_sources: "The retrieved passages do not contain the answer.",
   answer_not_supported: "A draft answer was written, but none of its statements could be matched to the cited passages, so it was withheld.",
+  does_not_answer: "The passages support a statement, but not the figure the question asks for.",
   malformed_model_output: "The model's reply could not be read.",
   no_sources: "No indexed passage matched the question.",
   empty_question: "The question is empty.",
@@ -504,6 +505,15 @@ function marker(n) {
   return b;
 }
 
+// statements that failed a check: untraceable ones are counted, ones about something else are shown
+function leftOut(rejected) {
+  const close = rejected.filter(c => c.reason === "does_not_answer");
+  const lost = rejected.length - close.length;
+  return [
+    close.length ? el("p", { class: "note" }, el("b", {}, "Closest thing found: "), close.map(c => c.text).join(" ")) : null,
+    lost ? el("p", { class: "note" }, `Left out ${lost} statement(s) that could not be matched to the passages.`) : null];
+}
+
 function render(data) {
   const claims = data.claims || [];
   const extractive = data.mode === "extractive";
@@ -519,8 +529,7 @@ function render(data) {
     claims.some(c => (c.notes || []).includes("column_unverified"))
       ? el("p", { class: "note" }, "The automatic check found the figure but could not confirm which table column it came from.") : null,
     (data.assumptions || []).length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null,
-    (data.rejected_claims || []).length
-      ? el("p", { class: "note" }, `Left out ${data.rejected_claims.length} statement(s) that could not be matched to the passages.`) : null);
+    leftOut(data.rejected_claims || []));
   if (data.status === "needs_clarification" && data.reason === "ambiguous_company") {
     const options = [...$("#ticker").options].filter(o => o.value);
     head.append(el("div", { class: "choices", role: "group", "aria-label": "Choose a company" }, options.map(o => {
