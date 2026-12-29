@@ -1,0 +1,44 @@
+"""The second locked test's report, and the decision rule fixed before it ran."""
+
+import json
+
+import pytest
+
+from eval.bench import report_v2
+
+
+@pytest.mark.parametrize("low, diff, ships", [(0.01, 0.0, True), (0.01, 0.2, True),
+                                              (0.0, 0.2, False), (-0.1, 0.2, False), (0.1, -0.01, False)])
+def test_decision_follows_the_protocol(low, diff, ships):
+    assert report_v2.decide({"low": low}, {"diff": diff})[0] is ships
+
+
+def write(folder, before, after, sha=("x",) * 4):
+    """Runs over len(before) numeric rows plus one prose row and one refusal."""
+    ids = [f"q{i}" for i in range(len(before))]
+    for n, (preset, good) in enumerate((("dense_filter", before), ("units", after))):
+        questions = [{"id": i, "type": "numeric", "metrics": {"complete_sent": float(g), "passages_sent": 5}}
+                     for i, g in zip(ids, good)]
+        (folder / f"retrieval_test_{preset}.json").write_text(json.dumps(
+            {"benchmark_sha256": sha[n], "questions": questions}))
+    for n, (system, good) in enumerate((("previous", before), ("final", after))):
+        rows = [{"id": i, "type": "numeric", "correct": g, "abstained": not g, "error": None}
+                for i, g in zip(ids, good)]
+        rows += [{"id": "p", "type": "prose", "correct": None, "abstained": False, "error": None},
+                 {"id": "u", "type": "unanswerable", "correct": True, "abstained": True, "error": None}]
+        (folder / f"answers_test_{system}.score.json").write_text(json.dumps(
+            {"benchmark_sha256": sha[2 + n], "skipped": {}, "rows": rows, "header": {"model": "m"}}))
+
+
+def test_report_counts_fixed_and_broken_questions(tmp_path):
+    write(tmp_path, [True] + [False] * 9, [False] + [True] * 9)
+    text, outcome = report_v2.build(tmp_path)
+    assert (outcome["fixed"], outcome["broke"], outcome["ships"]) == (9, 1, True)
+    assert "new search ships" in text and "| 11 |" in text  # prose is left out of the answers
+    assert "refused (lower is better) | 0.900 | 0.100" in text  # the right refusal is not counted
+
+
+def test_report_refuses_runs_that_do_not_belong_together(tmp_path):
+    write(tmp_path, [True], [True], sha=("x", "x", "x", "y"))
+    with pytest.raises(SystemExit, match="different versions"):
+        report_v2.build(tmp_path)
