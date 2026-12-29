@@ -243,3 +243,19 @@ def test_resume_tolerates_a_torn_line_and_refuses_changed_settings(tmp_path):
     assert header == {"model": "a"} and records == {"x": {"id": "x", "error": None}}
     with pytest.raises(SystemExit, match="model"):
         run_answers.run([], "final", None, {"model": "b"}, path)
+
+
+def test_the_model_gets_every_passage_the_search_returns():
+    """A comparison is searched per filing, so it may return more than k."""
+    class PerFiling:
+        def search(self, question, scope, k):
+            return list(range(2 * k))
+
+    once = run_answers.Once(PerFiling())
+    assert len(once.search("q", None, 5)) == 10
+    assert len(once.hits) == 2 * run_answers.DEPTH
+
+
+def test_each_system_has_its_own_search():
+    assert run_answers.PRESET_OF == {"baseline": "baseline", "previous": "dense_filter",
+                                     "final": "units"}

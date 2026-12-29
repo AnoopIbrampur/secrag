@@ -1,7 +1,7 @@
-"""Pin the benchmark files in v1/MANIFEST.json, or check they still match it.
+"""Pin each benchmark version in its MANIFEST.json, or check the files still match it.
 
-    python eval/bench/freeze.py            # freeze (validates everything first)
-    python eval/bench/freeze.py --check    # CI: fail if anything differs
+    python eval/bench/freeze.py --version v2   # freeze (validates everything first)
+    python eval/bench/freeze.py --check        # CI: fail if any version differs
 
 Freezing needs the raw filings and extracted facts; --check needs neither.
 """
@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SPLITS = ("dev", "test")
+VERSIONS = {"v1": SPLITS, "v2": ("test",)}  # v2 is one more locked set, not a new dev set
 
 
 def sha256(path: Path) -> str:
@@ -28,7 +29,7 @@ def sha256(path: Path) -> str:
 def describe(directory: Path, corpus_manifest: Path) -> dict:
     """Everything the manifest records that can be recomputed from the files."""
     splits = {}
-    for split in SPLITS:
+    for split in VERSIONS.get(directory.name, SPLITS):
         path = directory / f"{split}.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
                 if line.strip()]
@@ -65,16 +66,21 @@ def check(directory: Path, corpus_manifest: Path) -> list[str]:
     problems = []
     if current["corpus_manifest_sha256"] != frozen["corpus_manifest_sha256"]:
         problems.append("corpus manifest differs from the frozen one")
-    for split in SPLITS:
-        for key, value in current["splits"][split].items():
+    for split, now in current["splits"].items():
+        for key, value in now.items():
             if frozen["splits"][split].get(key) != value:
                 problems.append(f"{split}: {key} differs from the frozen manifest")
     return problems
 
 
-def validation_problems() -> list[str]:
+def validation_problems(version: str) -> list[str]:
     for folder in (HERE, ROOT / "src"):
         sys.path.insert(0, str(folder))
+    if version == "v2":
+        import build_v2
+
+        build_v2.read_filings_in_parallel()
+        return build_v2.problems(build_v2.rows_of(HERE / "v2" / "test.jsonl"))
     import validate
 
     corpus = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
@@ -88,22 +94,26 @@ def validation_problems() -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare the files with the manifest")
+    parser.add_argument("--version", choices=VERSIONS, help="version to freeze; --check covers all")
     args = parser.parse_args(argv)
-    directory, corpus_manifest = HERE / "v1", ROOT / "corpus" / "manifest.json"
+    corpus_manifest = ROOT / "corpus" / "manifest.json"
     if args.check:
-        problems = check(directory, corpus_manifest)
+        problems = [f"{v}: {p}" for v in VERSIONS for p in check(HERE / v, corpus_manifest)]
     else:
-        problems = validation_problems()
+        version = args.version or parser.error("--version is needed to freeze")
+        problems = validation_problems(version)
         if not problems:
             import build
+            import build_v2
 
-            manifest = freeze(directory, corpus_manifest, build.SEED, date.today().isoformat())
+            seed = {"v1": build.SEED, "v2": build_v2.SEED}[version]
+            manifest = freeze(HERE / version, corpus_manifest, seed, date.today().isoformat())
             print(f"frozen {manifest['frozen']}: " + ", ".join(
-                f"{s}={manifest['splits'][s]['rows']}" for s in SPLITS))
+                f"{s}={info['rows']}" for s, info in manifest["splits"].items()))
     for problem in problems:
         print("FAIL", problem)
     if args.check and not problems:
-        print("benchmark matches its manifest")
+        print("every benchmark version matches its manifest")
     return 1 if problems else 0
 
 

@@ -13,6 +13,18 @@ any retrieval or model call.
 ## Retrieval (`retrieve.py`)
 `Retriever.search(question, scope, k) -> list[Hit]`; `Hit(id, text, metadata, score, ranks)`.
 
+The `units` preset, used by default:
+1. Keep only the filings the scope named.
+2. Remove the company, the period and mentions of the filing from the question (`scope.focus_query`).
+   The filter has settled them, and a table row contains none of them.
+3. Compare the question with every row and sentence (`units.py`). A row is embedded as its section title,
+   the heading above it and its label, without its figures.
+4. A passage scores as its best row or sentence. The model still receives whole passages, with their
+   column headings.
+5. Take `k` passages from each filing the question needs, in turns, so one company cannot crowd out the other.
+
+When the question matches no single filing there is nothing to remove, and whole passages are compared instead.
+
 ## Generation
 The model gets numbered sources inside delimiters and returns JSON:
 `{"status": "answered"|"not_found", "claims": [{"text": str, "citations": [int]}]}`.

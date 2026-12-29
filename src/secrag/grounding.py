@@ -58,7 +58,7 @@ _NUM_RE = re.compile(
     r"(?:thousand|million|billion|trillion)s?\b|bn\b|[MB]\b))?")
 
 _MONTH = (r"(?:January|February|March|April|May|June|July|August|September|October|"
-          r"November|December|Jan\.|Feb\.|Mar\.|Apr\.|Aug\.|Sept?\.|Oct\.|Nov\.|Dec\.)")
+          r"November|December|(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?)")
 _NOT_QUANTITIES = [
     r"\[\s*\d+(?:\s*,\s*\d+)*\s*\]",                       # citation markers
     rf"\b{_MONTH}\s+\d{{1,2}}\b(?:,?\s+(?:19|20)\d\d\b)?",  # dates

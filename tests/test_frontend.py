@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from secrag import config
+from secrag import config, scope, site, store
 
 PAGES = {"ui": config.ROOT / "frontend" / "index.html", "site": config.ROOT / "site" / "index.html"}
 
@@ -37,6 +37,7 @@ const out = {
   inside: findSpans("rate of 11.6% and 1.65 and 1.6.", needles("It was 1.6% in fiscal 2024.")),
   money: findSpans("Cash | $118,548 | 2024", needles("Cash was $118,548 million in 2024.")),
   years: needles("In fiscal 2024 the 10-K listed 5 items."),
+  dates: needles("Cash was $10,605 million on January 25, 2026 and Jan 28, 2024.").map(n => n.text),
 };
 console.log(JSON.stringify(out));
 """
@@ -54,6 +55,34 @@ def test_link_and_highlight_helpers(name):
     assert out["inside"] == [[27, 30]]
     assert out["money"] == [[8, 15]]
     assert out["years"] == []
+    assert out["dates"] == ["10,605"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_demo_trims_a_question_exactly_as_the_server_does():
+    filings = store.read_manifest(store.manifest_path())
+    latest = site.latest_filings(filings, site.TICKERS)
+    names = {f["ticker"]: f["company"] for f in filings}
+    aliases = json.loads(site.ALIASES_PATH.read_text())
+    listed = [{"ticker": t, "company": f["company"], "names": aliases[t]["names"]}
+              for t, f in latest.items()]
+    cases = []
+    for split in ("dev", "test"):
+        path = config.ROOT / "eval" / "bench" / "v1" / f"{split}.jsonl"
+        for row in map(json.loads, path.read_text().splitlines()):
+            if row["expected"] == "answered" and set(row["tickers"]) <= set(latest):
+                resolved = scope.resolve(row["question"], {"filings": filings})
+                cases.append([row["question"], row["tickers"],
+                              scope.focus_query(row["question"], resolved, names)])
+    patterns = {"filing": scope._FILING_RE.pattern, "period": scope._PERIOD_RE.pattern,
+                "dangling": scope._DANGLING_RE.pattern}
+    helpers = PAGES["site"].read_text().split("// helpers:start")[1].split("// helpers:end")[0]
+    script = f"""{helpers}
+const F = {json.dumps(listed)}, P = {json.dumps(patterns)}, Q = {json.dumps(cases)};
+console.log(JSON.stringify(Q.map(q => focusQuestion(q[0], F.filter(f => q[1].includes(f.ticker)), P))));"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert len(cases) > 50
+    assert json.loads(run.stdout) == [want for _, _, want in cases]
 
 
 def block(name, tag):
@@ -162,3 +191,23 @@ def test_focus_shows_the_cited_row_with_its_header():
     prose = "One here. Two here. It was 45 there. Four here. Five here."
     assert node(FOCUS, [prose, "45"])[0]["lines"] == ["Two here.", "It was 45 there.", "Four here."]
     assert node(FOCUS, [prose, "99"]) is None
+
+
+MATCHING = r"""
+const [text, question] = JSON.parse(require("fs").readFileSync(0, "utf8"));
+console.log(JSON.stringify(matchingPart(splitPassage(text), question)));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_a_search_result_opens_on_the_row_that_was_asked_about():
+    question = "How large were total current liabilities?"
+    rows = "Total current assets | 9 | 8\nTotal current liabilities | 7 | 6\nTotal liabilities | 5 | 4"
+    table = node(MATCHING, [f"BALANCE SHEETS\n| 2026 | 2025\n{rows}", question])
+    assert [r["cells"][0] for r in table[-1]["rows"]] == ["Total current liabilities"]
+    assert table[-1]["head"][0]["cells"] == ["", "2026", "2025"]
+    # columns that cannot be lined up: the heading row stays with the match
+    plain = node(MATCHING, [f"BALANCE SHEETS\n| 2026 | 2025 | June 30,\n{rows}", question])
+    assert plain[-1]["lines"][0].startswith("| 2026 | 2025")
+    assert plain[-1]["lines"][-2:] == ["…", "Total current liabilities | 7 | 6"]
+    assert node(MATCHING, ["Nothing to see here.", "Which banks?"]) is None

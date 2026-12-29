@@ -6,7 +6,8 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from secrag import answering, api, config, llm, obs, store
+from secrag import answering, api, config, llm, obs, retrieve, store
+from test_store import FakeEmbedder
 
 FAKE_KEY = "AIzaTEST_fake_key_000"
 TABLE = "(In millions)\n| 2025 | 2024\nResearch and development | $34,550 | $31,370"
@@ -107,7 +108,7 @@ def test_answer_keeps_old_fields_and_flat_sources(logs):
     assert body["request_id"] == response.headers["x-request-id"] == "abc-123"
     record = json.loads(logs[-1])
     assert record["request_id"] == "abc-123" and record["sources"] == 1
-    assert record["question_length"] == len(QUESTION) and record["preset"] == "dense_filter"
+    assert record["question_length"] == len(QUESTION) and record["preset"] == "units"
     assert record["rejected_claims"] == 0 and record["status"] == 200
 
 
@@ -313,3 +314,17 @@ def test_page_headers_allow_only_its_own_inline_blocks():
     assert "'sha256-" in script and "unsafe-inline" not in script
     assert response.headers["x-frame-options"] == "DENY"
     assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.parametrize("variant, preset, expected", [
+    ("v2h", "dense_filter", ["dense_filter", "hybrid_filter", "bm25_filter", "hybrid_filter_rerank"]),
+    ("v2u", "units", ["units", "dense_filter", "hybrid_filter", "bm25_filter", "hybrid_filter_rerank"]),
+])
+def test_only_methods_the_index_can_run_are_offered(tmp_path, variant, preset, expected):
+    store.build(variant, True, embedder=FakeEmbedder(), base=tmp_path, log=lambda *_: None)
+    index = store.load(variant, True, base=tmp_path, model_name=FakeEmbedder.model_name)
+    retriever = retrieve.Retriever(preset, index=index, query_embedder=lambda q: FakeEmbedder()([q])[0])
+    test = client(retriever, preset=preset)
+    assert test.get("/api/corpus").json()["methods"] == expected
+    body = {"question": "What was Northwind Tools revenue?", "method": "units"}
+    assert test.post("/api/query", json=body).status_code == (200 if variant == "v2u" else 422)

@@ -351,7 +351,7 @@ def score_row(row: dict, record: dict, chunks: dict, verdicts: dict, facts=facts
         return out
 
     answer = record["answer"]
-    if record["system"] == "final":
+    if record["system"] != "baseline":
         state = {"answered": "answer", "abstained": "refusal",
                  "needs_clarification": "clarify"}[record["status"]]
         asks = record["reason"] == "ambiguous_company"
@@ -593,12 +593,15 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(prog="score_answers")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
-    parser.add_argument("--dir", type=Path, default=run_retrieval.RESULTS_DIR)
+    parser.add_argument("--bench", choices=run_retrieval.BENCHES, default="v1")
+    parser.add_argument("--dir", type=Path, help="default: the results folder of --bench")
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE)
     parser.add_argument("--unlock-test", action="store_true")
     args = parser.parse_args(argv)
-    rows, bench_sha = run_retrieval.read_benchmark(args.split, args.unlock_test,
-                                                   note="score_answers")
+    bench_dir, results_dir = run_retrieval.places(args.bench)
+    args.dir = args.dir or results_dir
+    rows, bench_sha = run_retrieval.read_benchmark(
+        args.split, args.unlock_test, bench_dir, results_dir, note="score_answers")
     runs = judge.load_runs(args.dir, args.split)
     if not runs:
         raise SystemExit(f"no answers_{args.split}_*.jsonl in {args.dir}")
@@ -632,8 +635,8 @@ def main(argv: list[str] | None = None) -> None:
               f"replies at the output limit {out['hit_output_limit']}")
         if out["benchmark_changed_since_run"]:
             print(f"{name}: WARNING the benchmark file changed after this run")
-        if name == "final":
-            print("final: marker validity is 100% by construction (invalid ids are removed)")
+        if name != "baseline":
+            print(f"{name}: marker validity is 100% by construction (invalid ids are removed)")
     if "baseline" in results:
         _, records = runs["baseline"]
         for wanted in ("refusal", "clarify", "hedged"):
@@ -641,9 +644,11 @@ def main(argv: list[str] | None = None) -> None:
             for r in results["baseline"]["rows"]:
                 if r.get("refusal_class") == wanted and args.split == "dev":
                     print(f"  {r['id']}: {records[r['id']]['answer']!r}")
-    if len(results) == 2:
-        print("\nfinal minus baseline:", json.dumps(
-            compare(results["baseline"], results["final"]), indent=1))
+    earlier = [name for name in results if name != "final"]
+    if "final" in results:
+        for name in earlier:
+            print(f"\nfinal minus {name}:", json.dumps(
+                compare(results[name], results["final"]), indent=1))
 
 
 def _counts(values) -> dict:

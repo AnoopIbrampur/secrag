@@ -30,11 +30,13 @@ Changes were tested one at a time on development questions, and shipped only if 
 excluded zero. Fusion, reranking, query rewriting and per-company splitting did not pass. One conflict is on record: a
 looser rule written after the first results would have shipped keyword fusion. The earlier rule won.
 
-## Result
+## First result
 The locked split was run once: **35.4% to 66.7%** of 144 questions handled correctly (+31 points, 95% interval
 22 to 40). That counts correct refusals. On the 114 answerable questions alone it went from **23.7% to 57.9%**.
 Development had shown 72.4%, so the locked result is lower, which is what a locked split is for.
 All measures: [results](results.md).
+
+![Correct questions by type, original against December version](results.png)
 
 | Evidence in the top 5? | Correct | Refused | Wrong |
 |---|---|---|---|
@@ -57,10 +59,33 @@ million) and named Coca-Cola. Search never found Verizon's total. Both sides had
 - A prompt edit made the correctness judge accept "the filings do not say". It was caught by comparing
   verdicts with the reference answers, before any locked answer was graded, and is [recorded in the protocol](test-protocol.md).
 
-## Next
-1. Search separately for each company in a comparison and require the same measure on both sides.
-2. Raise evidence recall, which causes nearly all remaining failures. Routing figures and prose to
-   different searches looked promising on development data and needs new questions to test.
-3. Have a person review a sample of the questions and labels.
+## Second round: the passage was there, ranked too low
+Search caused nearly all the remaining failures, so I read its misses. Every needed passage was in the index.
+Asked for "total current liabilities", the search put the balance sheet somewhere between rank 18 and 35, because one vector for a
+whole passage blurs the single row that matters.
 
-Any of these needs a **new** locked split. This one has been used.
+Two ideas had each failed alone. Comparing the question with single rows scored 0.30, against 0.58 for whole
+passages. Removing the company and year from the question had been rejected in round 2. The first failed because of
+what the second fixes: the question names a company and a year, and no row contains either. Together they scored
+0.79, and 0.85 once a comparison got five passages from each filing.
+
+Those are development numbers. The first locked set was used up, so 166 new questions were written and frozen, on
+company and line item pairs the first set never asked about. The rule for shipping was fixed before the run.
+
+**Second locked test, run once: 50% to 79%** of 136 questions handled correctly, with all the evidence reaching
+the model on 81% instead of 47%. Company comparisons went from 3 of 30 to 22 of 30. All measures:
+[results](results-v2.md).
+
+**Then I checked the scorer.** A re-read of all 194 answers disagreed with it on 7, and its mistakes favoured the new
+system. Corrected, the gain is 25 points, not 29 (52% to 77%). Both figures are published.
+
+One more fault turned up on the way. The claim check read the 28 in "Jan 28, 2024" as an unsupported figure and
+threw out a correct answer. It was fixed for both systems before the test.
+
+## Next
+1. Refuse when the evidence is missing. On the 28 questions where search missed something, the current system
+   gave 16 wrong answers and refused 7. The previous one refused more often than not.
+2. Require the same measure on both sides of a comparison.
+3. Have a person review a sample of the questions, labels and verdicts.
+
+Any change needs a **new** locked set. Both have been used.

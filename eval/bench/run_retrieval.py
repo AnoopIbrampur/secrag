@@ -25,9 +25,16 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from eval.bench import metrics  # noqa: E402
 from secrag import retrieve, scope as scope_mod, store  # noqa: E402
 
-BENCH_DIR = ROOT / "eval" / "bench" / "v1"
+BENCH_ROOT = ROOT / "eval" / "bench"
+BENCH_DIR = BENCH_ROOT / "v1"
 RESULTS_DIR = ROOT / "eval" / "results"
+BENCHES = ("v1", "v2")
 _DEPTH = 20  # enough chunks to fill the character budget
+
+
+def places(bench: str) -> tuple[Path, Path]:
+    """(benchmark folder, results folder) of a version."""
+    return BENCH_ROOT / bench, RESULTS_DIR if bench == "v1" else RESULTS_DIR / bench
 
 
 def read_benchmark(split: str, unlock: bool, bench_dir: Path = BENCH_DIR,
@@ -60,6 +67,10 @@ def _percentiles(values: list[float]) -> dict:
     return {f"p{p}": round(float(np.percentile(values, p)), 2) for p in (50, 95)}
 
 
+def _columns(k: int) -> list[str]:
+    return ["complete_sent", "passages_sent", *metrics.names(k)]
+
+
 def run(retriever, rows: list[dict], k: int = 5) -> dict:
     """Score one retriever on every answerable row that carries evidence."""
     index = retriever.index
@@ -80,18 +91,20 @@ def run(retriever, rows: list[dict], k: int = 5) -> dict:
             record.update(returned=[], metrics=metrics.failed(row["evidence"], k))
         else:
             started = time.perf_counter()
-            hits = retriever.search(row["question"], scope, max(k, _DEPTH))
+            passages = retriever.search(row["question"], scope, k)
             elapsed = (time.perf_counter() - started) * 1000
             for stage, value in retriever.timings.items():
                 stages[stage].append(value)
             stages["total_ms"].append(elapsed)
-            record.update(returned=[h.id for h in hits],
-                          metrics=metrics.evaluate(row["evidence"], hits, corpus, k))
+            hits = retriever.search(row["question"], scope, max(k, _DEPTH))
+            record.update(returned=[h.id for h in hits], sent=[h.id for h in passages],
+                          metrics={**metrics.evaluate(row["evidence"], hits, corpus, k),
+                                   **metrics.sent(row["evidence"], passages, corpus)})
         results.append(record)
 
     def summarize(records):
         values = [r["metrics"] for r in records]
-        return {"n": len(records), **{m: metrics.mean(values, m) for m in metrics.names(k)}}
+        return {"n": len(records), **{m: metrics.mean(values, m) for m in _columns(k)}}
 
     return {
         "summary": summarize(results),
@@ -120,7 +133,7 @@ def _fmt(value) -> str:
 
 
 def table(outputs: dict[str, dict], k: int) -> str:
-    cols = metrics.names(k)
+    cols = _columns(k)
     head = ["config", "type", "n", *cols]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for name, out in outputs.items():
@@ -140,7 +153,7 @@ def compare(outputs: dict[str, dict], k: int) -> dict:
         out[name] = {
             m: metrics.paired_bootstrap([q["metrics"][m] for q in outputs[name]["questions"]],
                                         [q["metrics"][m] for q in reference])
-            for m in metrics.names(k)
+            for m in _columns(k)
         }
     return out
 
@@ -151,15 +164,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--unlock-test", action="store_true")
+    parser.add_argument("--bench", choices=BENCHES, default="v1")
     args = parser.parse_args(argv)
     chosen = args.configs.split(",")
     unknown = [c for c in chosen if c not in retrieve.PRESETS]
     if unknown:
         parser.error(f"unknown configs {unknown}; choose from {sorted(retrieve.PRESETS)}")
 
-    rows, bench_sha = read_benchmark(args.split, args.unlock_test,
+    bench_dir, results_dir = places(args.bench)
+    rows, bench_sha = read_benchmark(args.split, args.unlock_test, bench_dir, results_dir,
                                      note=f"configs={args.configs} k={args.k}")
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
     outputs = {}
     for name in chosen:
         retriever = retrieve.Retriever(name)
@@ -176,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
             "git_commit": _git_commit(),
             **out,
         }
-        path = RESULTS_DIR / f"retrieval_{args.split}_{name}.json"
+        path = results_dir / f"retrieval_{args.split}_{name}.json"
         path.write_text(json.dumps(out, indent=1), encoding="utf-8")
         outputs[name] = out
 

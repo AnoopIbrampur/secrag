@@ -49,3 +49,8 @@ No other rule changed.
 Three defects, each general: figures listed in the order of the years were tied to the wrong year; a
 per-share column in a table "in millions" was read as millions; a question naming one filing searched
 others too. First run: `eval/results/dev_run1/`. Accuracy without prose went from 0.768 to 0.804 (n=56).
+
+**Amendment, 2026-12-28.** The 144 questions were read one by one, with the results above, to find out why
+search misses evidence. They are development data from that date. No later score on them is a locked
+score, and the results already published stay as they are. A new locked set, [v2](../eval/bench/RUBRIC.md), was
+frozen before any change to search.

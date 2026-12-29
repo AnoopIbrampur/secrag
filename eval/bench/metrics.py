@@ -110,9 +110,18 @@ def evaluate(groups: list, hits: list, corpus: Corpus, k: int = 5) -> dict:
             "unsatisfiable_groups": unsatisfiable}
 
 
+def sent(groups: list, passages: list, corpus: Corpus) -> dict:
+    """Whether the passages given to the model hold every needed piece of evidence. A search
+    that gives each filing of a comparison its own k passages sends more than k."""
+    found = set().union(*(corpus.groups_met(groups, h.text, h.metadata["accession"])
+                          for h in passages))
+    return {"complete_sent": float(len(found) == len(groups)), "passages_sent": len(passages)}
+
+
 def failed(groups: list, k: int = 5) -> dict:
     """A question that never reached retrieval counts as a miss everywhere."""
     values = {name: 0.0 for name in names(k)}
+    values.update(complete_sent=0.0, passages_sent=0)
     values[f"wrong_filing@{k}"] = None
     if not any(e.get("item") for g in groups for e in g):
         values[f"section_recall@{k}"] = None

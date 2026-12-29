@@ -1,10 +1,11 @@
 """Versioned on-disk retrieval indexes: chunks, exact vectors and BM25 postings.
 
-    python -m secrag.store build --variant v1|v2|v2h [--fixtures]
+    python -m secrag.store build --variant v1|v2|v2h|v2u [--fixtures]
 
 v1  legacy text extraction and chunking (the frozen baseline)
 v2  structured parsing and chunking, embedding the chunk text
 v2h the v2 chunks, embedded behind their context header
+v2u v2h, plus a vector for every row and sentence (see units.py)
 
 Search is exact cosine over a numpy matrix: a few milliseconds at this size, so
 there is no approximate index to tune or to make runs differ.
@@ -29,10 +30,12 @@ from pathlib import Path
 import numpy as np
 
 from . import chunk as chunking
-from . import config
+from . import config, units
 from .parse import PARSER_VERSION, parse_filing
 
-VARIANTS = ("v1", "v2", "v2h")
+VARIANTS = ("v1", "v2", "v2h", "v2u")
+# v2u holds everything v2h does, so presets made for v2h can run on it.
+ALSO_SERVES = {"v2u": ("v2h",)}
 INDEX_DIR = config.DATA_DIR / "index"
 FIXTURES_DIR = config.ROOT / "tests" / "fixtures"
 TOKENIZER_VERSION = 1
@@ -161,7 +164,7 @@ def _chunks(variant: str, entry: dict, html: str) -> list[chunking.Chunk]:
 
 def index_text(variant: str, text: str, metadata: dict) -> str:
     """What is embedded and lexically indexed for a chunk."""
-    return f"{chunking.context_header(metadata)}\n{text}" if variant == "v2h" else text
+    return f"{chunking.context_header(metadata)}\n{text}" if variant in ("v2h", "v2u") else text
 
 
 def _chunk_params(variant: str) -> dict:
@@ -172,6 +175,8 @@ def _chunk_params(variant: str) -> dict:
 
 def _code_sha(variant: str) -> str:
     names = ["chunk.py", "ingest.py" if variant == "v1" else "parse.py"]
+    if variant == "v2u":
+        names.append("units.py")
     here = Path(__file__).parent
     return hashlib.sha256(b"".join((here / n).read_bytes() for n in names)).hexdigest()[:12]
 
@@ -243,6 +248,16 @@ def _embed_cached(texts: list[str], embedder, cache: Path, log=print) -> tuple[n
 
 
 @dataclass
+class Units:
+    """Unit ``i`` belongs to chunk ``owner[i]`` and has vector ``vectors[text[i]]``.
+    Rows repeat from filing to filing, so each distinct text is embedded once."""
+
+    vectors: np.ndarray  # float16
+    text: np.ndarray
+    owner: np.ndarray
+
+
+@dataclass
 class Index:
     variant: str
     ids: list[str]
@@ -252,6 +267,18 @@ class Index:
     bm25: BM25
     meta: dict
     path: Path
+    units: Units | None = None
+
+
+def _build_units(chunks: list[chunking.Chunk], embedder, cache: Path, log) -> Units:
+    made = [units.split(c.text, c.metadata) for c in chunks]
+    distinct = sorted({u for parts in made for u in parts})
+    position = {u: i for i, u in enumerate(distinct)}
+    vectors, _ = _embed_cached(distinct, embedder, cache, log)
+    vectors /= np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+    return Units(vectors.astype(np.float16),
+                 np.array([position[u] for parts in made for u in parts], dtype=np.int32),
+                 np.repeat(np.arange(len(chunks), dtype=np.int32), [len(p) for p in made]))
 
 
 def build(variant: str, fixtures: bool = False, *, embedder=None, base: Path | None = None,
@@ -277,6 +304,7 @@ def build(variant: str, fixtures: bool = False, *, embedder=None, base: Path | N
     started = time.perf_counter()
     vectors, embedded = _embed_cached(texts, embedder, cache, log)
     vectors /= np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+    parts = _build_units(chunks, embedder, cache, log) if variant == "v2u" else None
     meta = {
         "variant": variant,
         "corpus_manifest_sha": sha,
@@ -289,6 +317,8 @@ def build(variant: str, fixtures: bool = False, *, embedder=None, base: Path | N
         "dim": int(vectors.shape[1]),
         "embed_seconds": round(time.perf_counter() - started, 1),
     }
+    if parts:
+        meta["counts"].update(units=len(parts.owner), distinct_units=len(parts.vectors))
 
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(dir=target.parent, prefix=f".{variant}-"))
@@ -297,6 +327,8 @@ def build(variant: str, fixtures: bool = False, *, embedder=None, base: Path | N
             handle.write(json.dumps({"id": c.id, "text": c.text, "metadata": c.metadata}) + "\n")
     np.save(staging / "vectors.npy", vectors)
     np.savez(staging / "bm25.npz", **BM25.arrays(texts))
+    if parts:
+        np.savez(staging / "units.npz", vectors=parts.vectors, text=parts.text, owner=parts.owner)
     (staging / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     if target.exists():
         old = target.with_name(f".{variant}-old-{uuid.uuid4().hex}")
@@ -313,6 +345,8 @@ def load(variant: str, fixtures: bool = False, *, base: Path | None = None,
     path = index_dir(variant, fixtures, base)
     command = f"python -m secrag.store build --variant {variant}{' --fixtures' if fixtures else ''}"
     needed = [path / n for n in ("meta.json", "chunks.jsonl.gz", "vectors.npy", "bm25.npz")]
+    if variant == "v2u":
+        needed.append(path / "units.npz")
     if not all(p.exists() for p in needed):
         raise IndexMissing(f"no {variant} index at {path}; run `{command}`")
     meta = json.loads(needed[0].read_text(encoding="utf-8"))
@@ -332,10 +366,15 @@ def load(variant: str, fixtures: bool = False, *, base: Path | None = None,
     vectors = np.load(needed[2])
     with np.load(needed[3]) as data:
         bm25 = BM25(data["terms"], data["indptr"], data["docs"], data["tfs"], data["lengths"])
-    if not len(rows) == len(vectors) == len(bm25.lengths) == meta["counts"]["chunks"]:
+    parts = None
+    if variant == "v2u":
+        with np.load(needed[4]) as data:
+            parts = Units(data["vectors"], data["text"], data["owner"])
+    if not len(rows) == len(vectors) == len(bm25.lengths) == meta["counts"]["chunks"] or (
+            parts and len(parts.owner) != meta["counts"]["units"]):
         raise IndexStale(f"{variant} index files disagree on size; run `{command}`")
     return Index(variant, [r["id"] for r in rows], [r["text"] for r in rows],
-                 [r["metadata"] for r in rows], vectors, bm25, meta, path)
+                 [r["metadata"] for r in rows], vectors, bm25, meta, path, parts)
 
 
 def main(argv: list[str] | None = None) -> None:

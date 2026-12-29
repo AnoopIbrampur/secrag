@@ -26,7 +26,7 @@ LABELS = {
     "baseline_filter_focus": "Original + filter, focused query",
     "hybrid_filter_focus": "Dense + BM25 + filter, focused query",
     "hybrid_filter_per_target": "Dense + BM25 + filter, split per target",
-    "dense_filter": "Dense + filter (shipped)",
+    "dense_filter": "Dense + filter (shipped after round 2)",
     "hybrid_filter_rerank_per_target": "Dense + BM25 + filter + reranker, split",
     "hybrid_filter_focus_rerank": "Dense + BM25 + filter + reranker, focused",
     "hybrid_filter_focus_nohdr": "Dense + BM25 + filter, focused, no header",

@@ -14,33 +14,38 @@ happens on 42 SEC filings, fixes what the measurements point to, and reports wha
 **[Open the demo](https://anoopibrampur.github.io/secrag/)**: recorded answers with their evidence, plus
 live search in your browser. No key or sign-up.
 
-![Demo: a question, its cited answer, and the highlighted source row](docs/demo.png)
+![Demo: two companies compared, with the source row highlighted for each figure](docs/demo.png)
 
 ## Results
 
-On 144 locked questions, run once after the design was fixed:
+There have been two locked tests, each run once after the design was fixed. The second compared the system
+published on 26 December 2026 with the current one, on new questions:
 
-| | Original | Final | n |
+| Second locked test | Previous | Current | n |
 |---|---|---|---|
-| **Questions handled correctly** | 35.4% | **66.7%** | 144 |
-| Answered correctly, answerable questions only | 23.7% | **57.9%** | 114 |
-| All needed evidence in the top 5 passages | 22.8% | **55.3%** | 114 |
-| Top-5 passages from the wrong filing | 50.2% | **0.4%** | 114 |
-| Answerable questions refused (lower is better) | 59.6% | **30.7%** | 114 |
-| Unanswerable questions refused | 100% | 100% | 24 |
-| Median time per question, local 9B model | 25.6 s | 15.1 s | 144 |
+| **Questions handled correctly** | 50% | **79%** | 136 |
+| All needed evidence given to the model | 47% | **81%** | 150 |
+| Two companies compared, correct | 10% | **73%** | 30 |
+| Two years compared, correct | 21% | **67%** | 24 |
+| Single figures, correct | 65% | **80%** | 60 |
+| Answerable questions refused (lower is better) | 32% | **7%** | 120 |
+| Answerable questions given a wrong answer (lower is better) | 25% | 18% | 120 |
+| Unanswerable questions refused | 100% | 100% | 16 |
 
-The gain in correct questions is 31 points (95% interval 22 to 40; exact McNemar p < 0.001). The final
-system fixed 50 questions the original got wrong and broke 5. On the five companies never used in
-development it scored 56% against 23% (n=43).
+The gain in correct questions is 29 points (95% interval 21 to 37; exact McNemar p < 0.001): 42 questions
+fixed, 3 broken. The drop in wrong answers is too small to be sure of.
+
+**The scorer made mistakes, and they favoured the current system.** A model re-read all 194 answers and
+disagreed with the scorer on 7. Corrected, the result is **52% to 77%**, a gain of 25 points. The score
+above is the one fixed in advance; every correction is listed in [docs/results-v2.md](docs/results-v2.md).
+
+The first locked test compared the original system with the December one on 144 other questions: **35% to
+67%** ([results](docs/results.md)). The second set has far more comparisons, so the two tests cannot be compared.
 
 "Handled correctly" counts right answers, right refusals, and asking which company when none is named.
-All measures with intervals: [docs/results.md](docs/results.md).
 
-![Correct questions by type, original against final](docs/results.png)
-
-**Search is the bottleneck.** When the evidence was in the top 5, the final system was right on 60 of 63
-questions. All 35 of its unneeded refusals came when it was not.
+**Search decides the outcome.** With all the evidence, the current system was right on 86 of 92 questions.
+Without it, 5 of 28, and it gave a wrong answer (16) more often than it refused (7).
 
 ## How it works
 
@@ -49,12 +54,12 @@ flowchart LR
     subgraph Offline
         A[SEC EDGAR<br/>42 10-Ks, hashed manifest] --> B[Parser<br/>table rows keep labels, years, units]
         B --> C[Chunks with a<br/>company / year / section header]
-        C --> D[(Exact vector index<br/>bge-small, local)]
+        C --> D[(Exact vector index of every<br/>row and sentence, bge-small, local)]
     end
     Q[Question] --> S{Scope check<br/>company and year}
     S -- not in the corpus --> R[Refuse, with reason]
     S -- no company named --> K[Ask which company]
-    S -- ok --> F[Search only the<br/>matching filings]
+    S -- ok --> F[Search each matching filing<br/>for the best rows and sentences]
     D --> F
     F --> L[Language model<br/>claims + citations as JSON]
     L --> V{Check each claim<br/>against its cited passage}
@@ -65,8 +70,14 @@ flowchart LR
 
 - **Filter before searching.** The question's company and year pick the filings; search ranks only
   inside them.
+- **Match rows, read passages.** A passage has one vector, which blurs the one row that matters. So the
+  question is compared with every table row and sentence, and the model still gets the whole passage around
+  the best ones. Company and year are first removed from the question: the filter has used them, and no row
+  contains them. This was the largest gain in the second round.
+- **Search each filing separately.** A comparison gets five passages from each filing it needs, so one
+  company cannot crowd out the other.
 - **Label every chunk.** A table without its company and year looks the same in 42 filings. The
-  header fixed that and was the largest single retrieval gain.
+  header fixed that and was the largest gain in the first round.
 - **Check claims in code, not with a second model.** Each figure in a claim must be in the passage it
   cites, allowing for scale and rounding, and must not conflict on year or company. Claims that fail are
   dropped and shown. If the year cannot be confirmed from the passage, the answer says so.
@@ -78,17 +89,21 @@ More: [design](docs/design.md), [case study](docs/case-study.md).
 
 ## How it was tested
 
-- **220 questions** over 14 companies and three fiscal years: 76 for development, 144 locked. The files
-  were hashed and committed before any system was scored, and CI fails if they change.
+- **386 questions** over 14 companies and three fiscal years: 76 for development, then two locked sets of 144
+  and 166. The files were hashed and committed before any system was scored, and CI fails if they change.
+- **A locked set is used once.** After the first test its questions became development data, and a new set was
+  built for the second. It asks only about company and line item pairs the first set never used.
 - **Gold figures come from the XBRL tags** in the filings, not from a language model.
-- **Five companies appear only in the locked split**, so the filter and parser cannot be tuned to them.
-- **The original system ran on the same questions, filings and language model.**
-- Rules and measures were [written down first](docs/test-protocol.md). The locked split ran once.
+- **Five companies appeared only in the first locked set**, so the filter and parser could not be tuned to
+  them. The second set has no new companies, so it shows the change holds for new questions only.
+- **Both systems in each test ran on the same questions, filings and language model.**
+- Rules and measures were written down first, for the [first](docs/test-protocol.md) and
+  [second](docs/test-protocol-v2.md) test.
 
-**Who wrote the questions.** Prose questions were drafted by a language model and checked by a second
-model that answered them without seeing the draft answer. Written-text answers are graded by Gemini.
-No person has reviewed the full set. The 37 written-text verdicts on the locked split
-were compared with the reference answers in a second model-assisted pass, which changed none.
+**Who wrote the questions.** Questions about figures come from templates. Questions about written text were
+drafted by a language model and checked by a second model pass. In the first test, answers to them were graded
+by Gemini; in the second, only search was scored on them (30 questions). No person has reviewed the questions,
+the labels or the re-read.
 
 ## What did not work
 
@@ -96,13 +111,13 @@ were compared with the reference answers in a second model-assisted pass, which 
   42 filings look alike until each one carries its company and year.
 - **A reranker** added about 200 ms and did not improve results. **Keyword search (BM25)** helped too little to
   tell apart from noise. Neither ships.
-- **Dropping company names from the query after filtering** was a reasonable idea and did not help the shipped setup.
-- **Comparing two companies** still mostly fails: 1 of 8 locked questions. One answer said Coca-Cola's
-  operating income beat Verizon's, because it used the figure for one Verizon segment.
+- **Two ideas failed alone and worked together.** Dropping the company and year from the question did not
+  help when whole passages were compared. Comparing single rows was much worse than whole passages (0.30 against
+  0.58) while the question still named them. Both at once: 0.79.
 - **Two grading prompts** were wrong before any test answer was graded. One passed answers that said
   the information was missing. Comparing its verdicts with the reference answers caught it.
 
-All 18 search configurations are in [docs/ablations.md](docs/ablations.md).
+All search experiments, in three rounds, are in [docs/ablations.md](docs/ablations.md).
 
 ## Run it
 
@@ -115,7 +130,7 @@ pip install -r requirements.txt
 cp .env.example .env
 export PYTHONPATH=src
 python -m secrag.corpus sync                 # downloads 42 filings from the SEC, checks their hashes
-python -m secrag.store build --variant v2h   # builds the search index
+python -m secrag.store build --variant v2u   # builds the search index, 120 MB
 uvicorn secrag.api:app --port 8000           # http://localhost:8000
 ```
 
@@ -132,10 +147,11 @@ SECRAG_FIXTURES=1 docker compose up --build
 
 ```bash
 python eval/bench/freeze.py --check
-python -m secrag.store build --variant v1
-python -m eval.bench.run_retrieval --split dev --configs baseline,dense_filter   # about 30 s
-# Answers: about 25 minutes per system, needs Ollama. Saved runs are kept, so write to a new folder.
-python -m eval.bench.run_answers --system baseline --split dev --out-dir eval/repro
+for v in v1 v2h; do python -m secrag.store build --variant $v; done
+python -m eval.bench.run_retrieval --split dev --configs baseline,dense_filter,units   # about 30 s
+# Answers: 25 to 45 minutes per system, needs Ollama. Saved runs are kept, so write to a new folder.
+# "previous" is the version published in December, "final" the current one.
+python -m eval.bench.run_answers --system previous --split dev --out-dir eval/repro
 python -m eval.bench.run_answers --system final --split dev --out-dir eval/repro
 python -m eval.bench.score_answers --split dev --dir eval/repro
 pytest -q
@@ -152,13 +168,17 @@ and rate-limited, and question text is not logged by default.
 
 ## Limits
 
-- **One question in three is still handled wrongly**, mostly by refusing (35) and sometimes by a wrong
-  answer (13 of 79 answers given). Check the cited row before using a figure.
+- **About one answer in five is wrong** (21 of 112 given to answerable questions). Check the cited row before
+  using a figure. When search misses the evidence, a similar-looking row often takes its place.
 - The claim check proves a figure is in the cited passage, not that it is the figure asked for.
-- Small groups: 8 company comparisons, 14 year comparisons, 6 questions with no stated year.
+- Small groups: 24 year comparisons and 6 questions with no stated year.
 - Questions follow templates or were drafted by a model, so real users will ask messier ones.
 - Rounded answers count as wrong below three significant digits, for both systems.
-- Times are from one Apple M4 laptop in normal use, one question at a time.
+- An answer takes about 15 to 40 seconds on an Apple M4 laptop. Comparisons are the slow ones, because the model
+  reads twice as many passages.
+- **Not reliable for questions across many companies.** A question gets at most 15 passages, about one per company for
+  all 14. Nothing over three filings was evaluated. In one try, "which company had the highest net income" missed
+  several companies' figures, and it can time out on a busy laptop.
 - 14 large US companies. The company list and period rules would need work for smaller filers.
 
 ## History

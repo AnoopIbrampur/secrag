@@ -19,6 +19,7 @@ def load(name):
 
 match = load("match")
 validate = load("validate")
+build_v2 = load("build_v2")
 
 ROW = {"accession": "a", "label": "Research and development", "value": "34550"}
 
@@ -182,3 +183,38 @@ def test_freeze_check_detects_any_difference(v1):
     assert freeze.check(v1, corpus) == ["test: sha256 differs from the frozen manifest"]
     corpus.write_text("[]")
     assert len(freeze.check(v1, corpus)) == 2
+
+
+def test_a_version_with_only_a_locked_split_can_be_frozen(v1):
+    corpus, v2 = v1.parent / "corpus.json", v1.parent / "v2"
+    v2.mkdir()
+    (v2 / "test.jsonl").write_bytes((v1 / "test.jsonl").read_bytes())
+    assert list(freeze.freeze(v2, corpus, 2, "2026-01-01")["splits"]) == ["test"]
+    assert freeze.check(v2, corpus) == []
+
+
+def test_v2_shares_no_fact_question_or_evidence_with_v1():
+    old, new = build_v2.v1_rows(), build_v2.rows_of(build_v2.OUT / "test.jsonl")
+
+    def facts(rows):
+        return {(g["ticker"], g["metric"]) for r in rows for g in r.get("gold_values", [])}
+
+    def cells(rows):
+        return {c for r in rows for c in validate.evidence_cells(r)}
+
+    assert facts(new) and not facts(old) & facts(new)
+    assert not cells(old) & cells(new)
+    assert not {r["question"].lower() for r in old} & {r["question"].lower() for r in new}
+    assert len({r["id"] for r in new}) == len(new)
+
+
+def test_v2_comparison_evidence_follows_the_order_of_its_values():
+    for row in build_v2.rows_of(build_v2.OUT / "test.jsonl"):
+        if row["type"] == "compare_companies":
+            for gold, group in zip(row["gold_values"], row["evidence"], strict=True):
+                assert {i["filing_id"].split("-")[0] for i in group} == {gold["ticker"]}
+
+
+def test_shared_run_finds_copied_wording():
+    assert build_v2.shared_run("How much cash did we give to owners?", "In May how much cash did we give?")
+    assert not build_v2.shared_run("How much cash went to owners?", "We return cash to our owners")

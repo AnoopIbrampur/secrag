@@ -1,6 +1,6 @@
 """Export the static demo in site/ (GitHub Pages: no server, no key).
 
-    python -m secrag.site                 # needs the v2h index and the recorded answer run
+    python -m secrag.site                 # needs the v2u index and the recorded answer run
 
 Writes
     examples.json   curated answers copied from a recorded evaluation run, with the exact
@@ -8,6 +8,8 @@ Writes
     results.json    a few baseline and final numbers from eval/results/
     chunks.json, vectors.bin, meta.json
                     the latest filing of six companies, for search in the browser
+    units-*.bin     one file per company: a vector for every row and sentence, fetched only
+                    when that company is searched
 
 The output depends only on its inputs, so running it twice gives identical bytes.
 Answer text is copied from the run, never written here.
@@ -22,16 +24,18 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, store
+from . import config, scope, store
 
 SITE_DIR = config.ROOT / "site"
 RESULTS_DIR = config.ROOT / "eval" / "results"
+RUN_PATH = RESULTS_DIR / "round3" / "answers_dev_final.jsonl"  # the current system on development questions
 ALIASES_PATH = config.ROOT / "corpus" / "aliases.json"
 
 TICKERS = ("AAPL", "AMZN", "JPM", "MSFT", "NVDA", "XOM")
-VARIANT = "v2h"
-SHIPPED_PRESET = "dense_filter"
-MAX_SITE_BYTES = 8_000_000
+VARIANT = "v2u"
+SHIPPED_PRESET = "units"
+V1_FINAL_PRESET = "dense_filter"  # what v1's locked test compared with the original
+MAX_SITE_BYTES = 20_000_000
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 KINDS = ("answer", "refusal", "failure")
 GENERATED = ("chunks.json", "vectors.bin", "meta.json", "examples.json", "results.json")
@@ -170,7 +174,7 @@ def _number(value, n) -> dict | None:
 
 def _retrieval_numbers(results_dir: Path, split: str) -> list[dict]:
     paths = [results_dir / f"retrieval_{split}_{name}.json"
-             for name in ("baseline", SHIPPED_PRESET)]
+             for name in ("baseline", V1_FINAL_PRESET)]
     if not all(p.exists() for p in paths):
         return []
     base, final = (_json(p) for p in paths)
@@ -186,8 +190,8 @@ def _retrieval_numbers(results_dir: Path, split: str) -> list[dict]:
     return out
 
 
-def _answer_score(results_dir: Path, split: str, system: str) -> dict | None:
-    """A finished, current score file for one system, or None."""
+def _answer_score(results_dir: Path, split: str, system: str, left_out=frozenset()) -> dict | None:
+    """A finished, current score file for one system, or None. ``left_out``: ids never meant to run."""
     path = results_dir / f"answers_{split}_{system}.score.json"
     if not path.exists():
         return None
@@ -195,7 +199,8 @@ def _answer_score(results_dir: Path, split: str, system: str) -> dict | None:
     header = data.get("header", {})
     if header.get("system") != system or header.get("split") != split:
         raise ExportError(f"{path.name} does not describe a {system} run on {split}")
-    if data.get("benchmark_changed_since_run") or "not run" in data.get("skipped", {}).values():
+    unfinished = [i for i, why in data.get("skipped", {}).items() if why == "not run" and i not in left_out]
+    if data.get("benchmark_changed_since_run") or unfinished:
         return None
     return data
 
@@ -224,13 +229,41 @@ def _answer_numbers(results_dir: Path, split: str) -> list[dict]:
     return out
 
 
+def _second_test(results_dir: Path) -> list[dict]:
+    """The second locked test: the version published before it against the current one."""
+    paths = [results_dir / f"retrieval_test_{p}.json" for p in (V1_FINAL_PRESET, SHIPPED_PRESET)]
+    if not all(p.exists() for p in paths):
+        return []
+    found = [_json(p) for p in paths]
+    prose = {q["id"] for q in found[0]["questions"] if q["type"] == "prose"}  # searched, not answered
+    before, after = (_answer_score(results_dir, "test", s, prose) for s in ("previous", "final"))
+    if not before or not after:
+        return []
+    if len({d["benchmark_sha256"] for d in (*found, before, after)}) != 1:
+        return []
+    pairs = [("Questions where every needed passage reached the model", "higher",
+              *(_number(d["summary"]["complete_sent"], d["summary"]["n"]) for d in found))]
+    for key, label, better in (
+            ("accuracy, non-prose", "Questions handled correctly: right answer or right refusal", "higher"),
+            ("accuracy: compare_companies", "Comparisons of two companies answered correctly", "higher"),
+            ("false refusals (answerable)", "Answerable questions wrongly refused", "lower"),
+            ("abstention recall", "Questions that should be refused, and were", "higher")):
+        a, b = (d["metrics"][key] for d in (before, after))
+        pairs.append((label, better, _number(a["value"], a["n"]), _number(b["value"], b["n"])))
+    return [{"label": label, "better": better, "baseline": a, "final": b}
+            for label, better, a, b in pairs if a and b]
+
+
 def export_results(results_dir: Path) -> dict:
-    """Numbers for one split only: the locked test split once it has results, else dev."""
+    """Numbers for one test only: the second locked test, else the first, else development."""
+    second = _second_test(results_dir / "v2")
+    if second:
+        return {"split": "test", "bench": "v2", "metrics": second}
     for split in ("test", "dev"):
         metrics = _retrieval_numbers(results_dir, split) + _answer_numbers(results_dir, split)
         if metrics:
             break
-    return {"split": split, "metrics": metrics[:5]}
+    return {"split": split, "bench": "v1", "metrics": metrics[:5]}
 
 
 # ------------------------------------------------------------------ browser search
@@ -248,6 +281,19 @@ def latest_filings(filings: list[dict], tickers) -> dict[str, dict]:
     return latest
 
 
+def _unit_file(index, chunks: list[int]) -> tuple[bytes, dict]:
+    """Owners (uint16 position in ``chunks``), padded to 4 bytes, then int8 vectors."""
+    parts = index.units
+    place = {chunk: i for i, chunk in enumerate(chunks)}
+    rows = np.flatnonzero(np.isin(parts.owner, chunks))
+    if len(chunks) > 65535:
+        raise ExportError("too many passages in one filing for the unit file")
+    owners = np.array([place[o] for o in parts.owner[rows].tolist()], dtype="<u2").tobytes()
+    vectors, scale = quantize(parts.vectors[parts.text[rows]].astype(np.float32))
+    owners += b"\0" * (-len(owners) % 4)
+    return owners + vectors.tobytes(), {"units": len(rows), "unit_scale": scale}
+
+
 def export_search(index, filings: list[dict], tickers) -> dict[str, bytes]:
     latest = latest_filings(filings, tickers)
     wanted = {f["filing_id"] for f in latest.values()}
@@ -257,6 +303,11 @@ def export_search(index, filings: list[dict], tickers) -> dict[str, bytes]:
     quantized, scale = quantize(vectors)
     chunks = [{"f": index.metadata[i]["filing_id"], "s": index.metadata[i].get("section", ""),
                "t": index.texts[i]} for i in keep]
+    units, described = {}, {}
+    if index.units is not None:
+        for t, f in latest.items():
+            own = [i for i in keep if index.metadata[i]["filing_id"] == f["filing_id"]]
+            units[f"units-{t}.bin"], described[t] = _unit_file(index, own)
     aliases = _json(ALIASES_PATH) if ALIASES_PATH.exists() else {}
     retrieved = [f["retrieved"] for f in latest.values() if f.get("retrieved")]
     meta = {
@@ -264,15 +315,18 @@ def export_search(index, filings: list[dict], tickers) -> dict[str, bytes]:
         "scale": scale, "query_instruction": QUERY_INSTRUCTION,
         "downloaded": max(retrieved) if retrieved else None,
         "filings": [{"key": f["filing_id"],
-                     **{k: f.get(k) for k in _FILING_FIELDS},
+                     **{k: f.get(k) for k in _FILING_FIELDS}, **described.get(t, {}),
                      "names": aliases.get(t, {}).get("names", []),
                      "brands": aliases.get(t, {}).get("brands", [])}
                     for t, f in sorted(latest.items())],
         # companies a visitor might name that this page has no filing for
         "others": sorted(n for t, v in aliases.items() if t not in latest for n in v["names"]),
+        # the server's own patterns for words the filing filter already settles
+        "focus": {"filing": scope._FILING_RE.pattern, "period": scope._PERIOD_RE.pattern,
+                  "dangling": scope._DANGLING_RE.pattern},
     }
     return {"chunks.json": _dumps(chunks), "vectors.bin": quantized.tobytes(),
-            "meta.json": _dumps(meta)}
+            "meta.json": _dumps(meta), **units}
 
 
 # ------------------------------------------------------------------ all of it
@@ -283,7 +337,7 @@ def export(out: Path = SITE_DIR, *, run_path: Path | None = None, index=None,
            results_dir: Path = RESULTS_DIR, split: str = "dev") -> dict:
     """Everything is built in memory first, so a failure leaves `out` untouched."""
     out = Path(out)
-    run_path = Path(run_path or results_dir / f"answers_{split}_final.jsonl")
+    run_path = Path(run_path or RUN_PATH)
     index = index or store.load(VARIANT)
     filings = filings or store.read_manifest(config.MANIFEST_PATH)
     examples = export_examples(run_path, Path(config_path or out / "examples.config.json"),

@@ -53,6 +53,14 @@ def test_compare_question_by_hand():
     assert out["wrong_filing@2"] == 0.5
 
 
+def test_sent_looks_at_every_passage_the_model_was_given():
+    corpus = metrics.Corpus(TEXTS, META)
+    assert metrics.sent(COMPARE, _hits(1, 1, 1, 1, 0, 2), corpus) == {
+        "complete_sent": 1.0, "passages_sent": 6}
+    assert metrics.sent(COMPARE, _hits(0, 3), corpus)["complete_sent"] == 0.0
+    assert metrics.sent(COMPARE, [], corpus) == {"complete_sent": 0.0, "passages_sent": 0}
+
+
 def test_legacy_item_label_and_budget():
     assert metrics.item_number(META[2]) == "7"
     assert metrics.item_number({"section": "Cover"}) == ""
