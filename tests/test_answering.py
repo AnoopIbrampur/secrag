@@ -143,3 +143,15 @@ def test_no_provider_gives_labelled_extracts():
     result = answering.answer(Q, Stub())
     assert result.mode == "extractive" and result.answer == "" and not result.claims
     assert result.sources[0].excerpt in TABLE and result.model is None
+
+
+def test_a_wide_question_never_overflows_the_model(monkeypatch):
+    """Ollama cuts a long prompt without saying so, and tables take far more tokens than prose."""
+    monkeypatch.setattr(answering.llm, "provider", lambda: "ollama")
+    table = "Total assets | $123,456 | $234,567 | $345,678\n" * 30
+    assert answering._tokens(table) > 1.5 * answering._tokens("total assets of the company " * 49)
+    assert 30 * answering._tokens(table) > answering._context_budget()
+    gen = Gen(reply(status="not_found"))
+    result = answering.answer(Q, Stub([Hit(id=f"c{i}", text=table) for i in range(30)]), k=30, generator=gen)
+    used = sum(answering._tokens(s.text) for s in result.sources)
+    assert 0 < len(result.sources) < 30 and used <= answering._context_budget()

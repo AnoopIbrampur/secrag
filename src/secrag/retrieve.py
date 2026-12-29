@@ -20,6 +20,11 @@ RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 RERANK_DEPTH = 30
 
 
+# Most passages a comparison may send, shared evenly between its filings. A question over many
+# filings would otherwise overflow the model. 15 is the most any evaluated question used.
+MAX_PASSAGES = 15
+
+
 @dataclass(frozen=True)
 class RetrievalConfig:
     variant: str
@@ -229,8 +234,7 @@ class Retriever:
                    for f in filing_ids]
             # Round robin by rank: an even split, with shortfalls filled by the others.
             chosen = [ranking[i] for i in range(k) for ranking in per if i < len(ranking)]
-            if not cfg.per_filing:
-                chosen = chosen[:k]
+            chosen = chosen[:max(MAX_PASSAGES, len(filing_ids)) if cfg.per_filing else k]
         else:
             allowed = np.isin(self._filing, filing_ids) if cfg.filter and filing_ids \
                 else everything

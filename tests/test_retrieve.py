@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from secrag import store
+from secrag import retrieve, store
 from secrag.retrieve import PRESETS, RetrievalConfig, Retriever, rrf, tokenize
 from secrag.scope import Scope
 
@@ -119,6 +119,15 @@ def test_per_filing_gives_each_side_of_a_comparison_its_own_k():
     assert _ids(hits) == ["a", "d", "b", "e"]
     scope.comparison = False
     assert len(_retriever(filter=True, per_filing=True).search("revenue", scope, 2)) == 2
+
+
+def test_a_comparison_over_many_filings_is_capped_and_shared_evenly(monkeypatch):
+    scope = Scope(filing_ids=["F1", "F2"], comparison=True)
+    retriever = _retriever(filter=True, per_filing=True)
+    monkeypatch.setattr(retrieve, "MAX_PASSAGES", 3)
+    assert _ids(retriever.search("revenue", scope, 2)) == ["a", "d", "b"]
+    monkeypatch.setattr(retrieve, "MAX_PASSAGES", 1)  # every filing still gets one
+    assert _ids(retriever.search("revenue", scope, 2)) == ["a", "d"]
 
 
 def test_rerank_reorders_and_sees_headers():
