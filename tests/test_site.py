@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from secrag import config, site, store
+from secrag.retrieve import Retriever
 from test_store import FakeEmbedder
 
 TICKERS = ("NWTL", "HGRD")
@@ -22,13 +23,13 @@ def sha(text):
 @pytest.fixture(scope="module")
 def base(tmp_path_factory):
     path = tmp_path_factory.mktemp("index")
-    store.build("v2h", True, embedder=FakeEmbedder(), base=path, log=lambda *_: None)
+    store.build("v2u", True, embedder=FakeEmbedder(), base=path, log=lambda *_: None)
     return path
 
 
 @pytest.fixture
 def index(base):
-    return store.load("v2h", True, base=base, model_name=FakeEmbedder.model_name)
+    return store.load("v2u", True, base=base, model_name=FakeEmbedder.model_name)
 
 
 class Inputs:
@@ -39,8 +40,8 @@ class Inputs:
         self.results.mkdir()
         self.run = self.results / "answers_dev_final.jsonl"
         self.config = root / "examples.config.json"
-        self.header = {"system": "final", "split": "dev", "variant": "v2h", "model": "m:1",
-                       "preset": "dense_filter", "date": "2030-01-02",
+        self.header = {"system": "final", "split": "dev", "variant": "v2u", "model": "m:1",
+                       "preset": "units", "date": "2030-01-02",
                        "corpus_sha": index.meta["corpus_manifest_sha"]}
         source = {"n": 1, "id": index.ids[0], "sha": sha(index.texts[0])}
         common = {"claims": [], "rejected_claims": [], "assumptions": [], "sources": [],
@@ -98,7 +99,7 @@ def test_examples_copy_the_run_and_the_passages(inputs, tmp_path):
     inputs.export(tmp_path / "out")
     data = read(tmp_path / "out", "examples.json")
     assert data["run"] == {"date": "2030-01-02", "model": "m:1", "split": "dev",
-                           "preset": "dense_filter"}
+                           "preset": "units"}
     first = data["examples"][0]
     assert first["answer"] == "A [1]." and first["sources"][0]["text"] == inputs.index.texts[0]
     assert "calls" not in first
@@ -111,6 +112,24 @@ def test_search_files_hold_the_latest_filing_of_each_company(inputs, tmp_path):
     assert {c["f"] for c in chunks} == {"HGRD-FY2024", "NWTL-FY2024"}
     vectors = (tmp_path / "out" / "vectors.bin").read_bytes()
     assert len(vectors) == meta["dim"] * meta["count"] == meta["dim"] * len(chunks)
+
+
+def test_unit_files_rank_passages_as_the_server_does(inputs, tmp_path):
+    inputs.export(tmp_path / "out")
+    meta, chunks = read(tmp_path / "out", "meta.json"), read(tmp_path / "out", "chunks.json")
+    index, vector = inputs.index, np.random.default_rng(4).normal(size=32).astype(np.float32)
+    vector /= np.linalg.norm(vector)
+    server = Retriever("units", index=index, query_embedder=lambda q: vector)
+    for f in meta["filings"]:
+        data = (tmp_path / "out" / f"units-{f['ticker']}.bin").read_bytes()
+        start = (f["units"] * 2 + 3) // 4 * 4  # as the page computes it
+        owners = np.frombuffer(data, "<u2", f["units"])
+        vectors = np.frombuffer(data, np.int8, offset=start).reshape(f["units"], meta["dim"])
+        own = [c["t"] for c in chunks if c["f"] == f["key"]]
+        best = np.full(len(own), -1.0)
+        np.maximum.at(best, owners, vectors @ vector * f["unit_scale"] / 127)
+        want = server._best_units(vector, [f["key"]])[server._filing == f["key"]]
+        assert np.allclose(best, want, atol=0.02)
 
 
 def test_changed_passage_fails_and_writes_nothing(inputs, tmp_path):

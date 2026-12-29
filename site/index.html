@@ -270,6 +270,63 @@ function detectCompanies(question, filings) {
   if (!found.length) found = filings.filter(f => f.brands.some(n => has(n, "i")));
   return found.map(f => f.ticker);
 }
+
+// The question without the company, the period and mentions of the filing: a table row holds none
+// of them, so they would only blur the match. The patterns come from the server's own code.
+function focusQuestion(question, filings, patterns) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const names = filings.flatMap(f => [...f.names, f.company, f.ticker]).sort((a, b) => b.length - a.length);
+  const suffix = "(?:,?\\s+(?:Inc|Corp|Corporation|Company|Co)\\b\\.?)?(?:['\u2019]s\\b|(?<=s)['\u2019])?";
+  const name = `(?:the\\s+)?(?<![A-Za-z0-9&])(?:${names.map(esc).join("|")})(?![A-Za-z0-9&])${suffix}`;
+  const joined = `\\s*(?:,\\s*)?(?:(?:and|or|versus|vs\\.?|than|compared\\s+(?:to|with))\\b\\s*)?`;
+  let text = question.replace(new RegExp(`(?:\\b(?:between|at|for)\\s+)?${name}(?:${joined}${name})*`, "gi"), " ")
+    .replace(new RegExp(patterns.filing, "gi"), " ").replace(new RegExp(patterns.period, "gi"), " ");
+  if (text === question) return question;
+  const dangling = new RegExp(patterns.dangling, "gi");
+  for (let before = null; before !== text;) {
+    before = text;
+    text = text.replace(/\(\s*[,;]?\s*\)/g, " ").replace(/\s+/g, " ").replace(/\s+(?=[?.!,;:)])/g, "")
+      .replace(/([,;:])(?=[?.!,;:])/g, "").replace(dangling, "").trim().replace(/^[,;:.\- ]+/, "");
+  }
+  const words = (text.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !SMALL_WORDS.has(w));
+  return words.length >= 2 ? text[0].toUpperCase() + text.slice(1) : question;
+}
+const SMALL_WORDS = new Set(("a an and are as at be been by did do does for from had has have how in is it its " +
+  "of on or our that the their this to was we were what which with").split(" "));
+
+// What a search result shows first: its line with the most words from the question, with the
+// headings above it. Null means no line has any, so show the opening lines.
+function matchingPart(parts, question) {
+  const wordsOf = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !SMALL_WORDS.has(w));
+  const asked = new Set(wordsOf(question));
+  const lines = parts.flatMap(p => p.type === "text" ? sentences(p.lines) : p.lines || p.rows.map(r => r.line));
+  let best = null, top = 0;
+  for (const line of lines) {
+    const label = new Set(wordsOf(isRow(line) ? cellsOf(line)[0] : line));
+    const score = [...label].filter(w => asked.has(w)).length / Math.sqrt(label.size || 1);
+    if (score > top) { top = score; best = line; }
+  }
+  if (!best) return null;
+  const plain = parts.find(p => p.type === "plain" && p.lines.includes(best));
+  if (!plain) return focusOn(parts, l => l === best);
+  const at = plain.lines.indexOf(best), first = plain.lines.findIndex(l => isRow(l) && cellsOf(l).some(hasAmount));
+  if (at <= first) return null;
+  const before = parts[parts.indexOf(plain) - 1];
+  const caption = before && before.type === "text" ? before.lines.filter(l => l.trim()).slice(-2).filter(l => l.length <= 260) : [];
+  return [{ type: "text", lines: caption }, { type: "plain", lines: [...plain.lines.slice(0, first), "…", best] }]
+    .filter(p => p.lines.length);
+}
+
+// Each passage's best row or sentence. `owners[u]` is the passage unit u belongs to.
+function bestUnits(vector, owners, vectors, scale, count) {
+  const d = vector.length, best = new Float32Array(count).fill(-1);
+  for (let u = 0; u < owners.length; u++) {
+    let s = 0; const o = u * d;
+    for (let j = 0; j < d; j++) s += vector[j] * vectors[o + j];
+    if (s * scale / 127 > best[owners[u]]) best[owners[u]] = s * scale / 127;
+  }
+  return best;
+}
 // Passages arrive as text in which table rows look like "label | value | value".
 const isRow = line => line.includes(" | ") || line.startsWith("| ") || line.endsWith(" |");
 const cellsOf = line => line.split("|").map(c => c.trim());
@@ -647,6 +704,28 @@ function loadIndex() {
   return indexPromise;
 }
 
+// Rows and sentences of one company, fetched the first time it is searched.
+const UNITS = {};
+function loadUnits(filing) {
+  UNITS[filing.ticker] ||= fetch(`units-${filing.ticker}.bin`)
+    .then(r => { if (!r.ok) throw new Error(`units-${filing.ticker}.bin: ${r.status}`); return r.arrayBuffer(); })
+    .then(b => ({ owners: new Uint16Array(b, 0, filing.units),
+                  vectors: new Int8Array(b, Math.ceil(filing.units * 2 / 4) * 4) }))
+    .catch(e => { delete UNITS[filing.ticker]; throw e; });
+  return UNITS[filing.ticker];
+}
+
+// Five passages from each filing, ranked by their best row or sentence, taking turns.
+async function rankByUnits(vector, filings) {
+  const lists = await Promise.all(filings.map(async f => {
+    const { owners, vectors } = await loadUnits(f);
+    const own = CHUNKS.flatMap((c, i) => c.f === f.key ? [i] : []);
+    const best = bestUnits(vector, owners, vectors, f.unit_scale, own.length);
+    return own.map((i, n) => ({ i, score: best[n] })).sort((a, b) => b.score - a.score).slice(0, TOP_K);
+  }));
+  return Array.from({ length: TOP_K }, (_, n) => lists.flatMap(l => l[n] ? [l[n]] : [])).flat();
+}
+
 function loadModel() {
   modelPromise ||= (async () => {
     const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6");
@@ -697,7 +776,7 @@ function card(hit, n, query, semantic) {
       el("div", {}, el("span", { class: "cite" }, `[${n + 1}]`), " ", el("span", { class: "src" }, `${f.company}, fiscal ${f.fiscal_year}`), " ",
         el("span", { class: "sec" }, `· ${c.s}`)),
       el("span", { class: "score" }, semantic ? `similarity ${hit.score.toFixed(3)}` : "keyword match")),
-    evidence(full, preview(full), text => highlight(text, query), () => false, `Table in search result ${n + 1}`),
+    evidence(full, matchingPart(full, query) || preview(full), text => highlight(text, query), () => false, `Table in search result ${n + 1}`),
     el("div", { class: "hit-foot" }, el("span", { class: "sec" }, `${f.form} filed ${f.filing_date}`), link(f.url, "Open filing on SEC.gov ↗")));
 }
 
@@ -736,8 +815,11 @@ async function search() {
     let hits, semantic = true;
     try {
       const extractor = await loadModel();
-      const out = await extractor(META.query_instruction + text, { pooling: "cls", normalize: true });
-      hits = rank(out.data, keys);
+      const embed = async t => (await extractor(META.query_instruction + t, { pooling: "cls", normalize: true })).data;
+      const filings = META.filings.filter(f => keys.has(f.key));
+      hits = filings.length < META.filings.length && filings.every(f => f.units)
+        ? await rankByUnits(await embed(focusQuestion(text, filings, META.focus)), filings)
+        : rank(await embed(text), keys);
     } catch (e) {
       console.warn(e);
       semantic = false;
