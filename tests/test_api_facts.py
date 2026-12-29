@@ -48,6 +48,23 @@ def test_two_readings_and_missing_evidence_are_different_states():
     assert none["missing"][0]["ticker"] == "AAPL" and not none["facts"]
 
 
+def test_a_missing_figure_is_looked_for_once_in_its_own_filing_and_never_used():
+    calls = []
+
+    class Recording(Stub):
+        def search(self, question, scope, k):
+            calls.append((question, scope.tickers, scope.years, scope.filing_ids, k))
+            return [Hit(text="Inventories of the components business were $7,286 million.")]
+
+    body = ask(served(retriever=Recording()), "What was Apple's inventory at the end of fiscal 2025?").json()
+    assert calls == [("What was Apple's inventories in fiscal 2025?", ["AAPL"], [2025], ["AAPL-FY2025"], 2)]
+    assert body["missing"][0]["passages"] == [1] and body["sources"][0]["n"] == 1
+    assert body["verification"] == "insufficient" and "7,286" not in body["answer"] and not body["facts"]
+    calls.clear()
+    ask(served(retriever=Recording()), "What was Apple's net income in fiscal 2025?")
+    assert not calls  # nothing is missing, so nothing is searched
+
+
 def test_provider_failure_does_not_touch_verified_answers():
     test = served(generator=fails(llm.ProviderTimeout("slow")))
     assert ask(test, "What was Apple's net income in fiscal 2025?").json()["verification"] == "verified"

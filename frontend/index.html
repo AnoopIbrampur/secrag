@@ -521,9 +521,11 @@ function passages(data, claims) {
   const cards = list => list.map(s => sourceCard(s, claims, `src-${s.n}`));
   if (data.mode === "extractive") return cards(all);
   const used = new Set(claims.flatMap(c => c.citations));
+  const again = (data.missing || []).some(m => (m.passages || []).length);
   const rest = all.filter(s => !used.has(s.n));
   return [...cards(all.filter(s => used.has(s.n))), rest.length
-    ? el("details", {}, el("summary", {}, `${used.size ? "Other passages" : "Passages"} it was given (${rest.length})`), cards(rest))
+    ? el("details", {}, el("summary", {}, again ? `Closest passages for what is missing, not an answer (${rest.length})`
+      : `${used.size ? "Other passages" : "Passages"} it was given (${rest.length})`), cards(rest))
     : ""];
 }
 

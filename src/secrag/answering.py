@@ -7,7 +7,7 @@ import json
 import re
 import time
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -188,8 +188,32 @@ def _printed_in(retriever, facts: list[compute.FactOut]) -> tuple[list[SourceOut
     return sources, numbers
 
 
-def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever) -> dict:
+_LOOK_AGAIN, _LOOK_PASSAGES = 3, 2
+
+
+def _look_again(missing: list[compute.Missing], facts: FactStore, scope, retriever, sources: list[SourceOut]) -> None:
+    """One more search per missing figure, inside that company's filing for that year and for that measure only.
+    The passages are places to look. They never complete the answer, so no other line can stand in for the missing one."""
+    for item in missing[:_LOOK_AGAIN]:
+        filing_id = facts.filing_for(item.ticker, item.fiscal_year)
+        if filing_id is None:
+            continue
+        only = replace(scope, tickers=[item.ticker], years=[item.fiscal_year], source_years=[facts.filings[filing_id]["fiscal_year"]],
+                       filing_ids=[filing_id], comparison=False)
+        query = f"What was {item.company}'s {item.name} in fiscal {item.fiscal_year}?"
+        for hit in retriever.search(query, only, _LOOK_PASSAGES):
+            source = next((s for s in sources if s.id == hit.id), None)
+            if source is None:
+                source = SourceOut(n=len(sources) + 1, id=hit.id, text=hit.text, metadata=hit.metadata, score=hit.score,
+                                   ranks=dict(hit.ranks or {}), excerpt=_evidence(hit.text, query))
+                sources.append(source)
+            item.passages.append(source.n)
+
+
+def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever, facts: FactStore, scope) -> dict:
     sources, numbers = _printed_in(retriever, outcome.facts)
+    if outcome.verification == "insufficient":
+        _look_again(outcome.missing, facts, scope, retriever, sources)
     claims = [grounding.Claim(text=text, facts=ids, citations=list(dict.fromkeys(numbers[i] for i in ids if i in numbers)),
                               verification="verified") for text, ids in outcome.claims]
     status, reason = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
@@ -262,7 +286,7 @@ def answer(question: str, retriever, *, k: int | None = None,
             outcome = compute.run(plan, facts, scope.filing_ids)
             base["reading"] = _reading(plan)
             base["assumptions"] += plan.assumed + outcome.assumptions
-            fields = _from_facts(plan, outcome, retriever)
+            fields = _from_facts(plan, outcome, retriever, facts, scope)
             latency["facts_ms"] = round((time.perf_counter() - t) * 1000, 1)
             return done(**fields)
 

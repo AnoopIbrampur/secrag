@@ -58,6 +58,7 @@ class Missing(BaseModel):
     fiscal_year: int
     name: str
     why: str
+    passages: list[int] = Field(default_factory=list)  # sources[].n from a second search for just this figure
 
 
 @dataclass
