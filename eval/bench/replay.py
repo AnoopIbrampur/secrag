@@ -25,7 +25,7 @@ BENCH = ROOT / "eval" / "bench"
 DEVELOPMENT = {"v2/answers_test_final": "v2/test", "v2/answers_test_previous": "v2/test",
                "round3/answers_dev_final": "v1/dev", "answers_dev_final": "v1/dev"}
 HELD_OUT = {"round4/answers_test_final": "v1/test"}
-QUESTIONS = DEVELOPMENT | HELD_OUT
+QUESTIONS = DEVELOPMENT | HELD_OUT | {"answers_test_final": "v1/test"}
 
 
 @dataclass
@@ -60,19 +60,20 @@ class Saved:
         return self.hits
 
 
-def replay(record: dict, saved: Saved) -> answering.AnswerResult:
+def replay(record: dict, saved: Saved, fit_checks=()) -> answering.AnswerResult:
     saved.load(record)
     replies = iter(call["raw"] for call in record["calls"])
     return answering.answer(record["question"], saved, k=run_answers.K,
-                            generator=lambda system, user, schema: next(replies))
+                            generator=lambda system, user, schema: next(replies),
+                            fit_checks=fit_checks)
 
 
-def records(run: str) -> list[dict]:
-    """The run's records without prose, each with its question row."""
+def records(run: str, prose: bool = False) -> list[dict]:
+    """The run's records without prose, or only prose, each with its question row."""
     rows = {r["id"]: r for r in map(json.loads, open(BENCH / f"{QUESTIONS[run]}.jsonl",
                                                  encoding="utf-8"))}
     _, saved = run_answers.read_run(RESULTS / f"{run}.jsonl")
-    return [{**r, "row": rows[i]} for i, r in saved.items() if rows[i]["type"] != "prose"]
+    return [{**r, "row": rows[i]} for i, r in saved.items() if (rows[i]["type"] == "prose") == prose]
 
 
 def differences(run: str, saved: Saved) -> list[str]:

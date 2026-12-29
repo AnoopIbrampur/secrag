@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
-from . import config, grounding, llm, scope as scope_mod
+from . import config, fit, grounding, llm, scope as scope_mod
 
 MAX_QUESTION_CHARS = 1000
 _MAX_OUTPUT_TOKENS = 1500
@@ -136,8 +136,10 @@ def _evidence(text: str, question: str) -> str:
 
 
 def answer(question: str, retriever, *, k: int | None = None,
-           forced_ticker: str | None = None, generator=None) -> AnswerResult:
-    """`generator(system, user, schema)` returns JSON text, or (text, meta)."""
+           forced_ticker: str | None = None, generator=None,
+           fit_checks=fit.CHECKS) -> AnswerResult:
+    """`generator(system, user, schema)` returns JSON text, or (text, meta).
+    `fit_checks` names the checks that an answer fits its question; () turns them off."""
     started = time.perf_counter()
     latency: dict[str, float] = {}
     base: dict = {"request_id": uuid.uuid4().hex}
@@ -232,6 +234,13 @@ def answer(question: str, retriever, *, k: int | None = None,
         return abstain("answer_not_supported",
                        "No statement could be verified against the cited filings.",
                        rejected_claims=report.rejected)
+
+    problem = fit.check(question, scope, [c.text for c in report.accepted], report.figures,
+                        fit_checks) if fit_checks else None
+    if problem:
+        unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, reason="does_not_answer",
+                                         detail=problem[1]) for c in report.accepted]
+        return abstain("does_not_answer", problem[1], rejected_claims=report.rejected + unfit)
 
     def marked(claim: grounding.Claim) -> str:
         markers = "".join(f"[{n}]" for n in claim.citations)

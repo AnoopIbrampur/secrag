@@ -155,3 +155,15 @@ def test_a_wide_question_never_overflows_the_model(monkeypatch):
     result = answering.answer(Q, Stub([Hit(id=f"c{i}", text=table) for i in range(30)]), k=30, generator=gen)
     used = sum(answering._tokens(s.text) for s in result.sources)
     assert 0 < len(result.sources) < 30 and used <= answering._context_budget()
+
+
+def test_a_supported_answer_to_another_question_is_refused():
+    share = Hit(text="(In millions)\n| 2025 | 2024\nShares outstanding | 14,776 | 15,116", id="c2")
+    gen = Gen(reply(("Apple had 14,776 million shares outstanding in fiscal 2025.", [1])))
+    question = "What was Apple's shareholders' equity in fiscal 2025?"
+    result = answering.answer(question, Stub([share]), generator=gen)
+    assert (result.status, result.reason) == ("abstained", "does_not_answer")
+    assert "do not give the amount" in result.answer and not result.claims
+    assert [r.reason for r in result.rejected_claims] == ["does_not_answer"] and result.sources
+    kept = answering.answer(question, Stub([share]), generator=gen, fit_checks=())
+    assert kept.status == "answered" and kept.claims
