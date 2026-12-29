@@ -120,6 +120,20 @@ tr>:first-child{position:sticky;left:0;background:var(--surface);min-width:130px
 td[colspan]{position:static}
 .hit-row>*{box-shadow:inset 0 0 0 100px var(--accent-soft)}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.state{display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--sans);padding:3px 11px 3px 8px;border-radius:999px;background:var(--bar);color:var(--fg);margin:0}
+.state.good{background:var(--good-soft);color:var(--good)}
+.state.bad{background:var(--bad-soft);color:var(--bad)}
+.state-note{font-size:.86rem;color:var(--muted);margin:8px 0 0}
+.facts{margin-top:14px}
+.facts table{font:400 .92rem/1.4 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.facts th,.facts td{padding:8px 12px;vertical-align:top}
+.facts .value{font-weight:600;white-space:nowrap;text-align:right}
+.facts tr>:first-child{min-width:110px}
+.facts .sec{display:block}
+.about{margin:12px 0 0;font-size:.88rem}
+.about dt{font-weight:600;margin-top:10px}
+.about dd{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.quiet{background:none;color:var(--accent);padding:0;font-size:.86rem;margin-top:12px;min-height:32px}
 </style>
 </head>
 <body>
@@ -127,7 +141,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   <header>
     <p class="kicker">secrag · SEC 10-K questions and answers</p>
     <h1>Get the number from the right filing</h1>
-    <p class="lede">10-K filings repeat the same line items every year and at every company. This system limits search to the right filing, answers only from cited passages, and refuses when it can't.</p>
+    <p class="lede">10-K filings repeat the same line items every year and at every company. This system reads reported figures from the tags in the filing itself, shows the exact cell, and says so when the evidence is missing or the question has two readings.</p>
   </header>
 
   <main>
@@ -137,6 +151,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
         <select id="ticker" aria-label="Company"><option value="">Company from the question</option></select>
         <button class="go" id="go" type="submit">Ask</button>
         <button class="plain" id="clear" type="button">Clear</button>
+        <button class="plain" id="cancel" type="button" hidden>Cancel</button>
       </form>
       <div class="chips" id="examples" role="group" aria-label="Example questions"></div>
       <p class="status" id="status" aria-live="polite">Connecting…</p>
@@ -414,9 +429,19 @@ const REASONS = {
   question_too_long: "The question is too long.",
 };
 
+// What the reader can rely on. The words carry the meaning; colour only repeats it.
+const STATES = {
+  verified: ["good", "\u2713", "Verified figures", "Read from the figures the company tagged in its own filing. No language model wrote a number here."],
+  text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
+  ambiguous: ["", "?", "More than one reading", null],
+  insufficient: ["bad", "\u2715", "Not enough evidence", null],
+};
+
 const EXAMPLES = [
-  { label: "NVIDIA earnings per share", q: "What was NVIDIA's diluted EPS for fiscal 2024?", needs: "NVDA" },
-  { label: "Microsoft operating cash flow", q: "What was Microsoft's operating cash flow during its 2024 fiscal year?", needs: "MSFT" },
+  { label: "Coca-Cola against Verizon", q: "Which had higher operating income in fiscal 2023, Coca-Cola or Verizon?", needs: "VZ" },
+  { label: "NVIDIA cash", q: "How much cash and cash equivalents did NVIDIA have at the end of fiscal 2026?", needs: "NVDA" },
+  { label: "Exxon against Coca-Cola (one side missing)", q: "Compare Exxon Mobil and Coca-Cola on operating income for fiscal 2024.", needs: "XOM" },
+  { label: "Apple debt (two readings)", q: "How much debt did Apple have at the end of fiscal 2025?", needs: "AAPL" },
   { label: "Johnson & Johnson goodwill", q: "How did Johnson & Johnson's goodwill change from fiscal 2023 to fiscal 2024?", needs: "JNJ" },
   { label: "Northwind revenue", q: "What was Northwind Tools' total revenue in fiscal 2024?", needs: "NWTL" },
   { label: "Harbor Grid risks", q: "What risks does Harbor Grid describe for fiscal 2024?", needs: "HGRD" },
@@ -515,22 +540,65 @@ function leftOut(rejected) {
     lost ? el("p", { class: "note" }, `Left out ${lost} statement(s) that could not be matched to the passages.`) : null];
 }
 
+function stateOf(data) {
+  const known = STATES[data.verification];
+  if (!known || data.mode === "extractive") return null;
+  const [tone, sign, name, note] = known;
+  return [el("p", { class: `state ${tone}` }, el("span", { "aria-hidden": "true" }, sign), name),
+    note ? el("p", { class: "state-note" }, note) : null];
+}
+
+const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+
+// Each verified figure, with its period, the row it is printed in and a link to the cell.
+function factTable(facts) {
+  if (!facts.length) return null;
+  const row = f => el("tr", {},
+    el("th", { scope: "row" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
+    el("td", {}, f.name, el("span", { class: "sec" }, f.period_start ? `${day(f.period_start)} to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
+    el("td", { class: "value" }, f.display),
+    el("td", {}, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
+      el("span", { class: "sec" }, link(f.url, "Open this cell on SEC.gov \u2197") || "")));
+  const seen = new Set();
+  const about = facts.filter(f => !seen.has(f.name) && seen.add(f.name)).map(f => [el("dt", {}, f.name),
+    el("dd", {}, f.definition), el("dd", {}, `Tag: ${[...new Set(facts.filter(x => x.name === f.name).map(x => x.concept))].join(", ")}`)]);
+  const notes = facts.flatMap(f => f.notes.map(n => el("dd", {}, `${f.company}, fiscal ${f.fiscal_year}: ${n}`)));
+  return el("div", { class: "facts" },
+    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Figures used" }, el("table", {},
+      el("thead", {}, el("tr", {}, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", class: i === 2 ? "n" : null }, h)))),
+      el("tbody", {}, facts.map(row)))),
+    el("details", {}, el("summary", {}, "Definitions and notes"),
+      el("dl", { class: "about" }, about, notes.length ? [el("dt", {}, "Worth knowing"), notes] : null)));
+}
+
+function shareButton() {
+  const b = el("button", { type: "button", class: "quiet" }, "Copy link to this question");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; }
+    catch { b.textContent = "Copy the address bar instead"; }
+  });
+  return b;
+}
+
 function render(data) {
   const claims = data.claims || [];
+  const fromFacts = data.mode === "facts";
   const extractive = data.mode === "extractive";
   const title = extractive ? "Passages only"
     : data.status === "answered" ? "Answer"
     : data.status === "needs_clarification" ? "Needs more detail" : "No answer given";
   const text = extractive ? "No language model is configured, showing passages only."
+    : fromFacts && data.verification !== "verified" ? data.answer
     : claims.length ? claims.map(c => [c.text, " ", c.citations.map(marker), " "]) : data.answer;
   const head = el("div", { class: "answer" },
-    el("p", { class: "kicker" }, title),
+    stateOf(data) || el("p", { class: "kicker" }, title),
     el("p", { class: "a" }, text),
+    factTable(data.facts || []),
     !extractive && REASONS[data.reason] && !PLAIN.has(data.reason) ? el("p", { class: "note" }, el("b", {}, "Why: "), REASONS[data.reason]) : null,
     claims.some(c => (c.notes || []).includes("column_unverified"))
       ? el("p", { class: "note" }, "The automatic check found the figure but could not confirm which table column it came from.") : null,
     (data.assumptions || []).length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null,
-    leftOut(data.rejected_claims || []));
+    leftOut(data.rejected_claims || []), shareButton());
   if (data.status === "needs_clarification" && data.reason === "ambiguous_company") {
     const options = [...$("#ticker").options].filter(o => o.value);
     head.append(el("div", { class: "choices", role: "group", "aria-label": "Choose a company" }, options.map(o => {
@@ -552,6 +620,7 @@ function renderError(message, requestId, retryAfter, sources) {
     ...(sources || []).map(s => sourceCard(s, [], `src-${s.n}`)));
 }
 
+const TIMEOUT_MS = 120000;
 let busy = false, sequence = 0, controller = null;
 
 async function ask() {
@@ -560,16 +629,20 @@ async function ask() {
   if (controller) controller.abort();
   controller = new AbortController();
   const mine = ++sequence;
+  const limit = setTimeout(() => controller.abort("timeout"), TIMEOUT_MS);
+  const signal = controller.signal;
+  history.replaceState(null, "", `?${new URLSearchParams({ q: question, ...($("#ticker").value ? { company: $("#ticker").value } : {}) })}`);
   busy = true;
   $("#go").disabled = true;
+  $("#cancel").hidden = false;
   $("#out").replaceChildren();
-  status("Searching and answering. A local model can take half a minute…");
+  status("Looking for the figures. If the passages have to be read, a local model can take half a minute…");
   try {
     const res = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, ticker: $("#ticker").value || null }),
-      signal: controller.signal,
+      signal,
     });
     const data = await res.json().catch(() => null);
     if (mine !== sequence) return;
@@ -584,18 +657,25 @@ async function ask() {
     }
   } catch (e) {
     if (mine !== sequence) return;
-    renderError("Can't reach the server.");
+    renderError(signal.reason === "timeout" ? "No answer after two minutes, so the request was stopped." : "Can't reach the server.");
     status("The question was not answered.", true);
   } finally {
-    if (mine === sequence) { busy = false; $("#go").disabled = false; }
+    clearTimeout(limit);
+    if (mine === sequence) { busy = false; $("#go").disabled = false; $("#cancel").hidden = true; }
   }
 }
 
-function clear() {
+function stop() {
   if (controller) controller.abort();
   sequence++;
   busy = false;
   $("#go").disabled = false;
+  $("#cancel").hidden = true;
+}
+
+function clear() {
+  stop();
+  history.replaceState(null, "", location.pathname);
   $("#q").value = "";
   $("#ticker").value = "";
   $("#out").replaceChildren();
@@ -605,7 +685,15 @@ function clear() {
 
 $("#form").addEventListener("submit", e => { e.preventDefault(); ask(); });
 $("#clear").addEventListener("click", clear);
-start();
+$("#cancel").addEventListener("click", () => { stop(); status("Cancelled."); $("#q").focus(); });
+start().then(() => {
+  // a shared link fills the question in; the reader decides whether to run it
+  const shared = new URLSearchParams(location.search);
+  if (!shared.get("q")) return;
+  $("#q").value = shared.get("q").slice(0, 1000);
+  if (shared.get("company")) $("#ticker").value = shared.get("company");
+  status("Question filled in from the link. Press Ask to run it.");
+});
 </script>
 </body>
 </html>
