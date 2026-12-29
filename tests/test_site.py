@@ -191,7 +191,7 @@ def score(results, system, skipped=None, split="dev", **extra):
 
 
 def test_results_omit_what_is_missing(tmp_path):
-    assert site.export_results(tmp_path) == {"split": "dev", "metrics": []}
+    assert site.export_results(tmp_path) == {"split": "dev", "bench": "v1", "metrics": []}
     retrieval(tmp_path, "baseline", 0.25)
     assert site.export_results(tmp_path)["metrics"] == []  # no number to compare with
     retrieval(tmp_path, "dense_filter", 0.64)
@@ -229,6 +229,29 @@ def test_results_switch_to_the_test_split_and_never_mix(tmp_path):
     assert "locked" not in json.dumps(out)
 
 
+def second_test(folder, skipped):
+    folder.mkdir(exist_ok=True)
+    for preset, value in (("dense_filter", 0.4), ("units", 0.8)):
+        (folder / f"retrieval_test_{preset}.json").write_text(json.dumps(
+            {"benchmark_sha256": "b", "summary": {"n": 9, "complete_sent": value},
+             "questions": [{"id": "p1", "type": "prose"}, {"id": "n1", "type": "numeric"}]}))
+    for system in ("previous", "final"):
+        metrics = {k: {"value": 0.5, "n": 8} for k in ("accuracy, non-prose", "accuracy: compare_companies",
+                                                       "false refusals (answerable)", "abstention recall")}
+        (folder / f"answers_test_{system}.score.json").write_text(json.dumps(
+            {"header": {"system": system, "split": "test"}, "benchmark_sha256": "b",
+             "skipped": skipped, "metrics": metrics}))
+
+
+def test_results_show_the_second_locked_test_once_it_is_finished(tmp_path):
+    second_test(tmp_path / "v2", {"p1": "not run", "n1": "not run"})
+    assert site.export_results(tmp_path)["bench"] == "v1"
+    second_test(tmp_path / "v2", {"p1": "not run"})  # written text is searched but never answered
+    out = site.export_results(tmp_path)
+    assert (out["bench"], out["split"], len(out["metrics"])) == ("v2", "test", 5)
+    assert (out["metrics"][0]["baseline"]["value"], out["metrics"][0]["final"]["value"]) == (0.4, 0.8)
+
+
 # --- what is committed in site/ ---
 
 
@@ -240,7 +263,7 @@ def test_committed_examples_match_the_curated_list():
 
 
 def test_committed_examples_are_rows_of_the_recorded_run():
-    path = site.RESULTS_DIR / "answers_dev_final.jsonl"
+    path = site.RUN_PATH
     if not path.exists():
         pytest.skip("the recorded run is not in this checkout")
     _, records = site.read_run(path)

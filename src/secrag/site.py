@@ -28,6 +28,7 @@ from . import config, scope, store
 
 SITE_DIR = config.ROOT / "site"
 RESULTS_DIR = config.ROOT / "eval" / "results"
+RUN_PATH = RESULTS_DIR / "round3" / "answers_dev_final.jsonl"  # the current system on development questions
 ALIASES_PATH = config.ROOT / "corpus" / "aliases.json"
 
 TICKERS = ("AAPL", "AMZN", "JPM", "MSFT", "NVDA", "XOM")
@@ -189,8 +190,8 @@ def _retrieval_numbers(results_dir: Path, split: str) -> list[dict]:
     return out
 
 
-def _answer_score(results_dir: Path, split: str, system: str) -> dict | None:
-    """A finished, current score file for one system, or None."""
+def _answer_score(results_dir: Path, split: str, system: str, left_out=frozenset()) -> dict | None:
+    """A finished, current score file for one system, or None. ``left_out``: ids never meant to run."""
     path = results_dir / f"answers_{split}_{system}.score.json"
     if not path.exists():
         return None
@@ -198,7 +199,8 @@ def _answer_score(results_dir: Path, split: str, system: str) -> dict | None:
     header = data.get("header", {})
     if header.get("system") != system or header.get("split") != split:
         raise ExportError(f"{path.name} does not describe a {system} run on {split}")
-    if data.get("benchmark_changed_since_run") or "not run" in data.get("skipped", {}).values():
+    unfinished = [i for i, why in data.get("skipped", {}).items() if why == "not run" and i not in left_out]
+    if data.get("benchmark_changed_since_run") or unfinished:
         return None
     return data
 
@@ -227,13 +229,41 @@ def _answer_numbers(results_dir: Path, split: str) -> list[dict]:
     return out
 
 
+def _second_test(results_dir: Path) -> list[dict]:
+    """The second locked test: the version published before it against the current one."""
+    paths = [results_dir / f"retrieval_test_{p}.json" for p in (V1_FINAL_PRESET, SHIPPED_PRESET)]
+    if not all(p.exists() for p in paths):
+        return []
+    found = [_json(p) for p in paths]
+    prose = {q["id"] for q in found[0]["questions"] if q["type"] == "prose"}  # searched, not answered
+    before, after = (_answer_score(results_dir, "test", s, prose) for s in ("previous", "final"))
+    if not before or not after:
+        return []
+    if len({d["benchmark_sha256"] for d in (*found, before, after)}) != 1:
+        return []
+    pairs = [("Questions where every needed passage reached the model", "higher",
+              *(_number(d["summary"]["complete_sent"], d["summary"]["n"]) for d in found))]
+    for key, label, better in (
+            ("accuracy, non-prose", "Questions handled correctly: right answer or right refusal", "higher"),
+            ("accuracy: compare_companies", "Comparisons of two companies answered correctly", "higher"),
+            ("false refusals (answerable)", "Answerable questions wrongly refused", "lower"),
+            ("abstention recall", "Questions that should be refused, and were", "higher")):
+        a, b = (d["metrics"][key] for d in (before, after))
+        pairs.append((label, better, _number(a["value"], a["n"]), _number(b["value"], b["n"])))
+    return [{"label": label, "better": better, "baseline": a, "final": b}
+            for label, better, a, b in pairs if a and b]
+
+
 def export_results(results_dir: Path) -> dict:
-    """Numbers for one split only: the locked test split once it has results, else dev."""
+    """Numbers for one test only: the second locked test, else the first, else development."""
+    second = _second_test(results_dir / "v2")
+    if second:
+        return {"split": "test", "bench": "v2", "metrics": second}
     for split in ("test", "dev"):
         metrics = _retrieval_numbers(results_dir, split) + _answer_numbers(results_dir, split)
         if metrics:
             break
-    return {"split": split, "metrics": metrics[:5]}
+    return {"split": split, "bench": "v1", "metrics": metrics[:5]}
 
 
 # ------------------------------------------------------------------ browser search
@@ -307,7 +337,7 @@ def export(out: Path = SITE_DIR, *, run_path: Path | None = None, index=None,
            results_dir: Path = RESULTS_DIR, split: str = "dev") -> dict:
     """Everything is built in memory first, so a failure leaves `out` untouched."""
     out = Path(out)
-    run_path = Path(run_path or results_dir / f"answers_{split}_final.jsonl")
+    run_path = Path(run_path or RUN_PATH)
     index = index or store.load(VARIANT)
     filings = filings or store.read_manifest(config.MANIFEST_PATH)
     examples = export_examples(run_path, Path(config_path or out / "examples.config.json"),

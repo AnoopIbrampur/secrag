@@ -175,7 +175,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
   <section id="live" aria-labelledby="live-h">
     <h2 id="live-h">Live search, runs in your browser</h2>
-    <p class="sub">Searches the latest 10-K of Apple, Amazon, JPMorgan, Microsoft, NVIDIA and Exxon. It finds passages only and does not write answers. The first search downloads the embedding model (about 34 MB) and the passages (about 5 MB).</p>
+    <p class="sub">Searches the latest 10-K of Apple, Amazon, JPMorgan, Microsoft, NVIDIA and Exxon. It finds passages only and does not write answers. The first search downloads the embedding model (about 34 MB) and the passages (about 5 MB), then 1 to 4 MB for each company searched.</p>
     <div class="searchbox">
       <form id="form">
         <input id="q" type="search" placeholder="What are NVIDIA's main competitive risks?" aria-label="Search the filings" autocomplete="off">
@@ -190,7 +190,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
   <section id="numbers" aria-labelledby="numbers-h" hidden>
     <h2 id="numbers-h">Results</h2>
-    <p class="sub">The first version of the system compared with the current one.</p>
+    <p class="sub">An earlier version of the system compared with the current one.</p>
     <ul class="boxes stats" id="stats"></ul>
     <p class="statnote" id="statnote"></p>
     <div class="toplinks">
@@ -204,10 +204,10 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
     <ol class="boxes">
       <li class="box"><p class="kicker">Step 1</p><h3>Question</h3><p>Plain English, about one or more companies and fiscal years.</p></li>
       <li class="box"><p class="kicker">Step 2</p><h3>Filing filter</h3><p>Company and year are read from the question. Only matching filings are searched.</p></li>
-      <li class="box"><p class="kicker">Step 3</p><h3>Dense search</h3><p>Each passage is indexed behind a header naming its company and year.</p></li>
+      <li class="box"><p class="kicker">Step 3</p><h3>Row by row search</h3><p>The question is matched to single table rows and sentences. Comparisons search each filing separately.</p></li>
       <li class="box"><p class="kicker">Step 4</p><h3>Cited answer or refusal</h3><p>Every statement cites a passage. If it cannot be supported, there is no answer.</p></li>
     </ol>
-    <p class="statnote">Keyword search (BM25) and a reranker were tried and left out: adding BM25 gained too little to tell apart from noise, and the reranker did not improve results for its extra delay. <a href="https://github.com/AnoopIbrampur/secrag/blob/main/docs/ablations.md">Details</a>.</p>
+    <p class="statnote">Keyword search (BM25) and a reranker were tried and left out: neither improved results enough to justify its cost. <a href="https://github.com/AnoopIbrampur/secrag/blob/main/docs/ablations.md">Details</a>.</p>
   </section>
   </main>
 
@@ -236,6 +236,7 @@ function needles(text) {
   for (const m of String(text).matchAll(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g)) {
     const t = m[0];
     if (t.length < 2 || YEAR.test(t) || String(text).startsWith("-K", m.index + t.length)) continue;
+    if (new RegExp(`\\b${MONTH}\\.? $`, "i").test(String(text).slice(0, m.index))) continue; // the day in a date
     out.push({ text: t, figure: true });
   }
   for (const m of String(text).matchAll(/["\u201c]([^"\u201c\u201d]{8,})["\u201d]/g)) out.push({ text: m[1], figure: false });
@@ -650,11 +651,15 @@ async function loadResults() {
   const side = (value, label) => el("div", {}, el("b", { class: "num" }, percent(value)), el("span", {}, label));
   $("#stats").replaceChildren(...data.metrics.map(m => el("li", { class: "box" },
     el("p", {}, m.label),
-    el("div", { class: "pair" }, side(m.baseline.value, "first version"), el("i", {}, "→"), side(m.final.value, "current")),
+    el("div", { class: "pair" }, side(m.baseline.value, data.bench === "v2" ? "previous version" : "first version"), el("i", {}, "→"), side(m.final.value, "current")),
     el("p", { class: "was" }, m.baseline.n === m.final.n ? `n = ${m.final.n} questions`
       : `n = ${m.baseline.n} first, ${m.final.n} current`))));
-  $("#statnote").textContent = data.split === "test"
-    ? "Locked test questions, run once after the setup was fixed."
+  $("#statnote").textContent = data.bench === "v2"
+    ? "Second locked test: 166 new questions, run once on the version published 26 December 2026 and on the current one. " +
+      "It has far more comparisons than the first test, where the first version handled 35% correctly and the 26 December version 67%, so the two tests cannot be compared directly. " +
+      "A later re-read of every answer corrected 7 scoring mistakes, which makes it 52% to 77% handled correctly instead of 50% to 79%. " +
+      "Answers to written-text questions were not graded."
+    : data.split === "test" ? "Locked test questions, run once after the setup was fixed."
     : "Development questions. They were also used to choose the setup, so expect these numbers to be optimistic. The locked test questions are not included.";
   $("#numbers").hidden = false;
 }

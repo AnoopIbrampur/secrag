@@ -2,8 +2,9 @@
   {"id": "dev-num-006", "note": null, "kind": "answer"},
   {"id": "dev-num-013", "note": null, "kind": "answer"},
   {"id": "dev-cmpy-005", "note": null, "kind": "answer"},
+  {"id": "dev-cmpc-004", "note": null, "kind": "answer"},
   {"id": "dev-unans-001", "note": null, "kind": "refusal"},
   {"id": "dev-unans-010", "note": null, "kind": "refusal"},
   {"id": "dev-ambc-001", "note": null, "kind": "refusal"},
-  {"id": "dev-num-024", "note": "The question asks what Walmart still owed suppliers on its balance sheet: accounts payable of $58,666 million, which was in passage [1]. The answer used the supplier finance table in passage [4] instead, and mislabelled a line: $41,335 million is the invoices confirmed during the year, not paid (paid was $40,810 million). The automatic check let it through because both figures appear in the cited passage.", "kind": "failure"}
+  {"id": "dev-num-017", "kind": "failure", "note": "The question asks for the balance sheet line: cash and cash equivalents of $10,605 million. Search ranked a table of securities above the balance sheet, which was not among the passages, and the answer took that table's cash equivalents column, $8,285 million. The automatic check let it through because the figure is in the cited passage."}
 ]

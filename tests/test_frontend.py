@@ -37,6 +37,7 @@ const out = {
   inside: findSpans("rate of 11.6% and 1.65 and 1.6.", needles("It was 1.6% in fiscal 2024.")),
   money: findSpans("Cash | $118,548 | 2024", needles("Cash was $118,548 million in 2024.")),
   years: needles("In fiscal 2024 the 10-K listed 5 items."),
+  dates: needles("Cash was $10,605 million on January 25, 2026 and Jan 28, 2024.").map(n => n.text),
 };
 console.log(JSON.stringify(out));
 """
@@ -54,6 +55,7 @@ def test_link_and_highlight_helpers(name):
     assert out["inside"] == [[27, 30]]
     assert out["money"] == [[8, 15]]
     assert out["years"] == []
+    assert out["dates"] == ["10,605"]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
