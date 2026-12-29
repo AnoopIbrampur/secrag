@@ -12,10 +12,13 @@ import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import fit
+from . import fit, resolve
 from .factstore import Fact, FactStore
 
 _LEGAL = re.compile(r"(?<!^)(?=[A-Z][a-z])")
+# Dimensions that split the company itself. Others split a line by loan, asset class or position in a statement.
+_SPLITS = {"StatementBusinessSegmentsAxis", "SubsegmentsAxis", "ProductOrServiceAxis", "StatementGeographicalAxis",
+           "ConsolidationItemsAxis", "LegalEntityAxis", "MajorCustomersAxis", "ConcentrationRiskByTypeAxis"}
 # Members that name no part of the business: the parent's share of a total, for example.
 _WHOLE = {"us-gaap:ParentMember", "us-gaap:RetainedEarningsMember", "us-gaap:CommonStockMember",
           "us-gaap:OperatingSegmentsMember", "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"}
@@ -41,7 +44,7 @@ class Bound:
 
 def parts(fact: Fact) -> str:
     """"Consumer Segment", or "" for the whole company."""
-    members = [m for _, m in fact.dimensions if m not in _WHOLE]
+    members = [m for axis, m in fact.dimensions if axis.split(":")[-1] in _SPLITS and m not in _WHOLE]
     return ", ".join(_LEGAL.sub(" ", m.split(":")[-1].removesuffix("Member")) for m in members)
 
 
@@ -73,6 +76,11 @@ def bind(store: FactStore, figures: list[fit.Figure]) -> list[Bound]:
                     found.append(fact)
         out.append(Bound(figure, found))
     return out
+
+
+def _measures(concepts: set[str]) -> set[str]:
+    """The concepts, and the catalogue measures they are equivalent names for."""
+    return concepts | {m.key for m in resolve.catalogue()["metrics"].values() if concepts & set(m.concepts)}
 
 
 def _letters(text: str) -> str:
@@ -110,5 +118,6 @@ def check(question: str, scope, bound: list[Bound], names: dict[str, str]) -> st
         concepts = {c for b in side for c in b.concepts}
         if not concepts:
             return f"No tagged figure could be confirmed for {name}, so the two sides cannot be compared."
+        concepts = _measures(concepts)
         shared = concepts if shared is None else shared & concepts
     return None if shared else "The figures found for the two sides measure different things, so they cannot be compared."
