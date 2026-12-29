@@ -1,6 +1,7 @@
 """Tagged facts: normalizing, resolving a question, calculating, and refusing."""
 import ast
 import json
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -447,3 +448,73 @@ def test_facts_know_their_table():
     cell = '<table><tr><td>Assets</td><td><ix:nonFraction name="us-gaap:Assets" contextRef="c" id="a">{}</ix:nonFraction></td></tr></table>'
     got = extraction.extract_facts(f"<html><body>{header}{cell.format(5)}<p>x</p>{cell.format(7)}</body></html>")
     assert [f.table for f in got] == [0, 1]
+
+
+# --- a line is what its full printed name says ---
+
+def statements(filing, extra, table):
+    """An income statement and a balance sheet, enough to be recognized, with the given lines on them."""
+    end = "2023-12-31"
+    base = [("NetIncomeLoss", "9000000", "Net income", True), ("IncomeTaxExpenseBenefit", "2000000", "Income taxes", True), ("EarningsPerShareDiluted", "2", "Diluted", True),
+            ("Assets", "90000000", "Total assets", False), ("LiabilitiesAndStockholdersEquity", "90000000", "Total liabilities and equity", False)]
+    return [fact(filing, concept, value, end, "2023-01-01" if flow else None, label=label, table=table + (not flow),
+                 unit="USD/shares" if "PerShare" in concept else "USD") for concept, value, label, flow in [*base, *extra]]
+
+
+def printed_store(ko=(), vz=()):
+    return factstore.FactStore([*statements("KO-FY2023", ko, 10), *statements("VZ-FY2023", vz, 20)], FILINGS)
+
+
+def test_total_is_part_of_a_name_when_the_filing_prints_both():
+    store = printed_store([("OtherNonoperatingIncomeExpense", "5000000", "Other income, net", True), ("NonoperatingIncomeExpense", "7000000", "Total other income, net", True)])
+    assert "$7 million" in asked("What was Coca-Cola's total other income, net in fiscal 2023?", store).text
+    assert "$5 million" in asked("What was Coca-Cola's other income, net in fiscal 2023?", store).text
+
+
+def test_total_liabilities_and_equity_is_not_total_liabilities():
+    both = [("Liabilities", "60000000", "Total liabilities", False)]
+    out = asked("Which had higher total liabilities and equity in fiscal 2023, Coca-Cola or Verizon?", printed_store(both, both))
+    assert not out.facts or {f.concept for f in out.facts} == {"us-gaap:LiabilitiesAndStockholdersEquity"}
+
+
+def test_the_same_name_for_different_measures_is_not_compared():
+    out = asked("Which had higher total operating expenses in fiscal 2023, Coca-Cola or Verizon?",
+                printed_store([("OperatingExpenses", "30000000", "Total operating expenses", True)], [("CostsAndExpenses", "80000000", "Total operating expenses", True)]))
+    assert out.verification == "insufficient" and "different measures" in out.text and "higher" not in out.text
+    assert {f.display for f in out.facts} == {"$30 million", "$80 million"}
+
+
+def test_a_shared_measure_is_compared_and_the_differing_line_is_mentioned():
+    ko = [("ProfitLoss", "9500000", "Net income", True)]
+    records = [f for f in statements("KO-FY2023", ko, 10) if f.concept != "us-gaap:NetIncomeLoss"]
+    records.append(year("KO-FY2023", "NetIncomeLoss", "9000000", label="Net income attributable to shareowners", table=10))
+    out = asked("Which had higher net income in fiscal 2023, Coca-Cola or Verizon?", factstore.FactStore([*records, *statements("VZ-FY2023", (), 20)], FILINGS))
+    assert out.verification == "verified" and "did not differ" not in out.text
+    assert out.text.endswith('Coca-Cola\'s own line "Net income" is $9.5 million, a different measure.'), out.text
+
+
+def test_a_calculation_uses_the_line_the_company_prints_under_that_name():
+    name = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    store = printed_store([("StockholdersEquity", "27000000", "Equity attributable to shareowners", False), (name, "36000000", "Total equity", False)])
+    assert "40.0%" in asked("What was Coca-Cola's total equity as a percentage of total assets in fiscal 2023?", store).text
+
+
+def test_a_line_named_after_the_company_keeps_its_meaning():
+    name = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    store = printed_store([("StockholdersEquity", "27000000", "Total Coca-Cola shareholders' equity", False), (name, "36000000", "Total shareholders' equity", False)])
+    assert "30.0%" in asked("What was Coca-Cola's total Coca-Cola shareholders' equity as a percentage of total assets in fiscal 2023?", store).text
+
+
+@pytest.mark.parametrize("bracketed, shown", [(False, " of $191 million"), (True, " of -$191 million"), (None, " of -$191 million")])
+def test_a_line_quoted_by_name_keeps_the_sign_it_is_printed_with(bracketed, shown):
+    line = year("KO-FY2023", "ForeignCurrencyTransactionGainLossBeforeTax", "-191000000", label="Foreign currency adjustments", table=10)
+    store = factstore.FactStore([*statements("KO-FY2023", (), 10), replace(line, bracketed=bracketed)], FILINGS)
+    assert shown in asked("What were Coca-Cola's foreign currency adjustments in fiscal 2023?", store).text
+
+
+@pytest.mark.parametrize("cell, negative", [("(<ix:nonFraction {}>191</ix:nonFraction>", True), ("$ (<ix:nonFraction {}>191</ix:nonFraction>)", True),
+                                            ("<ix:nonFraction {}>191</ix:nonFraction>", False), ("$<ix:nonFraction {}>191</ix:nonFraction>", False)])
+def test_the_printed_bracket_is_read_from_the_cell(cell, negative):
+    from lxml import html
+    tree = html.fromstring("<table><tr><td>Line</td><td>" + cell.format('name="us-gaap:X"') + "</td></tr></table>")
+    assert extraction._bracketed(next(e for e in tree.iter() if e.tag == "ix:nonfraction")) is negative

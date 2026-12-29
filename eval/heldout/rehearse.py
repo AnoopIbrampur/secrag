@@ -1,6 +1,6 @@
 """Practise the held-out procedure on filings that were already used, to find faults in the sampler and the scorer.
 
-    python -m eval.heldout.rehearse --out eval/repro/rehearsal --seed 7 [--ask 28]
+    python -m eval.heldout.rehearse --seed 21 22 23 [--out eval/repro/rehearsal --ask 28]
 
 Draws rows as eval.heldout.sample does, words them by template instead of by a writer, and scores the answers that
 need no model. `--ask N` also writes N of the questions left over, for eval/heldout/run.py. The questions are
@@ -23,32 +23,32 @@ STATUS = {"verified": "answered", "ambiguous": "needs_clarification"}
 
 
 def word(brief: dict, names: list[str]) -> str:
-    """A plain question for a brief about printed figures."""
+    """A plain question for a brief about printed figures. It repeats the printed label, so it is easier than a
+    question worded by someone else."""
     row, group = brief["rows"][0], brief["group"]
-    line, year = row["row"], row["fiscal_year"]
+    line, year = brief["line"] if group == "calculation" else row["row"], row["fiscal_year"]
     line = line if line[:2].isupper() else line[0].lower() + line[1:]
-    if group == "companies":
-        return f"Which had higher {brief['line']} in fiscal {year}, {names[0]} or {names[1]}, and what were the figures?"
-    if group == "years":
-        return f"How did {names[0]}'s {brief['line']} change from fiscal {year} to fiscal {brief['rows'][1]['fiscal_year']}?"
-    if group == "calculation":
-        return f"What was {names[0]}'s {brief['line']} in fiscal {year}?"
     heading = row["heading"].strip(" :")
-    under = f" ({heading})" if heading and len(line.split()) < 3 else ""
+    line += f" ({heading})" if heading and heading.lower() not in row["row"].lower() and len(row["row"].split()) < 3 and group != "calculation" else ""
+    if group == "companies":
+        return f"Which had higher {line} in fiscal {year}, {names[0]} or {names[1]}, and what were the figures?"
+    if group == "years":
+        return f"How did {names[0]}'s {line} change from fiscal {year} to fiscal {brief['rows'][1]['fiscal_year']}?"
     where = f", according to the table \"{row['caption'].split(' / ')[0]}\"" if group in ("note", "part") else ""
-    return f"What was {names[0]}'s {line}{under} in fiscal {year}{where}?"
+    return f"What was {names[0]}'s {line} in fiscal {year}{where}?"
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=config.ROOT)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--seed", type=int, nargs="+", required=True)
     parser.add_argument("--ask", type=int, default=0)
     args = parser.parse_args(argv)
-    if args.seed == sample.SEED:
+    if sample.SEED in args.seed:
         parser.error("that seed is reserved for the held-out filings")
-    keys = [d for d in sample.draw(args.root, args.seed) if d["group"] in sample.SIZES]
+    tables = sample.read_tables(args.root)
+    keys = [{**d, "id": f"s{seed}-{d['id']}"} for seed in args.seed for d in sample.draw(args.root, seed, tables=tables) if d["group"] in sample.SIZES]
     store = factstore.load()
     manifest = {"filings": list(store.filings.values())}
     counts: dict = defaultdict(Counter)
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> None:
         question = word(sample.brief(key), names)
         plan = resolve.plan(question, scope.resolve(question, manifest), store)
         if isinstance(plan, resolve.Unresolved):
-            counts[key["group"]]["left to the model"] += 1
+            counts[key["group"]]["passed on"] += 1
             left[key["group"]].append({"id": key["id"], "question": question})
             continue
         result = verified.ask(question, store)
@@ -66,8 +66,13 @@ def main(argv: list[str] | None = None) -> None:
         counts[key["group"]][verdict["outcome"]] += 1
         if verdict["outcome"] != "right":
             print(verdict["outcome"].upper(), verdict.get("why", ""), question, "| printed:", [g["displayed"] for g in key["gold"]], "| answer:", result["answer"][:240])
+    for group, found in counts.items():
+        print(f"{group:12}", dict(found))
+    print(f"{'all':12}", dict(sum(counts.values(), Counter())))
+    if not args.out:
+        return
     args.out.mkdir(parents=True, exist_ok=True)
-    rng, pool = random.Random(args.seed), {g: q[:] for g, q in left.items()}
+    rng, pool = random.Random(args.seed[0]), {g: q[:] for g, q in left.items()}
     asked: list[dict] = []
     while len(asked) < args.ask and any(pool.values()):  # one from each group in turn
         for group in [g for g in pool if pool[g]]:
@@ -75,8 +80,6 @@ def main(argv: list[str] | None = None) -> None:
                 asked.append(pool[group].pop(rng.randrange(len(pool[group]))))
     for name, items in (("gold", keys), ("questions", asked)):
         (args.out / f"{name}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in items), encoding="utf-8")
-    for group, found in counts.items():
-        print(f"{group:12}", dict(found))
 
 
 if __name__ == "__main__":

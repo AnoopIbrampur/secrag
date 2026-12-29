@@ -21,9 +21,9 @@ from pathlib import Path
 
 from . import paths
 
-VERSION = 2
+VERSION = 3
 FIELDS = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end",
-          "dimensions", "label", "decimals", "scale", "table")
+          "dimensions", "label", "decimals", "scale", "table", "bracketed")
 # A table holding all of these for the whole company is that primary statement (any one of each group).
 _NET = {"us-gaap:NetIncomeLoss", "us-gaap:ProfitLoss", "us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic"}
 _CASH_FLOW = "us-gaap:NetCashProvidedByUsedIn{}Activities"
@@ -52,6 +52,7 @@ class Fact:
     decimals: str = ""
     scale: int = 0
     table: int = -1
+    bracketed: bool | None = None   # printed as a negative; None if unknown
 
     @property
     def id(self) -> str:
@@ -224,7 +225,7 @@ def _raw(filing: dict, fixtures: bool) -> bytes | None:
 def normalize(filing_id: str, extracted: list) -> list[Fact]:
     return [Fact(filing_id, x.element, x.concept, Decimal(x.value), x.displayed, x.unit,
                  x.period_start, x.period_end, tuple(sorted(x.dimensions.items())),
-                 x.row_label if any(c.isalpha() for c in x.row_label) else "", x.decimals, x.scale, x.table)
+                 x.row_label if any(c.isalpha() for c in x.row_label) else "", x.decimals, x.scale, x.table, x.bracketed)
             for x in extracted]
 
 

@@ -59,6 +59,7 @@ class Plan:
     read_by: str = "rules"           # rules | label | model
     assumed: list[str] = field(default_factory=list)
     added_year: int | None = None    # the year before, needed to work out a change
+    mismatch: str = ""               # why the same printed name cannot be compared, if no option covers every company
 
 
 @dataclass
@@ -94,7 +95,7 @@ _SPELLING = ((r"\bR\s?&\s?D\b", "r d"), (r"\bSG\s?&\s?A\b", "sg a"), (r"\bPP\s?&
              (r"\bD\s?&\s?A\b", "d a"), (r"\bG\s?&\s?A\b", "g a"), (r"\bU\.\s?S\.?(?=\W|$)", "us"),
              (r"\bUnited States\b", "us"), (r"\bstock-?holder|\bshare-?owner", "shareholder"),
              (r"\bminority interests?\b", "noncontrolling interest"), (r"\bnon-controlling\b", "noncontrolling"),
-             (r"\bright-of-use\b", "right of use"), (r"\btaxes\b", "tax"))
+             (r"\bright-of-use\b", "right of use"), (r"\btaxes\b", "tax"), (r"\ball other\b", "allother"))
 
 
 def words(text: str, joining: bool = False) -> tuple[str, ...]:
@@ -222,13 +223,17 @@ def own_lines(store: FactStore, filing_ids: list[str]) -> dict[tuple[str, ...], 
     return out
 
 
+def _tag_words(concept: str) -> str:
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", concept.split(":")[1])
+
+
 def _own_metric(store: FactStore, concept: str, label: str = "") -> Metric:
     for metric in catalogue()["metrics"].values():
         if concept in metric.concepts:
             return metric
     sample = next(f for fs in store._whole.values() for f in fs if f.concept == concept)
     return Metric(f"tag:{concept}", label or sample.label or concept, sample.start is None, sample.unit,
-                  f"As tagged by the company: {re.sub(r'(?<!^)(?=[A-Z])', ' ', concept.split(':')[1])}.", (concept,),
+                  f"As tagged by the company: {_tag_words(concept)}.", (concept,),
                   reverse=bool(re.search(r"\((?:gains?|income|earnings)\)", label, re.I) and re.search("GainLoss|IncomeExpense|IncomeLoss", concept)))
 
 
@@ -238,6 +243,60 @@ def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[st
              if f.label and not f.dimensions and tuple(w for w in words(f.label) if w not in _ASKING) == target
              and any(store.on_face(f, name) for name in STATEMENTS)}
     return next(iter(found.items())) if len(found) == 1 else None
+
+
+def line_with_company_name(store: FactStore, filings: dict[str, list[str]], question: str, text: str) -> tuple[str, str] | None:
+    """(concept, label) of a statement line whose name holds the company's own, such as "Total Walmart shareholders'
+    equity". Without "Walmart" it would be the name of another line."""
+    asked, rest = words(question, joining=True), words(text, joining=True)
+    found = {}
+    for f in (f for ids in filings.values() for fid in ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions):
+        name = words(re.sub(r"\([^)]*\)|\d+$", " ", f.label), joining=True)
+        if len(name) > 2 and not set(name) <= set(rest) and any(asked[i:i + len(name)] == name for i in range(len(asked) - len(name) + 1)) \
+                and any(store.on_face(f, s) for s in STATEMENTS):
+            found[f.concept] = f.label
+    return next(iter(found.items())) if len(found) == 1 else None
+
+
+def lines_by_full_name(store: FactStore, filings: dict[str, list[str]], text: str) -> dict[str, dict[str, str]]:
+    """company -> {concept: label} of the statement lines whose full printed name is what the question names, longest
+    name first. Here "total" and "and" count: "Total other income, net" is not "Other income, net", and "total
+    liabilities and shareholders' equity" is not total liabilities."""
+    asked, longest = words(text, joining=True), 2
+    out: dict[str, dict[str, str]] = {}
+    for ticker, filing_ids in filings.items():
+        for f in (f for fid in filing_ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions):
+            name = words(re.sub(r"\([^)]*\)|\d+$", " ", f.label), joining=True)
+            if len(name) < longest or any(w in _WORKED_OUT for w in name):
+                continue
+            at = next((i for i in range(len(asked) - len(name) + 1) if asked[i:i + len(name)] == name), None)
+            if at is None or any(w not in _ASKING | _WORKED_OUT | _JOINING for w in asked[:at] + asked[at + len(name):]):
+                continue
+            if any(store.on_face(f, s) for s in STATEMENTS):
+                if len(name) > longest:
+                    longest, out = len(name), {}
+                out.setdefault(ticker, {})[f.concept] = f.label
+    return out
+
+
+def printed_meanings(store: FactStore, filings: dict[str, list[str]], tokens: tuple[str, ...], named: str = "") -> list[tuple[str, ...]] | None:
+    """The catalogue entries named, except that where a company's statement prints that very name for another measure
+    ("Total equity" with noncontrolling interests in it), that measure is meant. None if that cannot be settled."""
+    metrics, out = catalogue()["metrics"], []
+    by_concept = {c: key for key, m in metrics.items() for c in m.concepts}
+    for start, end, target in _spans(tokens):
+        if len(target) == 1 and target[0] in metrics and end - start > 1 and named not in metrics[target[0]].concepts:
+            printed = [{f.concept for fid in ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions
+                        and words(re.sub(r"\([^)]*\)|\d+$", " ", f.label)) == tokens[start:end] and any(store.on_face(f, s) for s in STATEMENTS)}
+                       for ids in filings.values()]
+            other = {c for concepts in printed for c in concepts} - set(metrics[target[0]].concepts)
+            if other:
+                if len(other) > 1 or not all(concepts == other for concepts in printed) or not other <= by_concept.keys():
+                    return None
+                target = (by_concept[other.pop()],)
+        if target not in out:
+            out.append(target)
+    return out
 
 
 # "after accumulated depreciation", "leaving out marketable securities", "per share of common stock"
@@ -331,17 +390,24 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     left = [t for t in left if t not in work or t in _DIRECTION and len(years) < 2]
     if _COUNTING.search(question) or _SUMMING.search(question) and len(years) * len(scope.tickers) * len(found or "1") > 1:
         return Unresolved("unsupported", "a count or a sum")
-    filings = [fid for t in scope.tickers for y in years if (fid := store.filing_for(t, y, scope.filing_ids))]
+    by_company = {t: [fid for y in years if (fid := store.filing_for(t, y, scope.filing_ids))] for t in scope.tickers}
+    filings = [fid for ids in by_company.values() for fid in ids]
+    fitting = {c for target in found for k in target if k in known["metrics"] for c in known["metrics"][k].concepts}
+    full = lines_by_full_name(store, by_company, text)
+    named = line_with_company_name(store, by_company, question, text)
+    if named and len(scope.tickers) == 1 and full:
+        full = {scope.tickers[0]: dict([named])}
     if len(scope.tickers) == 1:  # a line of its own statements that goes by exactly this name
         said = tuple(w for w in words(text) if w not in _ASKING)
         line = own_statement_line(store, filings, said) if said else None
-        quoted = bool(line and work)  # "increase (decrease) in cash" is part of the name here
-        if quoted:
+        if len(full.get(scope.tickers[0], ())) == 1:
+            line = next(iter(full[scope.tickers[0]].items()))
+            quoted = False
+        elif quoted := bool(line and work):  # "increase (decrease) in cash" is part of the name here
             work = set()
         elif not line:
             said = tuple(w for w in said if w not in work)
             line = own_statement_line(store, filings, said) if said else None
-        fitting = {c for target in found for k in target if k in known["metrics"] for c in known["metrics"][k].concepts}
         if line and line[0] not in fitting:
             own = _own_metric(store, *line)
             one = not quoted and not left and len(found) == 1 and all(k in known["metrics"] for k in found[0])
@@ -350,6 +416,24 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
             else:
                 out.metrics, out.read_by = [own], "label"
             return _checked(out, question, work)
+    elif len(full) == len(scope.tickers) and all(len(c) == 1 for c in full.values()) and all(k in known["metrics"] for t in found for k in t):
+        printed = {concept: label for lines in full.values() for concept, label in lines.items()}
+        if not printed.keys() <= fitting or len(printed) > 1:  # every company prints this name; do they mean the same line?
+            own = list({m.key: m for m in (_own_metric(store, *item) for item in printed.items())}.values())
+            usual = [known["metrics"][k] for k in found[0]] if len(found) == 1 and not left else []
+            own = [m for m in usual if m.key not in {o.key for o in own}] + own
+            if len(own) > 1:
+                out.options = own
+                if len(printed) > 1:
+                    out.mismatch = (f'The companies use the same line name, "{next(iter(printed.values()))}", for different measures (tagged '
+                                    f'{" and ".join(sorted(map(_tag_words, printed)))}), so their figures are not compared.')
+            else:
+                out.metrics, out.read_by = own, "label"
+            return _checked(out, question, work)
+    if len(found) > 1 and not left:  # the parts of a calculation, each read as the company prints it
+        found = printed_meanings(store, by_company, words(text), named[0] if named else "")
+        if found is None:
+            return Unresolved("unknown_metric", "a company prints one of these names for another measure")
     if found and not left and (len(found) < 2 or _OF.search(question) or not one_name_of_two(text)):
         return _checked(_with(out, found, question, known), question, work)
 
@@ -364,6 +448,8 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
 
     if chooser is None or not _AMOUNT.search(question):
         return Unresolved("unknown_metric", " ".join(left))
+    if _QUOTED.search(text):  # a table or a line quoted by name, which a choice from the list cannot take into account
+        return Unresolved("unknown_metric", "the question quotes a table or a line")
     choice = _choose(question, chooser)
     if choice is None or choice.covers == "none of these" or not choice.metrics:
         return Unresolved("unknown_metric", " ".join(left))
@@ -373,8 +459,6 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     if not keys:
         return Unresolved("unknown_metric", " ".join(left))
     out.read_by = "model"
-    if _QUOTED.search(text):  # a table or a line quoted by name, which the choice cannot take into account
-        return Unresolved("unknown_metric", "the question quotes a table or a line")
     chosen = [known["metrics"][k] for k in keys if k in known["metrics"]]
     if chosen and (label := names_another_line(store, filings, text, chosen)):
         return Unresolved("unknown_metric", f'the question names the line "{label}"')
@@ -430,6 +514,8 @@ def _checked(out: Plan | Unresolved, question: str, work: set[str]) -> Plan | Un
 
 def _with(out: Plan, found: list[tuple[str, ...]], question: str, known: dict) -> Plan | Unresolved:
     """Fill in the metrics, or the options when the wording fits several."""
+    if any(len(target) > 1 for target in found) and len(found) > 1:
+        return Unresolved("unknown_metric", "a name with two meanings inside a calculation")
     for target in found:
         if len(target) > 1:
             out.options = [known["metrics"][k] for k in target]

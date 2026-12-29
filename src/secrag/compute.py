@@ -83,8 +83,9 @@ def _trim(text: str) -> str:
 
 
 def _percent(value: Decimal) -> str:
-    """One decimal, or two below 1%, where one would hide much of the figure."""
-    return f"{_round(value, 2 if abs(value) < 1 else 1)}%"
+    """One decimal, or two significant digits below 1%, where one decimal would hide much of the figure."""
+    size = abs(value)
+    return f"{_round(value, 1 if size >= 1 or not size else 1 - size.adjusted())}%"
 
 
 def show(value: Decimal, unit: str, scale: int = 6, printed: str = "") -> str:
@@ -160,6 +161,15 @@ def _read(store: FactStore, metric: Metric, ticker: str, year: int,
     return None, None, "", why
 
 
+def _printed_the_other_way(store: FactStore, fact: Fact) -> bool:
+    """The company's line counts up what its tag counts down: "Foreign currency adjustments 191" is tagged as a gain
+    of -191. An answer that uses the line's own name must use the line's own sign."""
+    ticker = store.filings[fact.filing_id]["ticker"]
+    same = [f for fid, filing in store.filings.items() if filing["ticker"] == ticker for f in store.by_filing.get(fid, ())
+            if f.concept == fact.concept and f.label == fact.label and f.consolidated and f.value and f.bracketed is not None]
+    return any(f.value < 0 and not f.bracketed for f in same) and not any(f.value < 0 and f.bracketed for f in same)
+
+
 class _Reader:
     def __init__(self, store: FactStore, allowed: list[str] | None, added_year: int | None = None):
         self.store, self.allowed, self.added_year = store, allowed, added_year
@@ -175,7 +185,7 @@ class _Reader:
         if fact is None and year == self.added_year:  # not in the filing asked about, so use that year's own
             fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
         notes: list[str] = []
-        if metric.reverse:
+        if metric.reverse or fact and metric.key.startswith("tag:") and _printed_the_other_way(self.store, fact):
             fact, restated = (f and replace(f, value=-f.value) for f in (fact, restated))
         if fact is None:
             self.missing.append(Missing(ticker=ticker, company=self.company(ticker), fiscal_year=year,
@@ -389,7 +399,14 @@ def _options(plan: Plan, reader: _Reader) -> Outcome:
         key = next(iter(found))
         settled = Plan([m for m in plan.options if m.key == key], None, plan.tickers, plan.years, plan.operation,
                        plan.lowest, read_by=plan.read_by)
-        return run(settled, reader.store, reader.allowed)
+        out = run(settled, reader.store, reader.allowed)
+        # the measure that covers every company is not what one of them prints under this name: say so
+        for f in (f for f in reader.facts.values() if plan.mismatch and f.metric != key and all(f.value != x.value for x in out.facts)):
+            text = f'{_its(f.company)} own line "{f.row_label.strip(" :")}" is {f.display}, a different measure.'
+            out.claims.append((text, [f.id]))
+            out.facts.append(f)
+            out.text += " " + text
+        return out
     if not found:
         return _finish(plan, reader, [], [], [])
     claims = [(sentence(f), [f.id]) for facts in found.values() for f in facts]
@@ -407,7 +424,7 @@ def _finish(plan: Plan, reader: _Reader, claims, calculations, assumptions: list
         return Outcome("verified", " ".join(t for t, _ in claims), claims, facts, calculations, reader.missing, assumptions)
     if reader.missing:
         lines = [f"{m.name} for {m.company}, fiscal {m.fiscal_year}: {m.why}" for m in reader.missing]
-        text = "Not enough evidence to answer. Missing: " + "; ".join(lines) + "."
+        text = "Not enough evidence to answer. " + (plan.mismatch or "Missing: " + "; ".join(lines) + ".")
         if facts:
             text += " What was found is shown below, without a conclusion."
         return Outcome("insufficient", text, [(sentence(f), [f.id]) for f in facts], facts, [], reader.missing, assumptions)

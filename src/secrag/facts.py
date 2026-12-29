@@ -47,6 +47,7 @@ class Fact:
     scale: int = 0          # power of ten between the printed and the actual value
     element: str = ""       # id of the tag, so a link can open the exact cell
     table: int = -1         # which table of the document it is in, counted from 0; -1 in prose
+    bracketed: bool | None = None   # whether its cell prints a bracket or a minus; None in prose
 
 
 # --- values ------------------------------------------------------------------
@@ -119,6 +120,15 @@ def _local(tag) -> str:
 
 def _clean(text: str) -> str:
     return " ".join(text.split())
+
+
+_NEGATIVE = re.compile(r"\W?\s*[(\-\u2212\u2013]\s*\$?\s*[\d.]")
+
+
+def _bracketed(element) -> bool | None:
+    """Whether the figure is printed as a negative. The bracket is outside the tag, and the tag's own sign can differ."""
+    cell = next((a for a in element.iterancestors() if a.tag in ("td", "th")), None)
+    return None if cell is None else bool(_NEGATIVE.match(_text(cell, {"ix:exclude"}).strip()))
 
 
 def _text(element, skip: set[str] = frozenset()) -> str:
@@ -274,7 +284,7 @@ def extract_facts(html: str | bytes, stats: Counter | None = None) -> list[Fact]
             in_table=tr is not None,
             surrounding="" if tr is not None else locator.surrounding(el),
             decimals=el.get("decimals") or "", scale=int(el.get("scale") or 0), element=el.get("id") or "",
-            table=-1 if table is None else tables.setdefault(table, len(tables)),
+            table=-1 if table is None else tables.setdefault(table, len(tables)), bracketed=_bracketed(el),
         ))
     return facts
 

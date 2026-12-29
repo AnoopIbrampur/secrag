@@ -66,9 +66,9 @@ def row(label="Interest expense", cell="(1,527)", scale=6):
 
 
 def test_brackets_around_a_cost_are_layout_but_a_cash_flow_keeps_its_sign():
-    cost = sample.gold(row(), FILING, 2023, None, "interest expense")
+    cost = sample.gold(row(), FILING, 2023, None)
     assert (cost["value"], cost["bracketed"]) == ("1.527E+9", True)
-    flow = sample.gold(row("Net cash used in investing activities", "(3,349)"), FILING, 2023, None, "net cash from investing activities")
+    flow = sample.gold(row("Net cash used in investing activities", "(3,349)"), FILING, 2023, None)
     assert Decimal(flow["value"]) == -3349000000
 
 
@@ -190,3 +190,17 @@ def test_agreement_leaves_out_unsure_rows():
     out = packet.compare(sealed, {"a": {"1": "right", "2": "right", "3": "unsure"}, "b": {"1": "right", "2": "wrong", "3": ""}})
     assert out["with the scorer"]["a"] == {"rows": 2, "agree": 1, "differ": ["2"]}
     assert out["between reviewers"]["a and b"] == {"rows": 2, "agree": 1, "differ": ["2"]}
+
+
+def test_compared_lines_come_from_the_filings_and_not_from_a_list():
+    """A line nobody put on a list is drawn as readily as total assets."""
+    filings = [{**FILING, "filing_id": f"{t}-FY2023", "ticker": t} for t in ("KO", "PEP")]
+    table = {f["filing_id"]: [row("Gizmo refurbishment expense", "1,500"), row("Gizmo refurbishment expense, net", "900")] for f in filings}
+    lines = sample.shared_lines(filings, table, {f["filing_id"]: 6 for f in filings}, {f["filing_id"]: set() for f in filings})
+    assert len(lines[row().statement, "gizmo refurbishment expense"]) == 2
+
+
+@pytest.mark.parametrize("label, drawn", [("Interest income", False), ("Equity in the income of investees", False), ("Net income (loss)", True),
+                                          ("Net cash from operations", True), ("Interest expense", True)])
+def test_a_bracket_that_may_be_layout_is_not_drawn(label, drawn):
+    assert sample.usable(row(label, "(546)"), 2023) is drawn

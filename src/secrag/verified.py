@@ -16,7 +16,7 @@ from .factstore import Fact, FactStore
 STATES = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
           "insufficient": ("abstained", "missing_facts")}
 MAX_QUESTION = 1000
-PACKED = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end", "label", "decimals", "scale", "table")
+PACKED = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end", "label", "decimals", "scale", "table", "bracketed")
 
 
 def reading(plan: resolve.Plan) -> dict:
