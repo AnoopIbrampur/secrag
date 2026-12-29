@@ -450,7 +450,10 @@ def create_app(*, loader=_load_retriever, facts_loader=None, generator=None, pre
             entry["fiscal_years"].append(f["fiscal_year"])
             entry["filings"].append({k: f.get(k) for k in (
                 "filing_id", "fiscal_year", "period_end", "filing_date", "form", "url")})
+        dates = {name: max((f[key] for f in filings if f.get(key)), default=None)
+                 for name, key in (("latest_filing", "filing_date"), ("downloaded", "retrieved"))}
         return {
+            "updated": dates,
             "companies": list(companies.values()),
             "counts": {"companies": len(companies), "filings": len(filings),
                        "chunks": description.get("chunks")},

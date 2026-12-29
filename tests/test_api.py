@@ -286,6 +286,7 @@ def test_corpus_listing():
     body = client().get("/api/corpus").json()
     assert body["companies"][0]["fiscal_years"] == [2025]
     assert body["counts"] == {"companies": 1, "filings": 1, "chunks": 1}
+    assert set(body["updated"]) == {"latest_filing", "downloaded"}
     assert (body["mode"], body["provider"], body["retrieval"]["name"]) == \
         ("extractive", "none", "hybrid_filter")
 

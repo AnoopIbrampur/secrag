@@ -109,6 +109,10 @@ select{font:inherit;font-size:.92rem;padding:10px;border-radius:10px;border:1px 
 .error p{margin:0}
 .choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .corpus{font-size:.84rem;color:var(--muted);margin:14px 2px 0}
+.corpus summary{cursor:pointer}
+.corpus ul{list-style:none;margin:8px 0 0;padding:0}
+.corpus li{padding:7px 0;border-top:1px solid var(--hair)}
+.corpus li a{white-space:nowrap;margin-right:12px}
 .full .passage{margin-top:0}
 .table-scroll{overflow-x:auto;max-width:100%;margin-top:10px;border:1px solid var(--hair);border-radius:8px}
 table{border-collapse:collapse;width:100%;font:400 .92rem/1.35 var(--serif);font-variant-numeric:tabular-nums lining-nums}
@@ -165,7 +169,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
       <div class="chips" id="examples" role="group" aria-label="Example questions"></div>
       <p class="status" id="status" aria-live="polite">Connecting…</p>
     </div>
-    <p class="corpus" id="corpus"></p>
+    <details class="corpus" id="corpus" hidden></details>
     <div id="out" tabindex="-1" aria-live="polite"></div>
   </main>
 
@@ -361,7 +365,7 @@ function el(tag, attrs = {}, ...kids) {
   for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) node.append(kid);
   return node;
 }
-const link = (url, label) => safeSecUrl(url) ? el("a", { href: safeSecUrl(url), target: "_blank", rel: "noopener noreferrer" }, label) : null;
+const link = (url, label, title) => safeSecUrl(url) ? el("a", { href: safeSecUrl(url), target: "_blank", rel: "noopener noreferrer", title, "aria-label": title }, label) : null;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const status = (t, err) => { const n = $("#status"); n.textContent = t; n.classList.toggle("err", !!err); };
 function marked(text, spans) {
@@ -463,11 +467,14 @@ function renderCorpus(data) {
   const select = $("#ticker");
   select.replaceChildren(el("option", { value: "" }, "Company from the question"),
     ...data.companies.map(c => el("option", { value: c.ticker }, `${c.company} (${c.ticker})`)));
-  const names = data.companies.map(c => {
-    const y = c.fiscal_years;
-    return `${c.company} ${y.length > 1 ? `FY${y[0]} to FY${y[y.length - 1]}` : `FY${y[0]}`}`;
-  });
-  $("#corpus").textContent = `${data.counts.filings} 10-K filings from ${data.counts.companies} companies: ${names.join("; ")}.`;
+  const day = d => d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }) : null;
+  const latest = day(data.updated.latest_filing), fetched = day(data.updated.downloaded);
+  $("#corpus").replaceChildren(
+    el("summary", {}, `Covers ${data.counts.filings} 10-K filings from ${data.counts.companies} companies`
+      + (latest ? `. Newest filing: ${latest}` : "") + (fetched ? `. Last checked with the SEC: ${fetched}` : "") + "."),
+    el("ul", {}, data.companies.map(c => el("li", {}, el("b", {}, c.company), " ",
+      c.filings.map(f => link(f.url, `FY${f.fiscal_year}`, `${c.company} 10-K for fiscal ${f.fiscal_year}, year ended ${day(f.period_end)}`))))));
+  $("#corpus").hidden = false;
   $("#mode").textContent = data.mode === "extractive"
     ? "No language model is configured, showing passages only."
     : `Answers are written by ${data.model} from the retrieved passages.`;
