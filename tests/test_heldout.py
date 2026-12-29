@@ -131,3 +131,22 @@ def test_no_held_out_company_is_in_the_corpus():
     held = {c["ticker"] for c in json.loads((ROOT / "eval/heldout/companies.json").read_text())["companies"]}
     ours = {c["ticker"] for c in json.loads((ROOT / "corpus/companies.json").read_text())["companies"]}
     assert len(held) == 11 and not held & ours
+
+
+def printed_row(label, value, statement="", parents=""):
+    return rows.Row("KO-FY2023", statement, "caption", parents, label, ((2023, value),), 6, 0)
+
+
+def test_a_label_printed_with_two_values_is_not_asked_about():
+    table = [printed_row("Other liabilities", "2,541", "balance"), printed_row("Other liabilities", "514", "cash_flow"),
+             printed_row("Amortization(5)", "1,567"), printed_row("Amortization(3)", "1,576"), printed_row("Inventories", "4,424", "balance"),
+             printed_row("Inventories", "4,424"), printed_row("Net income", "10", "income"), printed_row("Net income", "3", parents="Europe")]
+    twice = sample.conflicting(table, 2023)
+    assert ("statement", "other liabilities") in twice and ("", "amortization") in twice
+    assert ("statement", "inventories") not in twice and ("", "inventories") not in twice
+    assert ("statement", "net income") not in twice and ("under Europe", "net income") not in twice
+
+
+def test_a_small_decimal_that_may_be_per_share_is_not_used():
+    assert not sample.usable(printed_row("Net income attributable to the company", "$2.76"), 2023)
+    assert sample.usable(printed_row("Net income per share", "$2.76", "income"), 2023)

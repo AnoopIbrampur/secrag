@@ -93,16 +93,16 @@ _SPELLING = ((r"\bR\s?&\s?D\b", "r d"), (r"\bSG\s?&\s?A\b", "sg a"), (r"\bPP\s?&
              (r"\bD\s?&\s?A\b", "d a"), (r"\bG\s?&\s?A\b", "g a"), (r"\bU\.\s?S\.?(?=\W|$)", "us"),
              (r"\bUnited States\b", "us"), (r"\bstock-?holder|\bshare-?owner", "shareholder"),
              (r"\bminority interests?\b", "noncontrolling interest"), (r"\bnon-controlling\b", "noncontrolling"),
-             (r"\bright-of-use\b", "right of use"), (r"\btaxes on income\b", "tax on income"))
+             (r"\bright-of-use\b", "right of use"), (r"\btaxes\b", "tax"))
 
 
-def words(text: str) -> tuple[str, ...]:
-    """Lower-case content words, singular, without joining words or punctuation."""
+def words(text: str, joining: bool = False) -> tuple[str, ...]:
+    """Lower-case content words, singular, without punctuation or (unless asked for) joining words."""
     for pattern, plain in _SPELLING:
         text = re.sub(pattern, plain, text, flags=re.I)
     text = text.replace("’", "'").lower()
     text = re.sub(r"(?<=\w)'s?\b|'", " ", text)
-    return tuple(singular(w) for w in re.findall(r"[a-z]+|\d[\d.,]*", text) if w not in _JOINING)
+    return tuple(singular(w) for w in re.findall(r"[a-z]+|\d[\d.,]*", text) if joining or w not in _JOINING)
 
 
 # Words that ask or describe the document, and change nothing about which figure is meant.
@@ -160,8 +160,8 @@ def _plain_question(question: str, scope, names: dict[str, str]) -> str:
                   " ", text, flags=re.I)
 
 
-def match_phrases(tokens: tuple[str, ...]) -> tuple[list[tuple[str, ...]], list[str]]:
-    """(catalogue entries named, in order; words nothing explains). Longest phrase first."""
+def _spans(tokens: tuple[str, ...]) -> list[tuple[int, int, tuple[str, ...]]]:
+    """(start, end, catalogue entries) of each measure named, in order. Longest phrase first."""
     known = catalogue()
     taken: list[tuple[int, int, tuple[str, ...]]] = []
     for size in range(min(known["longest"], len(tokens)), 0, -1):
@@ -169,7 +169,12 @@ def match_phrases(tokens: tuple[str, ...]) -> tuple[list[tuple[str, ...]], list[
             target = known["phrases"].get(tokens[i:i + size])
             if target and not any(i < end and start < i + size for start, end, _ in taken):
                 taken.append((i, i + size, target))
-    taken.sort()
+    return sorted(taken)
+
+
+def match_phrases(tokens: tuple[str, ...]) -> tuple[list[tuple[str, ...]], list[str]]:
+    """(catalogue entries named, in order; words nothing explains)."""
+    taken = _spans(tokens)
     covered = {i for start, end, _ in taken for i in range(start, end)}
     left = [t for i, t in enumerate(tokens) if i not in covered and t not in _ASKING]  # may hold _WORKED_OUT words
     found: list[tuple[str, ...]] = []
@@ -177,6 +182,21 @@ def match_phrases(tokens: tuple[str, ...]) -> tuple[list[tuple[str, ...]], list[
         if target not in found:
             found.append(target)
     return found, left
+
+
+def one_name_of_two(text: str) -> bool:
+    """Two known measures side by side with no "and" or comma between them are one name for something else:
+    "payments for acquisition of property and equipment" is neither acquisitions nor property and equipment."""
+    before, content, joined = [], [], set()
+    for w in words(text.replace(",", " and ").replace(";", " and "), joining=True):
+        if w in _JOINING:
+            joined.add(w)
+        else:
+            content.append(w)
+            before.append(joined)
+            joined = set()
+    spans = _spans(tuple(content))
+    return any(a[1] == b[0] and "and" not in before[b[0]] for a, b in zip(spans, spans[1:]))
 
 
 def asks_for_amount(question: str) -> bool:
@@ -216,6 +236,35 @@ def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[st
              if f.label and not f.dimensions and tuple(w for w in words(f.label) if w not in _ASKING) == target
              and any(store.on_face(f, name) for name in STATEMENTS)}
     return next(iter(found)) if len(found) == 1 else None
+
+
+# "after accumulated depreciation", "leaving out marketable securities", "per share of common stock"
+_NOT_THE_SUBJECT = frozenset(words("after before without excluding exclude excludes except net out not counting besides beyond share"))
+_QUOTED = re.compile(r"[\"“][^\"“”]*[\"”]")
+
+
+def names_another_line(store: FactStore, filing_ids: list[str], question: str, metrics: list[Metric]) -> str | None:
+    """A line that the question names in so many words and the chosen metrics do not account for, such as "State and
+    local" when the choice was total income tax. A model tends to pick the headline figure and drop such words."""
+    asked = tuple(w for w in words(_QUOTED.sub(" ", question)) if w != "total")
+    keys, chosen = {m.key for m in metrics}, {c for m in metrics for c in m.concepts}
+    known = catalogue()["phrases"]
+    explained = {w for phrase, targets in known.items() if keys & set(targets) for w in phrase}
+    lines: dict[tuple[str, ...], str] = {phrase: " ".join(phrase) for phrase, targets in known.items() if not keys & set(targets)}
+    for filing_id in filing_ids:
+        for f in store.by_filing.get(filing_id, ()):
+            name = tuple(w for w in words(re.sub(r"\([^)]*\)|\d+$", " ", f.label or "")) if w != "total")
+            if f.concept in chosen:
+                explained |= set(name)
+            else:
+                lines.setdefault(name, f.label)
+    for name, label in lines.items():
+        if len(name) < 2 or set(name) <= explained | _ASKING:
+            continue
+        for at in range(len(asked) - len(name) + 1):
+            if asked[at:at + len(name)] == name and not _NOT_THE_SUBJECT & set(asked[max(0, at - 2):at]):
+                return label
+    return None
 
 
 # --- asking a model to choose ---
@@ -299,7 +348,7 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
             else:
                 out.metrics, out.read_by = [own], "label"
             return _checked(out, question, work)
-    if found and not left:
+    if found and not left and (len(found) < 2 or _OF.search(question) or not one_name_of_two(text)):
         return _checked(_with(out, found, question, known), question, work)
 
     if not asks_for_amount(question):
@@ -322,6 +371,11 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     if not keys:
         return Unresolved("unknown_metric", " ".join(left))
     out.read_by = "model"
+    if _QUOTED.search(text):  # a table or a line quoted by name, which the choice cannot take into account
+        return Unresolved("unknown_metric", "the question quotes a table or a line")
+    chosen = [known["metrics"][k] for k in keys if k in known["metrics"]]
+    if chosen and (label := names_another_line(store, filings, text, chosen)):
+        return Unresolved("unknown_metric", f'the question names the line "{label}"')
     if len(keys) > 1:  # a model unsure between figures is not evidence that both were asked for
         if any(k in known["ratios"] for k in keys):
             return Unresolved("unknown_metric", " ".join(left))

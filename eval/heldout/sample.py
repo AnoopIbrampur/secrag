@@ -103,7 +103,23 @@ def usable(row: printed.Row, year: int) -> bool:
     bracketed = printed.number(cell) < 0
     if bracketed and (_CHANGE.search(f"{row.parents} {label}") or re.search(r"\btax", label, re.I) and not _BOTH_WAYS.search(label)):
         return False
+    if "." in cell and "%" not in cell and abs(printed.number(cell)) < 100 and not is_per_share(row, cell):
+        return False  # most likely an amount per share in a table that does not say so
     return row.scale is not None or bool(row.statement) or "." not in cell
+
+
+def conflicting(rows: list[printed.Row], year: int) -> set[tuple[str, str]]:
+    """(where, label) pairs that the filing prints with more than one value for the year. A question naming only the
+    label would have two right answers. `where` is "statement", "" for the whole filing, or the heading above a row."""
+    values: dict[tuple[str, str], set] = defaultdict(set)
+    for r in rows:
+        cell = dict(r.cells).get(year)
+        if cell is None or (value := printed.number(cell)) is None:
+            continue
+        label = clean(r.label).lower()
+        for where in {"", f"under {r.parents}"} | ({"statement"} if r.statement else set()):
+            values[where, label].add(abs(value))
+    return {key for key, found in values.items() if len(found) > 1}
 
 
 def fiscal(row: printed.Row, filing: dict) -> printed.Row | None:
@@ -131,12 +147,13 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
     for f in filings:
         declared = [r.scale for r in table[f["filing_id"]] if r.scale]
         fallback[f["filing_id"]] = max(set(declared), key=declared.count) if declared else None
+    twice = {f["filing_id"]: conflicting(table[f["filing_id"]], f["fiscal_year"]) for f in filings}
     drawn: list[dict] = []
 
     def add(group: str, golds: list[dict], **more) -> None:
         drawn.append({"id": f"h1-{group}-{sum(d['group'] == group for d in drawn) + 1:03d}", "group": group, "gold": golds, **more})
 
-    def spread(group: str, pick) -> None:
+    def spread(group: str, pick, where) -> None:
         """The same number of rows from each filing in turn, so no large filing dominates."""
         want, order, taken = round(SIZES[group] * scale), filings[:], set()
         rng.shuffle(order)
@@ -145,18 +162,19 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
                 if sum(d["group"] == group for d in drawn) >= want:
                     return
                 year = f["fiscal_year"]
-                rows = [r for r in table[f["filing_id"]] if usable(r, year) and pick(r) and (f["ticker"], clean(r.label).lower()) not in taken]
+                rows = [r for r in table[f["filing_id"]] if usable(r, year) and pick(r) and (f["ticker"], clean(r.label).lower()) not in taken
+                        and (where(r), clean(r.label).lower()) not in twice[f["filing_id"]]]
                 if rows:
                     row = rng.choice(rows)
                     taken.add((f["ticker"], clean(row.label).lower()))
                     add(group, [gold(row, f, year, fallback[f["filing_id"]])],
                         style="everyday" if sum(d["group"] == group for d in drawn) % 2 else "plain")
 
-    spread("statement", lambda r: bool(r.statement))
+    spread("statement", lambda r: bool(r.statement), lambda r: "statement")
     on_statement = {(r.filing_id, dict(r.cells).get(by_id[r.filing_id]["fiscal_year"], "").strip("$() ")) for rows in table.values() for r in rows if r.statement}
     spread("note", lambda r: not r.statement and not _PART.search(r.caption + r.parents)
-           and (r.filing_id, dict(r.cells)[by_id[r.filing_id]["fiscal_year"]].strip("$() ")) not in on_statement)
-    spread("part", lambda r: not r.statement and bool(_PART.search(r.caption + r.parents)))
+           and (r.filing_id, dict(r.cells)[by_id[r.filing_id]["fiscal_year"]].strip("$() ")) not in on_statement, lambda r: "")
+    spread("part", lambda r: not r.statement and bool(_PART.search(r.caption + r.parents)), lambda r: f"under {r.parents}")
 
     # lines shared across companies and years: the statement row whose whole label is the common name
     shared: dict[str, dict[tuple[str, int], dict]] = defaultdict(dict)

@@ -208,7 +208,39 @@ def test_difference_between_two_lines():
 def test_per_share_question_rejects_a_total_even_from_the_model():
     question = "What total dividend per share did Coca-Cola declare for fiscal 2023?"
     out = asked(question, chooser=lambda *_: '{"metrics": ["dividends_declared"], "covers": "whole company"}')
+    assert isinstance(out, resolve.Unresolved)
+    out = asked("How much of its profit per share did Coca-Cola hand back in fiscal 2023?",
+                chooser=lambda *_: '{"metrics": ["dividends_paid"], "covers": "whole company"}')
     assert out.reason == "wrong_kind"
+
+
+@pytest.mark.parametrize("question, choice", [
+    ("How much net income was there inside Coca-Cola's operating activities in fiscal 2023?", "ocf"),
+    ("How much did Coca-Cola spend on marketing and general costs worldwide in fiscal 2023?", "sga"),
+    ('What was Coca-Cola\'s tax, according to the table "State taxes", in fiscal 2023?', "income_tax"),
+])
+def test_a_model_choice_may_not_drop_a_line_the_question_names(question, choice):
+    store = factstore.FactStore([*STORE.by_filing["KO-FY2023"], fact(
+        "KO-FY2023", "ko:MarketingAndGeneralCosts", "5", "2023-12-31", "2023-01-01", label="Marketing and general costs")],
+        list(STORE.filings.values()))
+    out = asked(question, store, chooser=lambda *_: json.dumps({"metrics": [choice], "covers": "whole company"}))
+    assert isinstance(out, resolve.Unresolved) and out.reason == "unknown_metric"
+
+
+def test_a_line_the_question_leaves_out_does_not_count_as_named():
+    metric = resolve.catalogue()["metrics"]["ppe"]
+    assert resolve.names_another_line(STORE, [], "after accumulated depreciation, how much equipment did it have", [metric]) is None
+    assert resolve.names_another_line(STORE, [], "how much accumulated depreciation did its equipment have", [metric])
+
+
+def test_two_measure_names_side_by_side_are_one_unknown_name():
+    assert resolve.one_name_of_two("repayments of long-term debt from operating cash flow")
+    assert not resolve.one_name_of_two("net income and operating income")
+    assert not resolve.one_name_of_two("net income, operating income")
+
+
+def test_taxes_and_tax_are_one_word():
+    assert resolve.match_phrases(resolve.words("provision for income taxes")) == ([("income_tax",)], [])
 
 
 def test_model_is_not_asked_about_reasons():
