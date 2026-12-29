@@ -43,6 +43,9 @@ class Fact:
     row_label: str
     in_table: bool
     surrounding: str
+    decimals: str = ""      # precision as tagged: "-6" is millions, "INF" is exact
+    scale: int = 0          # power of ten between the printed and the actual value
+    element: str = ""       # id of the tag, so a link can open the exact cell
 
 
 # --- values ------------------------------------------------------------------
@@ -266,6 +269,7 @@ def extract_facts(html: str | bytes, stats: Counter | None = None) -> list[Fact]
             row_label=locator.row_label(tr) if tr is not None else "",
             in_table=tr is not None,
             surrounding="" if tr is not None else locator.surrounding(el),
+            decimals=el.get("decimals") or "", scale=int(el.get("scale") or 0), element=el.get("id") or "",
         ))
     return facts
 
