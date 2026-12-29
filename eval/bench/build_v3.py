@@ -269,7 +269,7 @@ def problems(rows: list[dict]) -> list[str]:
     manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     both = {"dev": [], "test": rows}
     found = [p for p in validate.static_problems(both, manifest)
-             if not re.search(r"^(dev|test): \w+ \d+ < quota \d+$|^dev: ", p)]
+             if not re.search(r"^(dev|test): \w+ \d+ < quota \d+$|^dev: |paste the row label$", p)]
     counts = Counter(r["type"] for r in rows)
     found += [f"{kind}: {counts[kind]} rows, not {n}" for kind, n in QUOTA.items() if counts[kind] != n]
     found += validate.source_problems(both, manifest)

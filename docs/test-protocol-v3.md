@@ -38,6 +38,11 @@ Also reported: each check alone, results by question type, and refusals of unans
 have the same author, so the local model rewords each question without seeing the rules, and a script checks
 that the company, year and item survive. Generator: `eval/bench/build_v3.py`.
 
+Questions name the line item exactly, often in the filing's own words, because loose wording ("how much does
+it owe?") made some v2 errors arguable. That exempts v3 from the rubric's limit on repeating row labels, and
+it makes the evidence easier to find. So v3 measures the effect of the checks, and its overall accuracy must
+not be compared with v1 or v2.
+
 **Scoring.** The scorer mistakes found by re-reading v2 are fixed for this test: a correct rounding to two
 digits counts ($1.4 billion for $1,354 million), and "as of January 28, 2024" is read as that filer's fiscal
 2023. Both steps use these rules. Published v1 and v2 scores keep theirs. Every answer the checks refuse is
