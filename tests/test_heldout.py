@@ -1,11 +1,12 @@
 """The held-out procedure: gold from print, briefs without values, one scorer for every system."""
 import json
+import random
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from eval.heldout import rows, sample, score, tag_lookup
+from eval.heldout import others, rows, sample, score, tag_lookup
 from secrag import factstore
 from secrag.factstore import Fact
 
@@ -150,3 +151,23 @@ def test_a_label_printed_with_two_values_is_not_asked_about():
 def test_a_small_decimal_that_may_be_per_share_is_not_used():
     assert not sample.usable(printed_row("Net income attributable to the company", "$2.76"), 2023)
     assert sample.usable(printed_row("Net income per share", "$2.76", "income"), 2023)
+
+
+def test_two_readings_need_two_lines_that_share_a_name():
+    table = {"KO-FY2023": [
+        printed_row("Current operating lease liabilities", "1,050", "balance"), printed_row("Long-term operating lease liabilities", "7,082", "balance"),
+        printed_row("Other current assets", "2,391", "balance"), printed_row("Total current assets", "25,241", "balance"),
+        printed_row("Long-term debt", "35,547", "balance"), printed_row("Income taxes", "2,249", "income"),
+        printed_row("Income before income taxes", "12,952", "income")]}
+    found = others.ambiguous([FILING], table, sample.usable, random.Random(0), 10)
+    assert [d["words"] for d in found] == ["operating lease liabilities"]
+    assert len(found[0]["gold"]) == 2
+
+
+def test_unanswerable_questions_ask_for_what_the_filings_do_not_hold():
+    table = {"KO-FY2023": [printed_row("Inventories", "4,424", "balance"), printed_row("Goodwill", "18,358", "balance")]}
+    drawn = others.unanswerable([FILING], {"KO": "Coca-Cola"}, table, random.Random(0), 25)
+    assert {d["kind"] for d in drawn} == {"year not covered", "company not covered", "quarter", "forecast", "line not reported"}
+    absent = [d["question"] for d in drawn if d["kind"] == "line not reported"]
+    assert absent and not any("inventories" in q or "goodwill" in q for q in absent)
+    assert all(d["gold"] == [] for d in drawn)

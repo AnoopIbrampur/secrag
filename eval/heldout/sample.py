@@ -19,6 +19,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from secrag import corpus
+from secrag.compute import short_name
+from eval.heldout import others
 from eval.heldout import rows as printed
 
 SEED = 20261229
@@ -138,6 +140,7 @@ def _rows(job: tuple[dict, str]) -> list[printed.Row]:
 
 
 def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
+    """Questions about printed figures, then the groups that have no single figure as the answer."""
     rng = random.Random(seed)
     filings = sorted((f for f in corpus.load_manifest(root)["filings"] if f["status"] == "ok"), key=lambda f: f["filing_id"])
     by_id = {f["filing_id"]: f for f in filings}
@@ -204,12 +207,20 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0) -> list[dict]:
     for a, b, k in ratios[:round(SIZES["calculation"] * scale)]:
         x, y = shared[a][k], shared[b][k]
         add("calculation", [x, y], line=f"{a} as a percentage of {b}", result=str(Decimal(x["value"]) / Decimal(y["value"])))
-    return [{**d, "company": [by_id[g["filing_id"]]["company"] for g in d["gold"]]} for d in drawn]
+    names = {f["ticker"]: short_name(f["ticker"], f["company"]) for f in filings}
+    size = {g: round(n * scale) for g, n in others.SIZES.items()}
+    for d in (*others.ambiguous(filings, table, usable, rng, size["ambiguous"]),
+              *others.unanswerable(filings, names, table, rng, size["unanswerable"]),
+              *others.text(root, filings, rng, size["text"])):
+        add(d.pop("group"), d.pop("gold"), **d)
+    return [{**d, "company": [by_id[g["filing_id"]]["company"] for g in d["gold"]] or
+             [by_id[d["filing_id"]]["company"]] if "filing_id" in d or d["gold"] else []} for d in drawn]
 
 
 def brief(d: dict) -> dict:
     """What the writer sees. No value, and nothing about how any system works."""
-    return {"id": d["id"], "group": d["group"], "style": d.get("style"), "line": d.get("line"),
+    extra = {k: d[k] for k in ("question", "words", "passage", "fiscal_year") if k in d}
+    return {"id": d["id"], "group": d["group"], "style": d.get("style"), "line": d.get("line"), **extra,
             "rows": [{"company": c, "fiscal_year": g["fiscal_year"], "caption": g["caption"], "heading": g["parents"], "row": clean(g["label"])}
                      for c, g in zip(d["company"], d["gold"])]}
 
@@ -225,7 +236,7 @@ def main(argv: list[str] | None = None) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     for name, make in (("gold", lambda d: d), ("briefs", brief)):
         (args.out / f"{name}.jsonl").write_text("".join(json.dumps(make(d), ensure_ascii=False) + "\n" for d in drawn), encoding="utf-8")
-    print({g: sum(d["group"] == g for d in drawn) for g in SIZES})
+    print({g: sum(d["group"] == g for d in drawn) for g in (*SIZES, *others.SIZES)})
 
 
 if __name__ == "__main__":
