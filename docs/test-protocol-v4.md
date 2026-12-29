@@ -18,18 +18,33 @@ All use the same filings, questions and local model (`qwen3.5:9b`, temperature 0
 FinanceBench. That gives 11 companies and 33 filings, none opened while the resolver was written.
 
 **Gold answers** come from printed tables, read by `eval/heldout/rows.py`: caption, row label, column heading,
-printed cell. It never reads tags, so the gold does not share the source that C and B read.
+printed cell. It never reads tags, so the gold does not share the source that C and B read. Rules settled on the
+old companies before any held-out filing was opened:
+- A date column is read as the fiscal year the company gives it. If only the caption hints that columns are dates,
+  the row is not used.
+- Brackets around a cost or a payment are layout, so the line is scored on its size. A line that can go either way
+  (income, net cash, "gain (loss)") keeps its sign, and the answer must state it in figures or in words.
+- A label the filing prints with two different values for the year is not drawn, because the question would have two
+  right answers. For a statement line this looks at the statements, for a note line at the whole filing, and for a
+  part at the rows under the same heading.
+- Parent-company tables, bare labels ("Other", "Total"), and small decimals that may be per-share amounts are not drawn.
 
-**Question writing.** Rows are drawn by a seeded script. A writer who has not seen the resolver, the metric list
+**Question writing.** Rows are drawn by a seeded script (`eval/heldout/sample.py`, seed 20261229). A writer who has not seen the resolver, the metric list
 or their names gets the company, caption, row label and year, and no value. A second reader gets each question
 with the row labels of that filing and says which rows answer it. A question whose reader does not pick the
-drawn row alone is dropped, or moved to the ambiguous group if two rows fit and their values differ. Every
-dropped question is listed. Writer and reader are language models. No person has reviewed the set.
+drawn row alone is dropped. Every dropped question is listed. Writer and reader are language models. No person has
+reviewed the set.
+
+- **Ambiguous** questions use only the words that two lines of one statement share, such as "lease liabilities" where
+  the balance sheet prints a current and a long-term line. The reader must pick both lines or the question is dropped.
+- **Unanswerable** questions are written by the script, five of each kind: a year before the filings, a company that is
+  not collected, a quarter, a forecast, and a line whose name appears in no table of the filing.
+- **Text** questions are written from one paragraph of the business, risk or management discussion section.
 
 | Group | n | Expected |
 |---|---|---|
 | Line item on a primary statement, half in everyday wording | 60 | the figure |
-| Whole-company line in a note | 30 | the figure |
+| Line in a note | 30 | the figure |
 | Two companies, same line | 40 | both figures and the right order |
 | Two years, same line | 40 | both figures and the right direction |
 | Calculation from two statement lines | 15 | the result |
@@ -53,9 +68,14 @@ an answer, even when the right figure is among those shown; those cases are coun
 zero, and the interval for right answers (C minus A) stays above -3 points.
 
 **Targets, not promises:** under 5% wrong among answered, at least 80% answered. The interval is reported with
-the point value, and "under 5%" is claimed only if the upper bound is under 5%.
+the point value, and "under 5%" is claimed only if the upper bound of the 95% Wilson interval is under 5%. With about
+150 answers that allows about 2 wrong ones.
 
-**Also reported:** every group, wrong answers by cause, exact cell identity for B and C (same filing, printed
+**Text answers** are read by a language model that sees the paragraph and the answer, not the system's name, and says
+whether each statement is supported. They do not count in the primary measures.
+
+**Also reported:** C's wrong share separately for metrics chosen by rule, by the company's own label and by the model;
+every group, wrong answers by cause, exact cell identity for B and C (same filing, printed
 figure and row label as the gold row), citation support for A, right and wrong refusals, latency (p50, p95), tokens, model calls.
 
 ## Set 2: FinanceBench public sample (outside labels)
@@ -71,6 +91,10 @@ need judgement: a reader who does not know which system wrote an answer compares
 written rubric. That reader is a language model, which is stated beside the numbers.
 
 Set 2 does not decide whether C ships. It is run once, after set 1.
+
+## Rehearsal
+The whole procedure was run on the 14 old companies first, with templated questions, to find faults in the sampler and
+the scorer. Those questions are development data and their results are not reported as a test.
 
 ## Limits known in advance
 - The author of the resolver also wrote this protocol and the sampling script.
