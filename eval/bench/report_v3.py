@@ -163,7 +163,7 @@ def what_was_refused(rows: list[dict], data: dict) -> list[str]:
             *([f"In {len(data['dropped_by_claim_check'])} of them the model had written the right figure and the older "
                "claim check removed it: once because the filing prints millions and the answer said billions, once "
                "because a 2024 figure came from the 2025 filing.", ""] if data.get("dropped_by_claim_check") else []),
-            f"**The verdict depends on that.** If the {len(extra)} answers that named the right company without the "
+            f"**The verdict depends on counting incomplete answers as wrong.** If the {len(extra)} answers that named the right company without the "
             f"figures counted as right, the checks would have removed {lenient['removed']} and lost {lenient['lost']}, "
             f"a net effect of {net['diff']:+.1%} [{net['low']:+.1%}, {net['high']:+.1%}], and would "
             f"{'still pass' if decide(lenient)[0] else 'not have passed'}.", ""]

@@ -59,7 +59,7 @@ Every wrong answer removed was missing a figure, and the scorer counts an incomp
 
 In 2 of them the model had written the right figure and the older claim check removed it: once because the filing prints millions and the answer said billions, once because a 2024 figure came from the 2025 filing.
 
-**The verdict depends on that.** If the 2 answers that named the right company without the figures counted as right, the checks would have removed 7 and lost 3, a net effect of +2.9% [-1.4%, +7.1%], and would not have passed.
+**The verdict depends on counting incomplete answers as wrong.** If the 2 answers that named the right company without the figures counted as right, the checks would have removed 7 and lost 3, a net effect of +2.9% [-1.4%, +7.1%], and would not have passed.
 
 ## Held-out check on v1's test questions
 
