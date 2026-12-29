@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
-from . import bind, compute, config, fit, grounding, llm, resolve, scope as scope_mod
+from . import bind, compute, config, fit, grounding, llm, resolve, scope as scope_mod, verified
 from .factstore import FactStore
 
 MAX_QUESTION_CHARS = 1000
@@ -216,18 +216,11 @@ def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever, facts: 
         _look_again(outcome.missing, facts, scope, retriever, sources)
     claims = [grounding.Claim(text=text, facts=ids, citations=list(dict.fromkeys(numbers[i] for i in ids if i in numbers)),
                               verification="verified") for text, ids in outcome.claims]
-    status, reason = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
-                      "insufficient": ("abstained", "missing_facts")}[outcome.verification]
+    status, reason = verified.STATES[outcome.verification]
     label = "interpreted" if outcome.verification == "verified" and plan.read_by == "model" else outcome.verification
     return {"status": status, "reason": reason, "mode": "facts", "verification": label, "answer": outcome.text,
             "claims": claims, "facts": outcome.facts, "calculations": outcome.calculations,
             "missing": outcome.missing, "sources": sources}
-
-
-def _reading(plan: resolve.Plan) -> dict:
-    return {"metrics": [{"key": m.key, "name": m.name, "definition": m.definition} for m in plan.options or plan.metrics],
-            "calculated": plan.ratio.name if plan.ratio else None, "operation": plan.operation,
-            "tickers": plan.tickers, "years": plan.years, "read_by": plan.read_by}
 
 
 def _states_a_figure(text: str) -> bool:
@@ -284,7 +277,7 @@ def answer(question: str, retriever, *, k: int | None = None,
         if isinstance(plan, resolve.Plan):
             t = time.perf_counter()
             outcome = compute.run(plan, facts, scope.filing_ids)
-            base["reading"] = _reading(plan)
+            base["reading"] = verified.reading(plan)
             base["assumptions"] += plan.assumed + outcome.assumptions
             fields = _from_facts(plan, outcome, retriever, facts, scope)
             latency["facts_ms"] = round((time.perf_counter() - t) * 1000, 1)

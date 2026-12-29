@@ -19,8 +19,7 @@ from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
 
-from . import config, facts, store
-from .corpus import atomic_write, read_raw
+from . import config
 
 VERSION = 2
 FIELDS = ("filing_id", "element", "concept", "value", "displayed", "unit", "start", "end",
@@ -205,17 +204,24 @@ class FactStore:
 
 # --- build and load ---------------------------------------------------------------
 
+# The imports below stay inside the functions: looking facts up needs none of these packages.
+
 def directory(fixtures: bool = False) -> Path:
+    from . import store
+
     return store.INDEX_DIR / "fixtures" / "facts" if fixtures else store.INDEX_DIR / "facts"
 
 
 def _raw(filing: dict, fixtures: bool) -> bytes | None:
+    from . import store
+    from .corpus import read_raw
+
     if fixtures:
         return (store.FIXTURES_DIR / f"{filing['accession']}.htm").read_bytes()
     return read_raw(config.ROOT / filing["raw_path"])
 
 
-def normalize(filing_id: str, extracted: list[facts.Fact]) -> list[Fact]:
+def normalize(filing_id: str, extracted: list) -> list[Fact]:
     return [Fact(filing_id, x.element, x.concept, Decimal(x.value), x.displayed, x.unit,
                  x.period_start, x.period_end, tuple(sorted(x.dimensions.items())),
                  x.row_label if any(c.isalpha() for c in x.row_label) else "", x.decimals, x.scale, x.table)
@@ -223,6 +229,9 @@ def normalize(filing_id: str, extracted: list[facts.Fact]) -> list[Fact]:
 
 
 def build(fixtures: bool = False) -> dict:
+    from . import facts, store
+    from .corpus import atomic_write
+
     manifest = store.manifest_path(fixtures)
     lines, counts = [], {}
     for filing in store.read_manifest(manifest):
@@ -245,6 +254,8 @@ def build(fixtures: bool = False) -> dict:
 
 def load(fixtures: bool = False) -> FactStore:
     """Raises store.IndexMissing or store.IndexStale, like the search index."""
+    from . import store
+
     folder, manifest = directory(fixtures), store.manifest_path(fixtures)
     try:
         meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))

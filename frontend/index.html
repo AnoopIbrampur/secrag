@@ -471,7 +471,7 @@ function renderCorpus(data) {
   const latest = day(data.updated.latest_filing), fetched = day(data.updated.downloaded);
   $("#corpus").replaceChildren(
     el("summary", {}, `Covers ${data.counts.filings} 10-K filings from ${data.counts.companies} companies`
-      + (latest ? `. Newest filing: ${latest}` : "") + (fetched ? `. Last checked with the SEC: ${fetched}` : "") + "."),
+      + (latest ? `. Newest filing: ${latest}` : "") + (fetched ? `. Downloaded from the SEC: ${fetched}` : "") + "."),
     el("ul", {}, data.companies.map(c => el("li", {}, el("b", {}, c.company), " ",
       c.filings.map(f => link(f.url, `FY${f.fiscal_year}`, `${c.company} 10-K for fiscal ${f.fiscal_year}, year ended ${day(f.period_end)}`))))));
   $("#corpus").hidden = false;

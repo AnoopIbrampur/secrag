@@ -3,7 +3,11 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:  # the browser demo has no .env and no such package
+    def load_dotenv(*_):
+        return False
 
 # --- Paths ---
 ROOT = Path(__file__).resolve().parents[2]

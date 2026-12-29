@@ -18,7 +18,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import config, fit, scope as scope_mod
 from .factstore import STATEMENTS, FactStore
-from .store import _singular
+from .words import singular
 
 CATALOGUE_PATH = config.ROOT / "corpus" / "concepts.json"
 
@@ -102,7 +102,7 @@ def words(text: str) -> tuple[str, ...]:
         text = re.sub(pattern, plain, text, flags=re.I)
     text = text.replace("’", "'").lower()
     text = re.sub(r"(?<=\w)'s?\b|'", " ", text)
-    return tuple(_singular(w) for w in re.findall(r"[a-z]+|\d[\d.,]*", text) if w not in _JOINING)
+    return tuple(singular(w) for w in re.findall(r"[a-z]+|\d[\d.,]*", text) if w not in _JOINING)
 
 
 # Words that ask or describe the document, and change nothing about which figure is meant.

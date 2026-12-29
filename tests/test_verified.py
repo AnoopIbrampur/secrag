@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from secrag import answering, bind, compute, facts as extraction, factstore, fit, resolve, scope as scope_mod
+from secrag import answering, bind, compute, facts as extraction, factstore, fit, resolve, scope as scope_mod, store as store_mod
 from secrag.factstore import Fact
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "secrag"
@@ -381,15 +381,15 @@ def test_question_text_cannot_give_the_chooser_orders():
 # --- building the store ---
 
 def test_store_round_trip_and_damage(tmp_path, monkeypatch):
-    monkeypatch.setattr(factstore.store, "INDEX_DIR", tmp_path)
+    monkeypatch.setattr(store_mod, "INDEX_DIR", tmp_path)
     factstore.build(fixtures=True)
     assert factstore.load(fixtures=True).by_filing == {}
     path = factstore.directory(True) / "facts.jsonl.gz"
     path.write_bytes(path.read_bytes() + b"x")
-    with pytest.raises(factstore.store.IndexStale):
+    with pytest.raises(store_mod.IndexStale):
         factstore.load(fixtures=True)
     path.unlink()
-    with pytest.raises(factstore.store.IndexMissing):
+    with pytest.raises(store_mod.IndexMissing):
         factstore.load(fixtures=True)
 
 
