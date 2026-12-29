@@ -660,14 +660,15 @@ async function loadResults() {
   const side = (value, label) => el("div", {}, el("b", { class: "num" }, percent(value)), el("span", {}, label));
   $("#stats").replaceChildren(...data.metrics.map(m => el("li", { class: "box" },
     el("p", {}, m.label),
-    el("div", { class: "pair" }, side(m.baseline.value, data.bench === "v2" ? "previous version" : "first version"), el("i", {}, "→"), side(m.final.value, "current")),
+    el("div", { class: "pair" }, side(m.baseline.value, data.bench === "v2" ? "previous version" : "first version"), el("i", {}, "→"), side(m.final.value, data.bench === "v2" ? "new search" : "current")),
     el("p", { class: "was" }, m.baseline.n === m.final.n ? `n = ${m.final.n} questions`
       : `n = ${m.baseline.n} first, ${m.final.n} current`))));
   $("#statnote").textContent = data.bench === "v2"
-    ? "Second locked test: 166 new questions, run once on the version published 26 December 2026 and on the current one. " +
+    ? "Second locked test: 166 new questions, run once on the version published 26 December 2026 and on the new search. " +
       "It has far more comparisons than the first test, where the first version handled 35% correctly and the 26 December version 67%, so the two tests cannot be compared directly. " +
       "A later re-read of every answer corrected 7 scoring mistakes, which makes it 52% to 77% handled correctly instead of 50% to 79%. " +
-      "Answers to written-text questions were not graded."
+      "Answers to written-text questions were not graded. " +
+      "A check added since then refuses incomplete answers. It had its own test and is not part of these numbers."
     : data.split === "test" ? "Locked test questions, run once after the setup was fixed."
     : "Development questions. They were also used to choose the setup, so expect these numbers to be optimistic. The locked test questions are not included.";
   $("#numbers").hidden = false;

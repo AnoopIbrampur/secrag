@@ -18,10 +18,10 @@ live search in your browser. No key or sign-up.
 
 ## Results
 
-There have been two locked tests, each run once after the design was fixed. The second compared the system
-published on 26 December 2026 with the current one, on new questions:
+Two locked tests measured search, each run once after the design was fixed. The second compared the system
+published on 26 December 2026 with the new search, on new questions:
 
-| Second locked test | Previous | Current | n |
+| Second locked test | Previous | New search | n |
 |---|---|---|---|
 | **Questions handled correctly** | 50% | **79%** | 136 |
 | All needed evidence given to the model | 47% | **81%** | 150 |
@@ -35,7 +35,7 @@ published on 26 December 2026 with the current one, on new questions:
 The gain in correct questions is 29 points (95% interval 21 to 37; exact McNemar p < 0.001): 42 questions
 fixed, 3 broken. The drop in wrong answers is too small to be sure of.
 
-**The scorer made mistakes, and they favoured the current system.** A model re-read all 194 answers and
+**The scorer made mistakes, and they favoured the new search.** A model re-read all 194 answers and
 disagreed with the scorer on 7. Corrected, the result is **52% to 77%**, a gain of 25 points. The score
 above is the one fixed in advance; every correction is listed in [docs/results-v2.md](docs/results-v2.md).
 
@@ -44,8 +44,15 @@ The first locked test compared the original system with the December one on 144 
 
 "Handled correctly" counts right answers, right refusals, and asking which company when none is named.
 
-**Search decides the outcome.** With all the evidence, the current system was right on 86 of 92 questions.
-Without it, 5 of 28, and it gave a wrong answer (16) more often than it refused (7).
+**Search decides the outcome.** With all the evidence, the new search led to a right answer on 86 of 92
+questions. Without it, 5 of 28, and the model gave a wrong answer (16) more often than it refused (7).
+
+**A third test measured one added check, and the gain is narrow.** The check refuses an answer whose figures do
+not fit the question. On 140 new questions it stopped 9 of 26 answers scored wrong and lost 1 of 106 right ones,
+a net effect of 5.7% of questions (95% interval 1.4% to 10.0%), which met the rule set in advance. All 9 were
+incomplete, such as one company's figure missing from a comparison. None gave a false figure, so **the check does
+not catch a wrong figure from a similar row**. Two of the 9 did name the right company; had those counted as
+right, the check would not have passed ([results](docs/results-v3.md)).
 
 ## How it works
 
@@ -64,7 +71,9 @@ flowchart LR
     F --> L[Language model<br/>claims + citations as JSON]
     L --> V{Check each claim<br/>against its cited passage}
     V -- figure, year or company<br/>not in the passage --> X[Drop the claim]
-    V -- ok --> O[Answer with evidence]
+    V -- ok --> A{Do the figures cover<br/>what was asked?}
+    A -- yes --> O[Answer with evidence]
+    A -- no --> R
     X -- nothing left --> R
 ```
 
@@ -82,6 +91,8 @@ flowchart LR
   cites, allowing for scale and rounding, and must not conflict on year or company. Claims that fail are
   dropped and shown. If the year cannot be confirmed from the passage, the answer says so.
   This proves the figure is in the passage. It does not prove the sentence reads the passage correctly.
+- **Refuse an incomplete answer.** If a company, year or the right kind of amount is missing, the answer is
+  withheld and what was found is shown instead.
 - **No vector database.** Search is an exact matrix product over the filtered chunks. At this size an
   approximate index would add a dependency and lose accuracy.
 
@@ -89,20 +100,23 @@ More: [design](docs/design.md), [case study](docs/case-study.md).
 
 ## How it was tested
 
-- **386 questions** over 14 companies and three fiscal years: 76 for development, then two locked sets of 144
-  and 166. The files were hashed and committed before any system was scored, and CI fails if they change.
+- **526 questions** over 14 companies and three fiscal years: 76 for development, then three locked sets of 144,
+  166 and 140. The files were hashed and committed before any system was scored, and CI fails if they change.
 - **A locked set is used once.** After the first test its questions became development data, and a new set was
-  built for the second. It asks only about company and line item pairs the first set never used.
+  built for the second, and another for the third. Each asks only about company and line item pairs no earlier
+  set used.
 - **Gold figures come from the XBRL tags** in the filings, not from a language model.
 - **Five companies appeared only in the first locked set**, so the filter and parser could not be tuned to
-  them. The second set has no new companies, so it shows the change holds for new questions only.
-- **Both systems in each test ran on the same questions, filings and language model.**
-- Rules and measures were written down first, for the [first](docs/test-protocol.md) and
-  [second](docs/test-protocol-v2.md) test.
+  them. The later sets have no new companies, so they show a change holds for new questions only.
+- **Both systems in each test ran on the same questions, filings and language model.** In the third, each question
+  was answered once and that reply was scored with the check off and on.
+- Rules and measures were written down first, for the [first](docs/test-protocol.md),
+  [second](docs/test-protocol-v2.md) and [third](docs/test-protocol-v3.md) test.
 
 **Who wrote the questions.** Questions about figures come from templates. Questions about written text were
 drafted by a language model and checked by a second model pass. In the first test, answers to them were graded
-by Gemini; in the second, only search was scored on them (30 questions). No person has reviewed the questions,
+by Gemini; in the second, only search was scored on them (30 questions). The third set has none, and a language
+model reworded its templates, because the check and the templates had the same author. No person has reviewed the questions,
 the labels or the re-read.
 
 ## What did not work
@@ -168,8 +182,8 @@ and rate-limited, and question text is not logged by default.
 
 ## Limits
 
-- **About one answer in five is wrong** (21 of 112 given to answerable questions). Check the cited row before
-  using a figure. When search misses the evidence, a similar-looking row often takes its place.
+- **About one answer in five is wrong** (21 of 112 given to answerable questions in the second test). The added
+  check lowers this a little, by refusing incomplete answers. Check the cited row before using a figure. When search misses the evidence, a similar-looking row often takes its place.
 - The claim check proves a figure is in the cited passage, not that it is the figure asked for.
 - Small groups: 24 year comparisons and 6 questions with no stated year.
 - Questions follow templates or were drafted by a model, so real users will ask messier ones.

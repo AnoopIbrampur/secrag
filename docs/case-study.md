@@ -82,10 +82,32 @@ system. Corrected, the gain is 25 points, not 29 (52% to 77%). Both figures are 
 One more fault turned up on the way. The claim check read the 28 in "Jan 28, 2024" as an unsupported figure and
 threw out a correct answer. It was fixed for both systems before the test.
 
+## Third round: true figures, wrong question
+On the 28 questions where search missed something, the new search led to 16 wrong answers and 7 refusals. I
+read every wrong answer. The model almost never invents a figure. It gives a real one for something nearby: one
+segment, total debt for long-term debt, one of two years.
+
+So I added a check in code, after the claims are matched to their passages: do the figures cover what was asked?
+The right kind of amount, for the whole company and year, for every company and year named. On saved answers it
+stopped 19 of 60 wrong ones and lost none of 207 right ones, but those were the answers I built it from.
+
+**The first fair test was a warning.** On fresh answers to 76 questions from the first test, it stopped 1 wrong
+answer of 8. It lost no right ones, so the plan went on unchanged to a new locked set of 140 questions.
+
+**Third locked test, run once.** It stopped 9 of 26 answers scored wrong and lost 1 of 106 right ones. That met the
+rule fixed in advance, so the check ships. Then I read what it had stopped. All 9 were incomplete: a figure was
+missing, and 5 said so themselves. Two of them named the right company, and had those counted as right, the check
+would have failed its test. None of the wrong figures was stopped. The rule was met, but the problem
+I set out to fix is mostly still there ([results](results-v3.md)).
+
+The one right answer it lost cites a parent-company-only statement that happens to show the group's figure. The
+check refuses figures from those statements, so it did what it was built to do.
+
 ## Next
-1. Refuse when the evidence is missing. On the 28 questions where search missed something, the current system
-   gave 16 wrong answers and refused 7. The previous one refused more often than not.
-2. Require the same measure on both sides of a comparison.
+1. When a figure is missing, search that filing again before refusing. Six of the 9 stopped answers lacked a
+   passage that is in the index.
+2. Require the same measure on both sides of a comparison. Of the 16 wrong answers that remain, 10 are company
+   comparisons, usually with a similar line for one company.
 3. Have a person review a sample of the questions, labels and verdicts.
 
-Any change needs a **new** locked set. Both have been used.
+Any change needs a **new** locked set. All three have been used.
