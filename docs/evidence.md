@@ -7,6 +7,15 @@ Every claim made about this project, where it comes from and how to repeat it. C
 
 | Claim | Value | Source | Repeat |
 |---|---|---|---|
+| **Verified figures on 11 unseen companies**: wrong among answers given | 13.2% to 7.0%, n = 178 questions, 95% interval of the new share 4.0 to 12.1 | [results-v4](results-v4.md) | `python -m eval.heldout.score` on [the saved answers](../eval/results/locked-v4) |
+| The same test, right answers | 70% to 82%, interval of the gain 5 to 19 points | [results-v4](results-v4.md) | the same |
+| The same test, wrong answers per question | 10.7% to 6.2%, a drop of 4.5 points, interval 1.1 to 8.4 | [results-v4](results-v4.md) | the same |
+| Questions answered | 81% to 88% | [results-v4](results-v4.md) | the same |
+| A simple tag lookup on the same questions | 84 right, 91 wrong, 3 refused | [results-v4](results-v4.md) | the same |
+| Released system's wrong answers whose figures are all printed in the passages they cite | 17 of 19 | [results-v4](results-v4.md) | `python -m eval.heldout.report --dir eval/results/locked-v4` |
+| Wrong by origin of the figure, new system | From tags 2 of 99, from text 9 of 58 | [results-v4](results-v4.md) | the same |
+| Right answers from tags that point to the exact cell | 95 of 97 | [results-v4](results-v4.md) | the same |
+| Median time on a laptop, no paid service | 22.7 s to 14.3 s, on 183 questions. Rough: one ran on battery | [results-v4](results-v4.md) | the same |
 | Questions handled correctly, second locked test | 50% to 79%, n = 136, interval of the gain 21 to 37 points | [results-v2](results-v2.md) | `python -m eval.bench.score_answers` on the saved answers in `eval/results` |
 | The same after a second reading of the scorer's verdicts | 52% to 77% | [results-v2](results-v2.md) | The corrections are listed there |
 | First locked test | 35% to 67%, n = 144. Other questions, so not comparable with the line above | [results](results.md) | as above |
@@ -43,8 +52,9 @@ cases, not how it will do on new ones.
 
 | Claim we cannot make | What it needs |
 |---|---|
-| How often verified figures are wrong on companies the rules have not seen | The locked test in [test-protocol-v4](test-protocol-v4.md) |
-| Any score on FinanceBench | The same; eligible filings have not been downloaded |
+| Under 5% wrong | The locked test gave 7.0%, with an interval of 4.0 to 12.1 |
+| That a *verified* label means correct | It was wrong 4 times in 53 in the locked test |
+| Any score on FinanceBench | The run has not finished |
 | Agreement with a person | A human review. No person has checked the questions, the labels or the grading |
 | Real use | The project has no users or customers to report |
 

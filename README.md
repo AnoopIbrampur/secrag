@@ -18,19 +18,37 @@ browser, so there is nothing to sign up for and your question isn't sent to a se
 large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
-> **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have only been practised on
-> the companies they were built on. When a question names a line as the filing does, they made fewer mistakes than the released system:
-> 0 wrong against 4 in 30 comparisons. **In everyday words no difference was found**: 5 and 5 wrong in 60 single figures, 2 and 2 in
-> 25 comparisons. The public page has no language model, so for everyday words it offers the nearest reported lines and you pick. The
-> locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is a research tool, not
-> investment advice.
+> **How far to trust this.** On 11 companies the system had never seen, 7% of its answers about reported figures were wrong, down from 13%
+> for the released version. The goal of under 5% was missed. No person has reviewed the questions or the grading. This is a research tool,
+> not investment advice.
+
+## Results: verified figures
+
+One locked test: 259 new questions about 33 annual reports from 11 companies that no rule was written on. The questions, the key and the rule for
+success were frozen before any system ran, and each system answered once.
+
+| 178 questions about reported figures | Released system | Simple tag lookup | Verified figures |
+|---|---|---|---|
+| Right | 125 (70%) | 84 (47%) | **146 (82%)** |
+| Wrong | 19 | 91 | **11** |
+| **Wrong among answers given** | 13.2% | 52.0% | **7.0%** (95% interval 4.0 to 12.1) |
+| Questions answered | 81% | 98% | 88% |
+
+- **It met the rule set in advance**: 4.5 points fewer wrong answers (95% interval 1.1 to 8.4) and 11.8 points more right ones (5.1 to 18.5).
+- **A correct citation doesn't make an answer right.** 17 of the released system's 19 wrong answers used only figures printed in the passages they cited.
+- **The label is informative.** Answers built from tags were wrong 2 times in 99, answers read from text 9 times in 58. Part
+  of that gap is that the harder questions are left to the text.
+- **It got worse at segments and regions.** It refused 6 of 20 such questions that the released system got right.
+- "Verified" was still wrong 4 times in 53, including Goldman Sachs's deposits.
+
+Everything else, including two faults in the answer key: [docs/results-v4.md](docs/results-v4.md).
 
 ## Results: search over the text
 
-These tests measured the system before verified figures were added. That part still answers questions about written
+Three earlier tests measured the system before verified figures were added. That part still answers questions about written
 text, and about figures the tags cannot settle.
 
-Two locked tests measured search, each run once after the design was fixed. The second compared the system
+The first two measured search, each run once after the design was fixed. The second compared the system
 published on 26 December 2026 with the new search, on new questions:
 
 | Second locked test | Previous | New search | n |
@@ -205,8 +223,9 @@ and rate-limited, and question text is not logged by default.
 
 ## Limits
 
-- **Verified figures have not had a locked test yet.** The development numbers above were measured on the companies the
-  rules were written for.
+- **One in 14 answers about reported figures was wrong** in the locked test, and the interval goes up to one in 8. All companies tested are
+  large and tag carefully.
+- **Segments and regions are mostly refused**, even when the filing reports the figure.
 - **Text answers are less reliable.** About one in five was wrong in the second locked test (21 of 112 given to answerable
   questions). The claim check proves a figure is in the cited passage, not that it is the figure asked for.
 - A company's own tag can be wrong or unusual. The link opens the cell so that you can check.

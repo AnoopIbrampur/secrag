@@ -47,42 +47,39 @@ So questions about reported figures no longer go through search first:
 An answer is labelled *verified figures*, *verified figures, interpreted question* (the model chose the measure),
 *supported by the text*, *more than one reading* or *not enough evidence*. Questions about written text still use search and a model, and say so.
 
-## What has been shown so far
+## What the test showed
 
-**Not yet a fair test.** These are practice questions about the 14 companies the rules were written on, scored against the printed
-tables.
+33 annual reports from 11 companies that no rule was written on. A model that had not seen the rules or the answers worded the questions, half of
+them in everyday words. The questions, the key and the rule for success were frozen before anything ran, and each system answered once.
 
-| | Released system | Simple tag lookup | New system |
+| 178 questions about reported figures | Released system | Simple tag lookup | New system |
 |---|---|---|---|
-| **In the filing's own words** | | | |
-| 30 comparisons | 20 right, **4 wrong** | 25 right, 5 wrong | 28 right, **0 wrong** |
-| 10 percentages of a total | 0 right, 10 left undivided | 0 right, 10 wrong | 10 right, 0 wrong |
-| **In everyday words** | | | |
-| 60 single figures | 48 right, **5 wrong** | 18 right, 42 wrong | 51 right, **5 wrong** |
-| 25 comparisons | 20 right, **2 wrong** | 12 right, 13 wrong | 22 right, **2 wrong** |
-| 10 percentages of a total | 0 right, 6 left undivided | 0 right, 10 wrong | 5 right, 0 wrong |
+| Right | 125 | 84 | **146** |
+| Wrong | 19 | 91 | **11** |
+| Wrong among answers given | 13.2% | 52.0% | **7.0%** (95% interval 4.0 to 12.1) |
+| Questions answered | 81% | 98% | 88% |
 
-The rest were refused or asked back. When a question names the line as the filing does, the new system makes fewer mistakes: 4 fewer wrong
-answers in 40 (95% interval 1 to 8 fewer). It was run on those 40 twice. The first run got 8 percentages right, and the table shows the
-second, on later code.
+**It met the rule set in advance and missed the target of under 5% wrong.** Per question, wrong answers fell by 4.5 points (95% interval 1.1 to 8.4)
+and right ones rose by 11.8 (5.1 to 18.5). The simple lookup uses the same tags, so tags alone don't solve this. Choosing the right one does.
 
-**In everyday words no difference was found.** The new system answers a few more questions and does the division, but the change in wrong
-answers was 0 in 60 (interval -3 to 3) and 0 in 35 (-4 to 4). Those samples are too small to rule out a small gain or a small loss. The label
-doesn't yet tell a reader which answers to trust either: 2 of 8 *verified* answers were wrong, 2 of 36 *interpreted* ones and 3 of 41
-*supported by the text*.
+**Correct citations did not help.** 17 of the released system's 19 wrong answers used only figures printed in the passages they cited.
 
-When the new system reads the right measure, the evidence holds: all 76 right answers that came from tags point to the exact row and year
-asked for. The mistakes come from choosing the wrong line. The simple lookup has the same tags and gets most everyday questions wrong.
+**Where the figure came from did.** Answers built from tags were wrong 2 times in 99. Answers a model read from the text were wrong 9 times in 58.
+Those are partly harder questions: the released system was wrong 6 times in 80 on the first group and 9 times in 53 on the second.
+Of the 97 right answers from tags, 95 point to the exact cell the question was drawn from.
 
-One filter flatters everyone. A second reader saw each comparison's question without the answer, and 5 of the 40 new everyday ones were
-dropped because that reader took them for another row. Those are the hard cases, and they are not in the table. The 60 single
-figures had no such check.
+**It still fails in the same way.** Goldman Sachs's deposits came back as $44,855 million, labelled *verified*. The balance sheet says $433,013
+million. The line is printed "Deposits (includes $44,855 and $29,460 at fair value)", and the system took the number in the brackets: a real
+figure, linked to its cell, answering a different question.
 
-The fair test is written down in [test-protocol-v4.md](test-protocol-v4.md): 11 companies whose filings have not been opened, questions
-worded by a writer who has not seen the rules, half of them in everyday words, and three systems on the same questions. It is waiting
-for those filings to be downloaded.
+**One thing got worse.** When asked about one segment or region it often finds the right figure, sees that it covers only part of the company, and
+refuses. It did that to 6 of 20 questions the released system got right.
 
-## Where practice was too kind
+[Full results](results-v4.md), with every group, two faults in the answer key and one interrupted question.
+
+## Practice misled me in both directions
+
+Before the test I practised on the 14 companies the rules were written on ([answers](../eval/results/practice-v4)). It was too kind at first:
 
 - **First, 136 of 137 right.** The lines to compare came from a hand-written list, and the rules knew every name on it. With lines
   drawn from the filings, 7 of 341 answers were real misreadings. "Total liabilities and shareholders' equity" had been answered with
@@ -91,13 +88,15 @@ for those filings to be downloaded.
   one, wrongly. Everything else hung on the model's choice, so now it has to choose twice.
 - **Then no wrong comparison in 30.** Those were in the filing's words too. In everyday words the same rows gave 11 right and 9 wrong of
   29. "At the end of fiscal 2025, did UnitedHealth or Verizon have the bigger pile of cash and cash-like holdings?" has no
-  "how much" in it, so it had skipped every check. After the repair, new questions gave the table above.
+  "how much" in it, so it had skipped every check. After the repair, 35 new ones gave 27 right and 2 wrong.
+- **Then too gloomy.** The last practice round found no gain in everyday words, so the protocol predicted none. The test found most of the gain
+  there: 13 wrong against 7 in 87 questions.
 - **The scoring favoured the new system** more than once. It marked right answers of the old one as wrong, for example when they gave
   the change and not both figures.
 
 ## Limits
 
-- 42 filings from 14 large companies. Smaller companies tag less consistently.
+- 25 large companies in all: 14 to build on, 11 to test on. Smaller companies tag less consistently.
 - A company's tag can itself be wrong. The link to the cell is there so that a reader can check.
 - The public page has no language model, so it answers only when the wording is close to a reported line. For everyday words it offers up to
   four reported lines and the reader picks. The right one was among them for 30 of 42 practice questions about a statement line. The

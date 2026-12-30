@@ -1,6 +1,6 @@
 # Verified facts: test protocol
 
-Frozen in two steps. Each system answers each question once.
+Frozen in two steps. Each system answers each question once. **It has been run: [results](results-v4.md).**
 
 1. **Before the first held-out filing is downloaded:** this protocol, the code of all three systems, the sampler and the
    scorer are committed, and the commit is written here. **Done on 30 December 2026: commit `2d1ceb6`.** System C is that commit.
