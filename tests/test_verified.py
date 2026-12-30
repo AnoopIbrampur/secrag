@@ -480,7 +480,7 @@ def test_total_liabilities_and_equity_is_not_total_liabilities():
 def test_the_same_name_for_different_measures_is_not_compared():
     out = asked("Which had higher total operating expenses in fiscal 2023, Coca-Cola or Verizon?",
                 printed_store([("OperatingExpenses", "30000000", "Total operating expenses", True)], [("CostsAndExpenses", "80000000", "Total operating expenses", True)]))
-    assert out.verification == "insufficient" and "different measures" in out.text and "higher" not in out.text
+    assert out.verification == "insufficient" and "tag it differently" in out.text and "higher" not in out.text
     assert {f.display for f in out.facts} == {"$30 million", "$80 million"}
 
 
@@ -490,7 +490,7 @@ def test_a_shared_measure_is_compared_and_the_differing_line_is_mentioned():
     records.append(year("KO-FY2023", "NetIncomeLoss", "9000000", label="Net income attributable to shareowners", table=10))
     out = asked("Which had higher net income in fiscal 2023, Coca-Cola or Verizon?", factstore.FactStore([*records, *statements("VZ-FY2023", (), 20)], FILINGS))
     assert out.verification == "verified" and "did not differ" not in out.text
-    assert out.text.endswith('Coca-Cola\'s own line "Net income" is $9.5 million, a different measure.'), out.text
+    assert out.text.endswith('Coca-Cola\'s own line "Net income" is $9.5 million, under another tag (Profit Loss).'), out.text
 
 
 def test_a_calculation_uses_the_line_the_company_prints_under_that_name():
@@ -536,3 +536,14 @@ def test_an_increase_in_cash_is_a_line_and_not_the_balance():
                    "How much was Coca-Cola's increase in cash, cash equivalents and restricted cash in fiscal 2023?"):
         text = asked(asking, store).text
         assert "$1,138 million" in text and "4,635" not in text
+
+
+def test_a_loss_printed_without_a_bracket_is_not_ranked_against_a_gain():
+    """Coca-Cola prints a loss of 191 as "191", Verizon a gain of 50 as "50". Neither is higher in any useful sense."""
+    line = lambda filing, value, table: replace(year(filing, "ForeignCurrencyTransactionGainLossBeforeTax", value, label="Foreign currency adjustments",  # noqa: E731
+                                                     table=table), bracketed=False)
+    store = factstore.FactStore([*statements("KO-FY2023", (), 10), line("KO-FY2023", "-191000000", 10),
+                                 *statements("VZ-FY2023", (), 20), line("VZ-FY2023", "50000000", 20)], FILINGS)
+    out = asked("Which had higher foreign currency adjustments in fiscal 2023, Coca-Cola or Verizon?", store)
+    assert "No comparison is given" in out.text and "higher" not in out.text and not out.calculations
+    assert "$191 million" in out.text and "$50 million" in out.text

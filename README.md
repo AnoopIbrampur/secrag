@@ -92,7 +92,7 @@ flowchart TD
 - When they can't, the model picks from 93 defined measures. It never sees a figure. Its choice is dropped if the question
   names a line that the choice doesn't cover, and the answer shows how the question was read.
 - A comparison needs the same measure on both sides. Amazon and NVIDIA both print "Total operating expenses", but only
-  Amazon's includes the cost of what it sold. The page shows both figures, says they differ and draws no conclusion.
+  Amazon's includes the cost of what it sold. The page shows both figures, says the tags differ and draws no conclusion.
 
 **Text**
 

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from secrag import config, factstore, resolve, scope, verified
 from secrag.compute import short_name
-from eval.heldout import sample, score
+from eval.heldout import sample, score, tag_lookup
 
 STATUS = {"verified": "answered", "ambiguous": "needs_clarification"}
 
@@ -52,12 +52,17 @@ def main(argv: list[str] | None = None) -> None:
     store = factstore.load()
     manifest = {"filings": list(store.filings.values())}
     counts: dict = defaultdict(Counter)
+    simple, distinct, wording = Counter(), set(), {}
     left: dict[str, list[dict]] = defaultdict(list)
     for key in keys:
         names = [short_name(g["ticker"], c) for g, c in zip(key["gold"], key["company"])]
         question = word(sample.brief(key), names)
+        wording[key["id"]] = question
+        distinct.add(question)
         plan = resolve.plan(question, scope.resolve(question, manifest), store)
-        if isinstance(plan, resolve.Unresolved):
+        settled = not isinstance(plan, resolve.Unresolved)
+        simple["settled by rule" if settled else "passed on", score.judge(key, tag_lookup.answer(question, store, manifest))["outcome"]] += 1
+        if not settled:
             counts[key["group"]]["passed on"] += 1
             left[key["group"]].append({"id": key["id"], "question": question})
             continue
@@ -68,7 +73,9 @@ def main(argv: list[str] | None = None) -> None:
             print(verdict["outcome"].upper(), verdict.get("why", ""), question, "| printed:", [g["displayed"] for g in key["gold"]], "| answer:", result["answer"][:240])
     for group, found in counts.items():
         print(f"{group:12}", dict(found))
-    print(f"{'all':12}", dict(sum(counts.values(), Counter())))
+    print(f"{'all':12}", dict(sum(counts.values(), Counter())), f"| {len(keys)} draws, {len(distinct)} distinct questions")
+    for part in ("settled by rule", "passed on"):
+        print(f"simple tag lookup on those {part}:", {o: n for (p, o), n in simple.items() if p == part})
     if not args.out:
         return
     args.out.mkdir(parents=True, exist_ok=True)

@@ -42,6 +42,7 @@ class FactOut(BaseModel):
     filing_id: str
     url: str
     caveat: str = ""            # how this differs from the usual measure of that name
+    turned: bool = False        # shown with the printed sign, which is the opposite of the tag's
     notes: list[str] = Field(default_factory=list)
 
 
@@ -188,7 +189,8 @@ class _Reader:
         if fact is None and year == self.added_year:  # not in the filing asked about, so use that year's own
             fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
         notes: list[str] = []
-        if metric.reverse or fact and metric.key.startswith("tag:") and _printed_the_other_way(self.store, fact):
+        turned = metric.reverse or bool(fact) and metric.key.startswith("tag:") and _printed_the_other_way(self.store, fact)
+        if turned:
             if fact:
                 notes.append(f"Shown with the sign the filing prints. Its tag counts the other way: {show(fact.value, fact.unit, fact.scale, fact.displayed)}.")
             fact, restated = (f and replace(f, value=-f.value) for f in (fact, restated))
@@ -214,7 +216,7 @@ class _Reader:
                       definition=metric.definition, concept=fact.concept, standard=fact.standard, fiscal_year=year,
                       period_start=fact.start, period_end=fact.end, unit=fact.unit, value=str(fact.value),
                       display=show(fact.value, fact.unit, fact.scale, fact.displayed), printed=fact.displayed,
-                      row_label=fact.label, filing_id=fact.filing_id, url=self.store.url(fact), caveat=caveat, notes=notes)
+                      row_label=fact.label, filing_id=fact.filing_id, url=self.store.url(fact), caveat=caveat, notes=notes, turned=turned)
         self.facts.setdefault(out.id + metric.key, out)
         return out
 
@@ -227,12 +229,17 @@ def sentence(f: FactOut) -> str:
 
 def _mixed(facts: list[FactOut]) -> str:
     """How the sides of a comparison differ in what they measure, or ""."""
+    if len({f.turned for f in facts}) > 1:
+        return "signs"
     if len({bool(f.caveat) for f in facts}) > 1 or len({f.caveat for f in facts}) > 1:
         return "differs"
     return "tags" if len({f.concept for f in facts}) > 1 else ""
 
 
 def _apart(facts: list[FactOut]) -> tuple[str, list[str]]:
+    if len({f.turned for f in facts}) > 1:
+        return ("No comparison is given, because one of these lines is printed with the opposite sign to its tag, so a gain could be ranked "
+                "against a loss.", [f.id for f in facts])
     odd = [f for f in facts if f.caveat]
     return ("No comparison is given, because the figures do not measure the same thing: "
             + "; ".join(f"{f.company}, fiscal {f.fiscal_year}, is {f.caveat}" for f in odd) + ".", [f.id for f in facts])
@@ -302,7 +309,7 @@ def run(plan: Plan, store: FactStore, allowed: list[str] | None = None) -> Outco
         spans = [[grid[t, y] for y in sorted(plan.years)] for t in plan.tickers] if len(plan.years) > 1 else []
         for i, facts in enumerate([*sets, *spans]):
             mixed = _mixed(facts)
-            if mixed == "differs":
+            if mixed in ("differs", "signs"):
                 claims.append(_apart(facts))
                 continue
             if mixed:
@@ -412,7 +419,7 @@ def _options(plan: Plan, reader: _Reader) -> Outcome:
         out = run(settled, reader.store, reader.allowed)
         # the measure that covers every company is not what one of them prints under this name: say so
         for f in (f for f in reader.facts.values() if plan.mismatch and f.metric != key and all(f.value != x.value for x in out.facts)):
-            text = f'{_its(f.company)} own line "{f.row_label.strip(" :")}" is {f.display}, a different measure.'
+            text = f'{_its(f.company)} own line "{f.row_label.strip(" :")}" is {f.display}, under another tag ({resolve.tag_words(f.concept)}).'
             out.claims.append((text, [f.id]))
             out.facts.append(f)
             out.text += " " + text

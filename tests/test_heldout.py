@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from eval.heldout import others, packet, rows, sample, score, tag_lookup
+from eval.heldout import others, packet, rows, sample, score, tag_lookup, wording
 from secrag import factstore
 from secrag.factstore import Fact
 
@@ -204,3 +204,37 @@ def test_compared_lines_come_from_the_filings_and_not_from_a_list():
                                           ("Net cash from operations", True), ("Interest expense", True)])
 def test_a_bracket_that_may_be_layout_is_not_drawn(label, drawn):
     assert sample.usable(row(label, "(546)"), 2023) is drawn
+
+
+def _reader_case():
+    table = [row("Interest expense", "(1,527)"), row("Interest income", "907"), row("Interest expense, net of interest income", "620")]
+    gold = [{**sample.gold(table[0], FILING, 2023, None)}]
+    key = {"id": "h1-statement-001", "group": "statement", "gold": gold}
+    tasks, hidden = wording.reader_tasks({key["id"]: key}, [{"id": key["id"], "question": "What did Coca-Cola pay in interest in fiscal 2023?"}],
+                                         [FILING], {FILING["filing_id"]: table})
+    return key, tasks, hidden
+
+
+def test_the_reader_sees_rows_and_no_figures():
+    _, tasks, _ = _reader_case()
+    assert len(tasks[0]["rows"]) == 3 and not any(x in json.dumps(tasks) for x in ("1,527", "1527", "907", "620"))
+
+
+@pytest.mark.parametrize("labels, kept", [(["Interest expense"], True), (["Interest income"], False), (["Interest expense", "Interest income"], False), ([], False)])
+def test_a_question_stays_only_if_the_reader_picks_the_drawn_row_alone(labels, kept):
+    key, tasks, hidden = _reader_case()
+    picks = [r["n"] for r in tasks[0]["rows"] if r["row"] in labels]
+    assert (wording.verdict(key, {tasks[0]["id"]: {"rows": picks}}, hidden) == "") is kept
+
+
+def test_every_exclusion_has_a_reason():
+    assert sample.excluded(row("Interest expense", "(1,527)"), 2023) == ""
+    assert sample.excluded(row("Dilutive effect of common share equivalents", "3"), 2023) == "a number of shares"
+    assert "layout" in sample.excluded(row("Interest income", "(546)"), 2023)
+
+
+@pytest.mark.parametrize("label, first, second, clear", [("Accumulated other comprehensive loss", "(7,172)", "(6,422)", False), ("Interest expense", "(1,527)", "(882)", True),
+                                                         ("Cash used in financing activities", "(120)", "(127)", False), ("Total assets", "97", "98", True)])
+def test_only_pairs_with_one_order_are_compared(label, first, second, clear):
+    a, b = (sample.gold(row(label, cell), FILING, 2023, None) for cell in (first, second))
+    assert sample.one_order(a, b) is clear

@@ -64,7 +64,7 @@ those filings to be downloaded.
 
 ## What the rehearsal found
 
-The whole test was run on the old companies first. The rules got 136 of 137 right and asked back once. That was too good.
+I first tried the sampler, the rules and the scorer on the old companies. The rules got 136 of 137 right and asked back once. That was too good.
 The list of lines to compare was hand-written, and every name on it was one the rules already knew. With lines drawn from the
 filings instead, 19 of 341 answers were marked wrong. A language model checked each against its filing (no person has): 12 were
 faults in the answer key and 7 were real misreadings.

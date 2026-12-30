@@ -1,6 +1,7 @@
 """Draw printed rows for the held-out questions.
 
-    python -m eval.heldout.sample --root DIR --out DIR [--seed 20261229] [--scale 1.0]
+    python -m eval.heldout.sample --root DIR --out DIR [--seed 20261229] [--each N]
+    python -m eval.heldout.sample --root DIR --rules
 
 Writes briefs.jsonl (what the question writer sees: company, caption, row label, year, no value) and
 gold.jsonl (the printed cells). Values never appear in a brief.
@@ -12,7 +13,7 @@ import argparse
 import json
 import random
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
@@ -37,7 +38,8 @@ _EITHER_WAY = re.compile(r"\beffect of\b|\badjustments?\b|\baccumulated other co
 # A bracket on these cannot be read as a size or as a sign without knowing the company's layout, so they are not drawn.
 _CHANGE = re.compile(r"\b(?:increase|decrease|changes?)\b", re.I)
 _SKIP = re.compile(r"^(?:consolidated|total|other|other,? net|balance|current|net|less|deferred|federal|foreign|state|domestic|thereafter)\W*$|par value|"
-                   r"balance at|beginning|end(?:ing)? of|dilutive|share equivalents|^\W*\d|authorized|\bshares\b(?! repurchased)|stock (?:outstanding|issued)", re.I)
+                   r"balance at|beginning|end(?:ing)? of|^\W*\d|authorized", re.I)
+_SHARES = re.compile(r"dilutive|share equivalents|\bshares\b(?! repurchased)|stock (?:outstanding|issued)", re.I)
 _PARENT = re.compile(r"\bparent\b|registrant", re.I)
 _PART = re.compile(r"segment|geograph|by region|by product|product line|disaggregat", re.I)
 
@@ -80,20 +82,33 @@ def gold(row: printed.Row, filing: dict, year: int, fallback: int | None) -> dic
             "statement": row.statement, "signed": signed, "negative": sorted({w.lower() for w in both}) if value < 0 else []}
 
 
-def usable(row: printed.Row, year: int) -> bool:
+def excluded(row: printed.Row, year: int) -> str:
+    """Why a printed row is not drawn, or "". Counted by `--rules` and published in the protocol."""
     cell = dict(row.cells).get(year)
     label = clean(row.label)
-    if cell is None or printed.number(cell) in (None, 0) or not 4 <= len(label) <= 110 or _SKIP.search(label) or _PARENT.search(row.caption):
-        return False
+    if cell is None or printed.number(cell) in (None, 0):
+        return "no figure for the year"
+    if not 4 <= len(label) <= 110:
+        return "label under 4 or over 110 characters"
+    if _SHARES.search(label):
+        return "a number of shares"
+    if _SKIP.search(label):
+        return "a bare or structural label"
+    if _PARENT.search(row.caption):
+        return "parent-company table"
     bracketed = printed.number(cell) < 0
     if bracketed and (_CHANGE.search(f"{row.parents} {label}") or re.search(r"\btax", label, re.I) and not _BOTH_WAYS.search(label)):
-        return False
+        return "bracket on a change or a tax line"
     if bracketed and _USUALLY_POSITIVE.search(label) and not _COST.search(label) and not _BOTH_WAYS.search(label) \
             and (not _TOTAL.search(label) or re.search("noncontrolling", label, re.I)):
-        return False
+        return "bracket on an income line that may be layout"
     if "." in cell and "%" not in cell and abs(printed.number(cell)) < 100 and not is_per_share(row, cell):
-        return False  # most likely an amount per share in a table that does not say so
-    return row.scale is not None or bool(row.statement) or "." not in cell
+        return "small decimal that may be per share"
+    return "" if row.scale is not None or row.statement or "." not in cell else "no scale given"
+
+
+def usable(row: printed.Row, year: int) -> bool:
+    return not excluded(row, year)
 
 
 def conflicting(rows: list[printed.Row], year: int) -> set[tuple[str, str]]:
@@ -144,8 +159,24 @@ def shared_lines(filings: list[dict], table: dict[str, list[printed.Row]], fallb
     return lines
 
 
-def draw(root: Path, seed: int = SEED, scale: float = 1.0, tables=None) -> list[dict]:
-    """Questions about printed figures, then the groups that have no single figure as the answer."""
+def one_order(a: dict, b: dict) -> bool:
+    """Whether two printed amounts have one right order. A smaller loss is both a fall and a rise, so of the lines
+    printed in brackets only totals that keep their sign and plain costs are compared."""
+    label = a["label"]
+    clear = (a["signed"] or bool(_COST.search(label))) and not re.search(r"\bloss(?:es)?\b|\bdeficit\b|\bused\b", label, re.I)
+    return a["unit"] == b["unit"] and a["value"] != b["value"] and (clear or not (a["bracketed"] or b["bracketed"]))
+
+
+def pairs(lines: dict, across: str) -> list[tuple]:
+    """(line, a, b) for two companies in one year, or two years of one company."""
+    same, apart = (1, 0) if across == "companies" else (0, 1)
+    return [(line, a, b) for line, at in lines.items() for a in at for b in at if a[apart] < b[apart] and a[same] == b[same]]
+
+
+def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> list[dict]:
+    """Questions about printed figures, then the groups that have no single figure as the answer.
+    `each` caps every group, for a small practice run."""
+    sizes = {g: min(n, each or n) for g, n in {**SIZES, **others.SIZES}.items()}
     rng = random.Random(seed)
     filings, table = tables or read_tables(root)
     by_id = {f["filing_id"]: f for f in filings}
@@ -161,7 +192,7 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0, tables=None) -> list[
 
     def spread(group: str, pick, where) -> None:
         """The same number of rows from each filing in turn, so no large filing dominates."""
-        want, order, taken = round(SIZES[group] * scale), filings[:], set()
+        want, order, taken = sizes[group], filings[:], set()
         rng.shuffle(order)
         for _ in range(20):
             for f in order:
@@ -183,35 +214,26 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0, tables=None) -> list[
     spread("part", lambda r: not r.statement and bool(_PART.search(r.caption + r.parents)), lambda r: f"under {r.parents}")
 
     lines = shared_lines(filings, table, fallback, twice)
-    want = {g: round(SIZES[g] * scale) for g in ("companies", "years", "calculation")}
-
-    def differ(a: dict, b: dict) -> bool:
-        """Two amounts with one right order. A smaller loss is both a fall and a rise, so of the lines printed in
-        brackets only totals that keep their sign and plain costs are compared."""
-        label, bracket = a["label"], a["bracketed"] or b["bracketed"]
-        clear = (a["signed"] or bool(_COST.search(label))) and not re.search(r"\bloss(?:es)?\b|\bdeficit\b|\bused\b", label, re.I)
-        return a["unit"] == b["unit"] and a["value"] != b["value"] and (clear or not bracket)
-
     # two companies that print the same label: each label once before any is used again
-    options = [(line, a, b) for line, at in lines.items() for a in at for b in at if a[0] < b[0] and a[1] == b[1] and differ(at[a], at[b])]
+    options = [(line, a, b) for line, a, b in pairs(lines, "companies") if one_order(lines[line][a], lines[line][b])]
     rng.shuffle(options)
     used: dict = defaultdict(list)
     for limit in range(1, 9):
         for line, a, b in options:
-            if sum(map(len, used.values())) < want["companies"] and len(used[line]) < limit and (a, b) not in used[line]:
+            if sum(map(len, used.values())) < sizes["companies"] and len(used[line]) < limit and (a, b) not in used[line]:
                 used[line].append((a, b))
                 add("companies", [lines[line][a], lines[line][b]])
     # two years of one company, then a line against total assets: the companies take turns, and no line is used twice
     tickers = sorted({f["ticker"] for f in filings})
     rng.shuffle(tickers)
-    years = {t: [(line, a, b) for line, at in lines.items() for a in at for b in at if a[0] == b[0] == t and a[1] < b[1] and differ(at[a], at[b])] for t in tickers}
+    years = {t: [(line, a, b) for line, a, b in pairs(lines, "years") if a[0] == t and one_order(lines[line][a], lines[line][b])] for t in tickers}
     total = lines["balance", "total assets"]
     shares = {t: [(line, k) for line, at in lines.items() for k in at if line[0] == "balance" and line[1] != "total assets" and k[0] == t
                   and k in total and at[k]["unit"] == "USD" and Decimal(at[k]["value"]) > 0] for t in tickers}
     for group, pool in (("years", years), ("calculation", shares)):
         taken: set = set()
         for t in tickers * 20:
-            if len(taken) >= want[group] or not (left := [o for o in pool[t] if (t, o[0]) not in taken]):
+            if len(taken) >= sizes[group] or not (left := [o for o in pool[t] if (t, o[0]) not in taken]):
                 continue
             line, *at = rng.choice(left)
             taken.add((t, line))
@@ -221,10 +243,9 @@ def draw(root: Path, seed: int = SEED, scale: float = 1.0, tables=None) -> list[
                 x, y = lines[line][at[0]], total[at[0]]
                 add(group, [x, y], line=f"{clean(x['label'])} as a percentage of total assets", result=str(Decimal(x["value"]) / Decimal(y["value"])))
     names = {f["ticker"]: short_name(f["ticker"], f["company"]) for f in filings}
-    size = {g: round(n * scale) for g, n in others.SIZES.items()}
-    for d in (*others.ambiguous(filings, table, usable, rng, size["ambiguous"]),
-              *others.unanswerable(filings, names, table, rng, size["unanswerable"]),
-              *others.text(root, filings, rng, size["text"])):
+    for d in (*others.ambiguous(filings, table, usable, rng, sizes["ambiguous"]),
+              *others.unanswerable(filings, names, table, rng, sizes["unanswerable"]),
+              *others.text(root, filings, rng, sizes["text"])):
         add(d.pop("group"), d.pop("gold"), **d)
     return [{**d, "company": [by_id[g["filing_id"]]["company"] for g in d["gold"]] or
              [by_id[d["filing_id"]]["company"]] if "filing_id" in d or d["gold"] else []} for d in drawn]
@@ -241,11 +262,23 @@ def brief(d: dict) -> dict:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--scale", type=float, default=1.0)
+    parser.add_argument("--each", type=int)
+    parser.add_argument("--rules", action="store_true", help="count the rows that each exclusion removes, and draw nothing")
     args = parser.parse_args(argv)
-    drawn = draw(args.root, args.seed, args.scale)
+    if args.rules:
+        filings, table = read_tables(args.root)
+        for where in ("statements", "notes"):
+            found = Counter(excluded(r, f["fiscal_year"]) or "can be drawn" for f in filings for r in table[f["filing_id"]] if bool(r.statement) == (where == "statements"))
+            print(where, json.dumps(dict(found.most_common()), indent=1))
+        twice = {f["filing_id"]: conflicting(table[f["filing_id"]], f["fiscal_year"]) for f in filings}
+        lines = shared_lines(filings, table, {f["filing_id"]: 6 for f in filings}, twice)
+        for across in ("companies", "years"):
+            found = pairs(lines, across)
+            print(f"pairs of {across}: {len(found)}, without one clear order: {sum(not one_order(lines[n][a], lines[n][b]) for n, a, b in found)}")
+        return
+    drawn = draw(args.root, args.seed, args.each)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, make in (("gold", lambda d: d), ("briefs", brief)):
         (args.out / f"{name}.jsonl").write_text("".join(json.dumps(make(d), ensure_ascii=False) + "\n" for d in drawn), encoding="utf-8")

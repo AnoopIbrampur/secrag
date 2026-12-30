@@ -248,7 +248,7 @@ def own_lines(store: FactStore, filing_ids: list[str]) -> dict[tuple[str, ...], 
     return out
 
 
-def _tag_words(concept: str) -> str:
+def tag_words(concept: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", " ", concept.split(":")[1])
 
 
@@ -258,7 +258,7 @@ def _own_metric(store: FactStore, concept: str, label: str = "") -> Metric:
             return metric
     sample = next(f for fs in store._whole.values() for f in fs if f.concept == concept)
     return Metric(f"tag:{concept}", label or sample.label or concept, sample.start is None, sample.unit,
-                  f"As tagged by the company: {_tag_words(concept)}.", (concept,),
+                  f"As tagged by the company: {tag_words(concept)}.", (concept,),
                   reverse=bool(re.search(r"\((?:gains?|income|earnings)\)", label, re.I) and re.search("GainLoss|IncomeExpense|IncomeLoss", concept)))
 
 
@@ -447,8 +447,9 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
             if len(own) > 1:
                 out.options = own
                 if len(printed) > 1:
-                    out.mismatch = (f'The companies use the same line name, "{next(iter(printed.values()))}", for different measures (tagged '
-                                    f'{" and ".join(sorted(map(_tag_words, printed)))}), so their figures are not compared.')
+                    out.mismatch = (f'The companies print the same line name, "{next(iter(printed.values()))}", but tag it differently '
+                                    f'({" and ".join(sorted(map(tag_words, printed)))}). It cannot be confirmed that they measure the same '
+                                    "thing, so their figures are not compared.")
             else:
                 out.metrics, out.read_by = own, "label"
             return _checked(out, question, work)
