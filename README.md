@@ -20,7 +20,7 @@ large US companies. One-page write-up:
 
 > **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have only been practised on
 > the companies they were built on. When a question names a line as the filing does, they made fewer mistakes than the released system:
-> 0 wrong against 4 in 30 comparisons. **In everyday words they were wrong as often as before**: 5 and 5 in 60 single figures, 2 and 2 in
+> 0 wrong against 4 in 30 comparisons. **In everyday words no difference was found**: 5 and 5 wrong in 60 single figures, 2 and 2 in
 > 25 comparisons. The public page has no language model, so for everyday words it offers the nearest reported lines and you pick. The
 > locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is a research tool, not
 > investment advice.

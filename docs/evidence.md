@@ -25,7 +25,10 @@ cases, not how it will do on new ones.
 | A simple tag lookup by word overlap, on the 390 of those that the rules settled | 288 right, 102 wrong | the same command |
 | 60 single figures in everyday words: released system, simple lookup, new system | Right 48, 18, 51. Wrong 5, 42, 5 | [answers](../eval/results/practice-v4), `python -m eval.heldout.score` |
 | 30 comparisons in the filing's words, the same three | Right 20, 25, 28. Wrong 4, 5, 0 | the same, folder `pairs` |
-| 10 percentages of a total in the filing's words, the same three | Right 0, 0, 8. Wrong 0, 10, 0. The released system gave both parts and no percentage | the same |
+| 10 percentages of a total in the filing's words, the same three | Right 0, 0, 10. Wrong 0, 10, 0. The first run of the new system got 8. The released system gave both parts and no percentage | the same, `facts-rerun` and `facts` |
+| Wrong answers, new minus released, 95% paired interval | Filing's words -4 of 40 (-8 to -1). Everyday words 0 of 60 (-3 to 3) and 0 of 35 (-4 to 4) | `eval.heldout.score` on folders `pairs`, `natural`, `fresh` |
+| Wrong among answers given, and share answered, new system | Filing's words 0 of 38, 95%. Everyday single figures 5 of 56, 93%. Everyday comparisons and percentages 2 of 29, 83%. The goal of under 5% wrong is not met in everyday words | the same |
+| Right answers from tags that point to the exact row and year | 76 of 76 | `same_cell` in `eval/heldout/score.py` |
 | 29 of those comparisons in everyday words, before the repair | Right 11, 5, 11. Wrong 9, 24, 9 | folder `pairs-everyday` |
 | 25 new comparisons in everyday words, after it | Right 20, 12, 22. Wrong 2, 13, 2 | folder `fresh` |
 | 10 new percentages in everyday words, after it | Right 0, 0, 5. Wrong 0, 10, 0 | the same |

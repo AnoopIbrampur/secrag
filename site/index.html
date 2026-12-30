@@ -690,7 +690,7 @@ function showExample(x) {
 
 // --- ask: verified figures, computed in a worker ---
 const STATES = {
-  verified: ["good", "\u2713", "Verified figures", "Read from the figures the company tagged in its own filing. No language model wrote a number here."],
+  verified: ["good", "\u2713", "Verified figures", "The figures are read from the company's own filing, and no language model wrote them. Your question could still have meant another line, so check the reading below."],
   interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means, so check the reading below."],
   text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
   ambiguous: ["", "?", "More than one reading", null],

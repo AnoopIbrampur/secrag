@@ -27,7 +27,7 @@ Asked whether Coca-Cola or Verizon had the higher operating income, it cited Coc
 million for Verizon, and named Coca-Cola. Both numbers are in the filings, but $2,066 million is one Verizon segment.
 The whole company earned $22,877 million. Checking the citation doesn't help, because the citation is right.
 
-## What I changed
+## What changed
 
 US companies attach a machine-readable tag to nearly every figure in a 10-K. It records what is measured, the
 period, and the part of the business. The printed label often leaves that out, so one segment's row and the whole
@@ -56,27 +56,35 @@ tables.
 |---|---|---|---|
 | **In the filing's own words** | | | |
 | 30 comparisons | 20 right, **4 wrong** | 25 right, 5 wrong | 28 right, **0 wrong** |
-| 10 percentages of a total | 0 right, 10 left undivided | 0 right, 10 wrong | 8 right, 0 wrong |
+| 10 percentages of a total | 0 right, 10 left undivided | 0 right, 10 wrong | 10 right, 0 wrong |
 | **In everyday words** | | | |
 | 60 single figures | 48 right, **5 wrong** | 18 right, 42 wrong | 51 right, **5 wrong** |
 | 25 comparisons | 20 right, **2 wrong** | 12 right, 13 wrong | 22 right, **2 wrong** |
 | 10 percentages of a total | 0 right, 6 left undivided | 0 right, 10 wrong | 5 right, 0 wrong |
 
-The rest were refused or asked back. When a question names the line as the filing does, the new system makes fewer mistakes.
-**In everyday words it does not.** It answers a few more questions and does the division, but it is wrong as often. The label doesn't
-yet tell a reader which answers to trust either: in everyday words 2 of 8 *verified* answers were wrong, 2 of 36 *interpreted* ones and 3 of
-41 *supported by the text*.
+The rest were refused or asked back. When a question names the line as the filing does, the new system makes fewer mistakes: 4 fewer wrong
+answers in 40 (95% interval 1 to 8 fewer). It was run on those 40 twice. The first run got 8 percentages right, and the table shows the
+second, on later code.
 
-So the arithmetic and the evidence are no longer the hard part. Knowing which line somebody means still is. The simple lookup has
-the same tags and gets most everyday questions wrong.
+**In everyday words no difference was found.** The new system answers a few more questions and does the division, but the change in wrong
+answers was 0 in 60 (interval -3 to 3) and 0 in 35 (-4 to 4). Those samples are too small to rule out a small gain or a small loss. The label
+doesn't yet tell a reader which answers to trust either: 2 of 8 *verified* answers were wrong, 2 of 36 *interpreted* ones and 3 of 41
+*supported by the text*.
+
+When the new system reads the right measure, the evidence holds: all 76 right answers that came from tags point to the exact row and year
+asked for. The mistakes come from choosing the wrong line. The simple lookup has the same tags and gets most everyday questions wrong.
+
+One filter flatters everyone. A second reader saw each comparison's question without the answer, and 5 of the 40 new everyday ones were
+dropped because that reader took them for another row. Those are the hard cases, and they are not in the table. The 60 single
+figures had no such check.
 
 The fair test is written down in [test-protocol-v4.md](test-protocol-v4.md): 11 companies whose filings have not been opened, questions
 worded by a writer who has not seen the rules, half of them in everyday words, and three systems on the same questions. It is waiting
 for those filings to be downloaded.
 
-## How practice kept fooling me
+## Where practice was too kind
 
-- **First, 136 of 137 right.** The lines to compare came from a list I had written, and the rules knew every name on it. With lines
+- **First, 136 of 137 right.** The lines to compare came from a hand-written list, and the rules knew every name on it. With lines
   drawn from the filings, 7 of 341 answers were real misreadings. "Total liabilities and shareholders' equity" had been answered with
   total liabilities.
 - **Then 359 of 360 right.** The questions repeated the filing's words. A separate writer put 60 in everyday words, and the rules settled
@@ -84,7 +92,7 @@ for those filings to be downloaded.
 - **Then no wrong comparison in 30.** Those were in the filing's words too. In everyday words the same rows gave 11 right and 9 wrong of
   29. "Did UnitedHealth or Verizon have the bigger pile of cash?" has no "how much" in it, so it had skipped every check. After the
   repair, new questions gave the table above.
-- **My scoring favoured the new system** more than once. It marked right answers of the old one as wrong, for example when they gave
+- **The scoring favoured the new system** more than once. It marked right answers of the old one as wrong, for example when they gave
   the change and not both figures.
 
 ## Limits

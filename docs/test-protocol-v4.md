@@ -103,7 +103,7 @@ Seven scoring rules were added after the practice runs below, before any held-ou
 - "Compared to" and "versus" are read like "than", and a full stop in "Inc." does not end a sentence.
 - For a question with two readings, giving both figures is as good as asking which was meant.
 - For two years, the right direction with the right change, in money or in percent, is enough. "It was up by $1,917 million" needs no
-  more figures.
+  more figures. It does not count if the answer also gives a figure for those years that is neither one asked for.
 - An answer with both parts of a percentage right and no percentage is *unfinished*. It counts as not answered, and not as wrong.
 - "Consumed" or "spent" states an outflow as well as "used" does, and "lost" a loss.
 - The direction check knows the names of the held-out companies. Without them it let a reversed comparison pass.
@@ -191,7 +191,8 @@ It found faults that would have spoiled the real run:
 | | C, verified facts | 51 | 5 | 0 | 4 |
 | 30 comparisons and 10 percentages, the filing's words | A | 20 | 4 | 10 | 6 |
 | | B | 25 | 15 | 0 | 0 |
-| | C | 36 | 0 | 0 | 4 |
+| | C, first run | 36 | 0 | 0 | 4 |
+| | C, run again on the code after the repair | 38 | 0 | 0 | 2 |
 | The same rows in everyday words, less one unclear question | A | 11 | 11 | 6 | 11 |
 | | B | 5 | 34 | 0 | 0 |
 | | C, before the repair | 11 | 9 | 0 | 19 |
@@ -202,6 +203,9 @@ It found faults that would have spoiled the real run:
 The third set showed that a comparison without "how much" or "what was" never reached C's checks. Such questions now do, the model is told
 which sides are compared, and code divides two tagged figures when a share was asked for. The fourth set was drawn and worded after that.
 Until then this protocol asked for everyday wording only in single figures, which would have hidden the fault.
+
+Five of the 40 questions in the fourth set were dropped because the second reader took them for another row. In the locked test the number
+dropped is reported next to the results for the same reason: those are the questions where the line is hardest to tell.
 
 **What to expect.** In everyday words C has not been wrong less often than A, and its labels have not separated right answers from wrong ones.
 If the locked test shows fewer wrong answers, it will most likely be in the half that stays close to the printed label. A result of no
