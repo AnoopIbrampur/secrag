@@ -70,6 +70,7 @@ figure with no key and no network model.
 | | |
 |---|---|
 | Released version measured above | commit `7a0bfc4` |
-| Verified figures | branch `fact-verification`, [pull request 4](https://github.com/AnoopIbrampur/secrag/pull/4) |
+| Verified figures as tested | commit `2d1ceb6`. Two faults the test found were fixed later, and no score includes that |
+| Verified figures, current | branch `fact-verification`, [pull request 4](https://github.com/AnoopIbrampur/secrag/pull/4) |
 | Public page | https://anoopibrampur.github.io/secrag/ still serves the released version. The page that computes answers is on the branch and goes live when the branch is merged |
 | Raw answers and scores | [`eval/results`](../eval/results) |

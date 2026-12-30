@@ -70,7 +70,7 @@ Of the 97 right answers from tags, 95 point to the exact cell the question was d
 
 **It still fails in the same way.** Goldman Sachs's deposits came back as $44,855 million, labelled *verified*. The balance sheet says $433,013
 million. The line is printed "Deposits (includes $44,855 and $29,460 at fair value)", and the system took the number in the brackets: a real
-figure, linked to its cell, answering a different question.
+figure, linked to its cell, answering a different question. That fault has been fixed since, but the scores above are from before the fix.
 
 **One thing got worse.** When asked about one segment or region it often finds the right figure, sees that it covers only part of the company, and
 refuses. It did that to 6 of 20 questions the released system got right.

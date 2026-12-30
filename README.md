@@ -39,7 +39,7 @@ success were frozen before any system ran, and each system answered once.
 - **The label is informative.** Answers built from tags were wrong 2 times in 99, answers read from text 9 times in 58. Part
   of that gap is that the harder questions are left to the text.
 - **It got worse at segments and regions.** It refused 6 of 20 such questions that the released system got right.
-- "Verified" was still wrong 4 times in 53, including Goldman Sachs's deposits.
+- "Verified" was still wrong 4 times in 53. Two of the four causes have been fixed since; the scores are from before that.
 
 Everything else, including two faults in the answer key: [docs/results-v4.md](docs/results-v4.md).
 

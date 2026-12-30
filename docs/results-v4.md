@@ -61,6 +61,12 @@ Part of the gap is that harder questions are left to the text. On the first 99 q
 
 The last three were questions with two readings, where the right move was to ask.
 
+**The first two are fixed in the current code. That does not change the scores, which belong to commit `2d1ceb6`.** A figure inside a row's name
+no longer counts as that row's figure, and "held for sale" is no longer read as sales. Each has a regression test, and the 377 development and 615
+practice questions give the same counts as before. On the locked questions, whose answers are now known, the two false answers no longer come from the
+rules. Two refused percentages are now worked out, and both match the key. The model was not run again, so this says nothing about how often the current
+code is wrong. The other two mistakes and the refusals of segment questions are not fixed.
+
 ## By kind of question
 
 Right / wrong / not answered:
