@@ -19,10 +19,11 @@ import hashlib
 import json
 import random
 import re
-import urllib.request
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+
+import requests
 
 from secrag import config, corpus
 from eval.bench import score_answers as rules
@@ -33,6 +34,7 @@ SOURCE = "https://raw.githubusercontent.com/patronus-ai/financebench/main/data/{
 FILES = ("financebench_open_source.jsonl", "financebench_document_information.jsonl")
 COMPANIES = HERE / "financebench_companies.json"   # their name for a company -> ticker, cik, names people use
 MIN_TAGS = 200
+PUBLISHED = "2023-11-20"   # day of the paper: a filing made later cannot be the one a question is about
 _SCALE = {"thousand": 3, "million": 6, "billion": 9}
 _FIGURE = re.compile(r"^\W*?(?P<minus>-)?\s*\$?\s*(?P<open>\()?-?\$?(?P<n>\d[\d,]*(?:\.\d+)?|\.\d+)\)?\s*(?P<after>%|percent|thousand|million|billion|x\b|times|days)?", re.I)
 
@@ -45,8 +47,9 @@ def fetch(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     for name in FILES:
         if not (root / name).exists():
-            with urllib.request.urlopen(SOURCE.format(name), timeout=60) as reply:
-                (root / name).write_bytes(reply.read())
+            reply = requests.get(SOURCE.format(name), timeout=60)
+            reply.raise_for_status()
+            (root / name).write_bytes(reply.content)
         print(name, hashlib.sha256((root / name).read_bytes()).hexdigest())
 
 
@@ -62,7 +65,7 @@ def candidates(submissions: dict, year: int) -> list[dict]:
     """Original 10-Ks with inline tags whose period ends in the named year or in the first half of the next one."""
     keys = ("form", "accessionNumber", "primaryDocument", "reportDate", "filingDate", "isInlineXBRL")
     found = [dict(zip(keys, v)) for v in zip(*(submissions[k] for k in keys))]
-    return [f for f in found if f["form"] == "10-K" and f["isInlineXBRL"] and str(year) <= f["reportDate"] < f"{year + 1}-07"]
+    return [f for f in found if f["form"] == "10-K" and f["isInlineXBRL"] and f["filingDate"] <= PUBLISHED and str(year) <= f["reportDate"] < f"{year + 1}-07"]
 
 
 def pick(read: list[tuple[dict, dict, bytes]], year: int) -> tuple[dict, dict, bytes] | None:
@@ -194,11 +197,15 @@ def results(root: Path, answers: dict[str, dict]) -> tuple[dict, dict[str, dict]
     read = score.text_verdicts(root) if (root / "sealed.json").exists() else {}
     rows = {name: {q["financebench_id"]: read.get((q["financebench_id"], name)) or outcome(q, a[q["financebench_id"]]) for q in kept} for name, a in answers.items()}
     kinds = {q["financebench_id"]: q["question_type"] for q in kept}
-    out = {"funnel": counts, "eligible": len(kept), "all": sum(counts.values()), "systems": {}, "compared": {}}
+    known = json.loads(COMPANIES.read_text(encoding="utf-8"))
+    ours = {f["ticker"] for f in corpus.load_manifest(config.ROOT)["filings"]}
+    fresh = {q["financebench_id"] for q in kept if known[q["doc"]["company"]]["ticker"] not in ours}
+    out = {"funnel": counts, "eligible": len(kept), "all": sum(counts.values()), "companies_new_to_the_rules": len(fresh), "systems": {}, "compared": {}}
     for name, found in rows.items():
         given = [o for o in found.values() if o in ("right", "partly", "wrong")]
         out["systems"][name] = {"outcomes": dict(Counter(found.values())), "wrong_of_answered": rules.share(given.count("wrong"), len(given)),
                                 "right_of_eligible": rules.share(given.count("right"), len(kept)), "right_of_all": rules.share(given.count("right"), out["all"]),
+                                "companies_new_to_the_rules": dict(Counter(o for i, o in found.items() if i in fresh)),
                                 "by_type": {k: dict(Counter(o for i, o in found.items() if kinds[i] == k)) for k in sorted(set(kinds.values()))}}
     for name in rows:
         if name != "facts" and "facts" in rows:

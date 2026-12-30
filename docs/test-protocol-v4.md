@@ -160,8 +160,13 @@ need judgement: a reader who does not know which system wrote an answer compares
 written rubric. That reader is a language model, which is stated beside the numbers.
 
 `eval/heldout/financebench.py` holds the loader and the scoring, committed before the sample was downloaded. The filing used is the original 10-K whose own
-fiscal year is the one FinanceBench names. A numeric answer is right if it agrees to within one unit of the last digit printed. FinanceBench asks for many
+fiscal year is the one FinanceBench names, filed before its paper came out on 20 November 2023. (The date was added after the filings were matched and before
+any question was read: Ulta Beauty had been matched to a filing from 2024.) A numeric answer is right if it agrees to within one unit of the last digit printed. FinanceBench asks for many
 ratios that neither system computes, so many refusals are expected. Reader's rubric: `eval/heldout/judge_financebench.md`.
+
+**Funnel, fixed before any question was read:** 150 questions; 38 are about a 10-Q, 8-K or earnings release; 22 about a 10-K without inline tags (2015 to 2019);
+**90 can be used**, from 44 filings of 30 companies. None of the 44 filings was used in development, but 7 of the companies were, in later years. Results are
+also given without them.
 
 Set 2 does not decide whether C ships. It is run once, after set 1.
 

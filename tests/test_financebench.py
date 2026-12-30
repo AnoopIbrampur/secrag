@@ -31,9 +31,10 @@ def test_a_figure_agrees_within_the_last_digit_printed(given, right):
 
 
 def test_only_original_tagged_10ks_for_the_year_are_candidates():
-    page = {"form": ["10-K", "10-K/A", "10-K", "10-K"], "accessionNumber": list("abcd"), "primaryDocument": ["x"] * 4, "filingDate": [""] * 4,
+    page = {"form": ["10-K", "10-K/A", "10-K", "10-K"], "accessionNumber": list("abcd"), "primaryDocument": ["x"] * 4, "filingDate": ["2023-02-01"] * 4,
             "reportDate": ["2022-12-31", "2022-12-31", "2018-12-31", "2023-01-28"], "isInlineXBRL": [1, 1, 0, 1]}
     assert [f["accessionNumber"] for f in fb.candidates(page, 2022)] == ["a", "d"] and not fb.candidates(page, 2018)
+    assert not fb.candidates({**page, "filingDate": ["2024-02-01"] * 4}, 2022)
 
 
 def test_the_filing_is_the_one_whose_own_fiscal_year_is_named():
