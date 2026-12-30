@@ -92,6 +92,7 @@ scoring had been unfair to the old system, and that neither system knew the new 
 
 - 42 filings from 14 large companies. Smaller companies tag less consistently.
 - A company's tag can itself be wrong. The link to the cell is there so that a reader can check.
-- The public page has no language model, so it answers only when the wording is close to a reported line. In everyday words it will mostly say that it
-  cannot tell what is meant.
+- The public page has no language model, so it answers only when the wording is close to a reported line. For everyday words it offers up to
+  four reported lines and leaves the choice to the reader. The right one was among them for 30 of 42 practice questions about a
+  statement line. Every other line can be picked from a list.
 - No person has reviewed the questions or the grading.

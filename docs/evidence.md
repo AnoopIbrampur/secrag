@@ -27,6 +27,7 @@ cases, not how it will do on new ones.
 | 30 comparisons in the filing's words, the same three | Right 20, 25, 28. Wrong 4, 5, 0 | the same |
 | 10 percentages of a total, the same three | Right 0, 0, 8. Wrong 0, 10, 0. The released system gave both parts and no percentage | the same |
 | Everyday questions that the rules settle without a model | 1 of 60, and it was scored wrong | the same |
+| Public page, everyday words: the right line is among the four offered | 30 of 42 single figures, first in 20 | `python -m eval.heldout.offered eval/results/practice-v4/natural` |
 | Wrong choices by the model, one reading against two that must agree | 7 to 2 of 60, with 2 right ones lost. The check was designed on these questions | Not kept as a command |
 | The first draw from the filings, before the fixes (seeds 21 to 23). Not repeatable: the code of that moment was not committed | 322 right, 19 marked wrong, 10 refused, 3 asked back, 261 passed on, of 615. 7 of the 19 were misreadings and 12 were faults in the key | [test-protocol-v4](test-protocol-v4.md#rehearsal) |
 | Practice questions passed to the model, single figures only, from an earlier draw | 17 right, 9 refused, 2 marked wrong because of faults in the key, of 28 | Not repeatable: the sampler has changed since |

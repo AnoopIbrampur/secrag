@@ -19,10 +19,10 @@ large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have been
-> checked only on the companies they were built on. In that practice they made fewer mistakes than the released system on 30 comparisons
-> (0 wrong against 4) and as many on 60 single figures in everyday words (5 against 5). The public page has no language model, so
-> it needs wording close to the filing's own. The locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is
-> a research tool, not investment advice.
+> checked only on the companies they were built on. In that practice they made fewer mistakes than the released system on 30
+> comparisons in the filing's own words (0 wrong against 4), and as many on 60 single figures in everyday words (5 against 5). The public page has no language model:
+> if your wording isn't close to the filing's own, it offers the nearest reported lines and you pick. The locked test on 11 unopened
+> companies is [written down](docs/test-protocol-v4.md) but has not been run. This is a research tool, not investment advice.
 
 ## Results: search over the text
 

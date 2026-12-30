@@ -66,6 +66,22 @@ def test_answers_verified_figures_live_and_says_when_it_cannot(page, address):
     assert not page.problems
 
 
+def test_everyday_wording_gets_lines_to_choose_from(page, address):
+    page.goto(address)
+    ask(page, "How much did Microsoft spend on R&D in fiscal 2025?")
+    answer = page.locator("#ask-out .answer")
+    expect(answer).to_contain_text("Did you mean one of these", timeout=LOAD_MS)
+    assert not [v for v in Axe().run(page, options={"runOnly": ["wcag2a", "wcag2aa"]}).response["violations"]]
+    answer.get_by_role("button", name="Research and development").click()
+    expect(answer).to_contain_text("Verified figures", timeout=15_000)
+    expect(answer).to_contain_text("$32,488 million")
+    ask(page, "How much did Microsoft spend on R&D in fiscal 2025?")
+    answer.get_by_label("Or any other line").select_option(label="Total assets")
+    answer.get_by_role("button", name="Show this figure").click()
+    expect(answer).to_contain_text("total assets", timeout=15_000)
+    assert not page.problems
+
+
 def test_a_shared_link_fills_in_the_question_and_waits(page, address):
     page.goto(address + "#ask=What%20was%20Apple%27s%20net%20income%20in%20fiscal%202025%3F")
     expect(page.locator("#ask-q")).to_have_value("What was Apple's net income in fiscal 2025?")

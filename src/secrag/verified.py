@@ -10,7 +10,7 @@ import gzip
 import json
 from decimal import Decimal
 
-from . import compute, resolve, scope as scope_mod
+from . import compute, offer, resolve, scope as scope_mod
 from .factstore import Fact, FactStore
 
 STATES = {"verified": ("answered", None), "ambiguous": ("needs_clarification", "ambiguous_metric"),
@@ -54,7 +54,8 @@ def ask(question: str, store: FactStore) -> dict:
     plan = resolve.plan(question, scope, store)
     if isinstance(plan, resolve.Unresolved):
         return {**out, "status": "abstained", "verification": None, "reason": "needs_model", "detail": plan.reason,
-                "answer": "The wording does not match a reported line closely enough to answer by rule."}
+                "answer": "The wording does not match a reported line closely enough to answer by rule.",
+                "offer": offer.offers(question, scope, store) if plan.reason == "unknown_metric" else None}
     result = compute.run(plan, store, scope.filing_ids)
     status, reason = STATES[result.verification]
     return {**out, "status": status, "reason": reason, "verification": result.verification, "answer": result.text,

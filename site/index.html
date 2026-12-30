@@ -54,6 +54,10 @@ button:active{transform:scale(.97)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .go{color:#fff}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chip{background:transparent;border:1px solid var(--hair);color:var(--muted);padding:5px 11px;font-size:.8rem;border-radius:999px}
+.offer{margin:14px 0}
+.offer p{margin:0}
+.offer-pick{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.88rem}
+.offer-pick select{flex:1 1 220px;min-width:0;max-width:420px;padding:8px 10px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 .status{font-size:.82rem;color:var(--faint);margin:10px 2px 0;min-height:1.3em}
 .status.err{color:var(--bad)}
@@ -742,6 +746,18 @@ function stopWorker() {
   worker = null; warm = false; turn++;
   askBusy(false);
 }
+// The reader picks the line that a language model would otherwise have to guess
+function offer(o) {
+  if (!o || !o.lines.length) return el("p", { class: "note" }, "Try the wording of the financial statements, such as \u201cnet income\u201d or \u201ctotal assets\u201d.");
+  const go = (label, q) => { const b = el("button", { type: "button", class: "chip" }, label); b.addEventListener("click", () => askFor(q)); return b; };
+  const pick = el("select", { id: "offer-line" }, el("option", { value: "" }, "Choose a line"), o.lines.map(x => el("option", { value: x.question }, x.label)));
+  const show = el("button", { type: "button", class: "quiet" }, "Show this figure");
+  show.addEventListener("click", () => pick.value ? askFor(pick.value) : pick.focus());
+  return el("div", { class: "offer" },
+    o.likely.length ? el("p", {}, el("b", {}, "Did you mean one of these reported lines?")) : null,
+    o.likely.length ? el("div", { class: "chips", role: "group", "aria-label": "Closest reported lines" }, o.likely.map(x => go(x.label, x.question))) : null,
+    el("div", { class: "offer-pick" }, el("label", { for: "offer-line" }, o.likely.length ? "Or any other line:" : "Pick a reported line:"), pick, show));
+}
 function answerCard(data, label) {
   const state = STATES[data.verification];
   const unread = data.reason === "needs_model";
@@ -750,7 +766,8 @@ function answerCard(data, label) {
       : el("p", { class: "state" }, el("span", { "aria-hidden": "true" }, "\u2026"), "Not settled by rule"),
     state && state[3] ? el("p", { class: "state-note" }, state[3]) : null,
     el("p", { class: "a" }, data.answer),
-    unread ? el("p", { class: "note" }, "This page has no language model, so it only answers when the words name a reported line. Try the wording of the financial statements, such as \u201cnet income\u201d or \u201ctotal assets\u201d. The full version uses a local model for other wording and for questions about the text: ",
+    unread ? offer(data.offer) : null,
+    unread ? el("p", { class: "note" }, "This page has no language model, so it only answers when the words name a reported line. The full version uses a local model for other wording and for questions about the text: ",
       el("a", { href: "https://github.com/AnoopIbrampur/secrag#run-it" }, "how to run it"), ".") : null,
     reading(data), factTable(data.facts, label),
     data.assumptions.length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null);

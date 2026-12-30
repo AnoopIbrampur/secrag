@@ -5,7 +5,7 @@ import sys
 import pytest
 
 from secrag import compute, resolve, scope as scope_mod, verified
-from test_verified import FILINGS, STORE
+from test_verified import FILINGS, LEASES, STORE, printed_store
 
 QUESTIONS = ["Which had higher operating income in fiscal 2023, Coca-Cola or Verizon?", "What was Coca-Cola's EPS in fiscal 2023?",
              "What was Walmart's accounts payable at the end of fiscal 2023?", "How did Coca-Cola's operating income change from fiscal 2022 to fiscal 2023?",
@@ -41,3 +41,23 @@ def test_states_without_a_model():
     assert ask("What was Tesla's revenue in fiscal 2023?")["status"] == "abstained"
     text = ask("Why did Coca-Cola's margins improve in fiscal 2023?")
     assert (text["reason"], text["verification"], text["facts"]) == ("needs_model", None, [])
+
+
+def test_unmatched_wording_gets_reported_lines_to_choose_from():
+    store = printed_store(LEASES)
+    out = verified.ask("What are the long-dated lease promises of Coca-Cola worth in fiscal 2023?", store)
+    assert (out["status"], out["verification"], out["facts"]) == ("abstained", None, [])  # an offer is not an answer
+    offer = out["offer"]
+    assert "Long-term operating lease liabilities" in [o["label"] for o in offer["likely"]] and len(offer["likely"]) <= 4
+    chosen = verified.ask(next(o["question"] for o in offer["lines"] if o["label"] == "Long-term operating lease liabilities"), store)
+    assert (chosen["verification"], chosen["facts"][0]["display"]) == ("verified", "$7 million")
+
+
+def test_a_comparison_keeps_its_companies_and_year_in_the_offer():
+    out = verified.ask("Who banked more from running its operating business in fiscal 2023, Coca-Cola or Verizon?", STORE)
+    question = next(o["question"] for o in out["offer"]["likely"] if o["label"] == "operating income")
+    assert question == "Which had higher operating income in fiscal 2023, Coca-Cola or Verizon, and what were the figures?"
+
+
+def test_no_offer_for_a_question_that_is_not_about_a_figure():
+    assert not verified.ask("Why did Coca-Cola's margins improve in fiscal 2023?", STORE).get("offer")

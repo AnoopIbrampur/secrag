@@ -45,7 +45,7 @@ QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 KINDS = ("answer", "refusal", "failure")
 GENERATED = ("chunks.json", "vectors.bin", "meta.json", "examples.json", "results.json", "live.json", "facts.bin", "contrast.json")
 # What the browser needs to answer from tagged facts. `verified` imports nothing else.
-LIVE_CODE = ("__init__", "paths", "words", "scope", "fit", "factstore", "resolve", "compute", "verified")
+LIVE_CODE = ("__init__", "paths", "words", "scope", "fit", "factstore", "resolve", "compute", "offer", "verified")
 LIVE_DATA = ("concepts.json", "aliases.json", "known_companies.json")
 _LIVE_FILING = ("filing_id", "ticker", "company", "fiscal_year", "period_end", "filing_date", "url")
 _FILING_FIELDS = ("ticker", "company", "fiscal_year", "filing_date", "form", "url")
