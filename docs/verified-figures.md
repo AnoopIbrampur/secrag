@@ -48,30 +48,33 @@ An answer is labelled *verified figures*, *verified figures, interpreted questio
 
 ## What has been shown so far
 
-**Not yet a fair test.** These numbers come from the 14 companies the rules were written on.
+**Not yet a fair test.** These numbers come from the 14 companies the rules were written on, and the practice questions
+repeat the filing's own wording.
 
 | Check, on development data | Result |
 |---|---|
-| Templated questions whose answers were read from the printed tables, not the tags; answered by rule | 136 right, 0 wrong, 1 asked back, 68 passed to the model |
-| Past test questions about figures (377), answered by rule | 274 right, 0 wrong, 2 asked back, 101 passed on |
+| 615 practice questions with answers read from the printed tables, not the tags; answered by rule | 359 right, 1 wrong, 6 refused, 7 asked back, 242 passed to the model |
+| 28 of the kind passed to the model | 17 right, 9 refused, 2 marked wrong because of faults in the key |
+| Past test questions about figures (377), answered by rule | 273 right, 0 wrong, 2 asked back, 102 passed on |
 | The small facts file behind the public page against the full store | 731 questions, no difference |
 
 The fair test is written down in [test-protocol-v4.md](test-protocol-v4.md): 11 companies whose filings have not been
 opened, questions worded by a writer who has not seen the rules, and three systems on the same questions. It is waiting for
 those filings to be downloaded.
 
-## What a rehearsal found
+## What the rehearsal found
 
-I ran the whole test on the old companies first. It turned up three faults.
+The whole test was run on the old companies first. The rules got 136 of 137 right and asked back once. That was too good.
+The list of lines to compare was hand-written, and every name on it was one the rules already knew. With lines drawn from the
+filings instead, 19 of 341 answers were marked wrong. A language model checked each against its filing (no person has): 12 were
+faults in the answer key and 7 were real misreadings.
 
-"How much did revenue grow" returned revenue, because the rules ignored the word "grow". A word that asks for work now
-has to be acted on, or the rules step aside.
+"Total liabilities and shareholders' equity" had been answered with total liabilities. "Total other income, net" had been
+answered with "Other income, net", another line in the same table. Disney's "Net income" includes the share of minority owners,
+and nothing said so. Now a line is what its full printed name says, and a company's differing line is mentioned.
 
-The model drops qualifiers. Asked for state and local tax, it chose total income tax. That is why step 2 checks the choice
-against the words of the question.
-
-The answer key had mistakes of its own. Some filings print the same label twice with different values, so a question about
-that line has two right answers. Those lines are no longer asked about.
+The model had its own version of this. Asked for state and local tax, it chose total income tax, which is why step 2 checks its
+choice against the words of the question.
 
 ## Limits
 

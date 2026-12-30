@@ -4,20 +4,22 @@
 ![python](https://img.shields.io/badge/python-3.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**In my tests the language model almost never invented a figure. It cited a real one that answered a different
-question:** 24 of 31 wrong answers. SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number, does the
+**A figure can be real, correctly cited, and still answer a different question.** The released version already rejects any
+figure that is not in the passage it cites. Of the 31 wrong answers that got through, 24 gave a real figure for the wrong
+measure. (A language model sorted them by cause. No person has checked that.) SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number, does the
 arithmetic in code, and links to the exact cell. If evidence is missing, or a question has two readings, it says so.
 
 ![The same question answered by passage search, cited and wrong, and by verified figures](docs/contrast.png)
 
-**[Open the demo](https://anoopibrampur.github.io/secrag/)** and ask for a figure. It runs in your browser, so there is
-nothing to sign up for and your question isn't sent anywhere. It covers 42 annual reports from 14 large US companies. One-page write-up:
+**[Open the demo](https://anoopibrampur.github.io/secrag/)** and ask for a figure. The answer is worked out in your
+browser, so there is nothing to sign up for and your question isn't sent to a server. It covers 42 annual reports from 14 large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have been
-> checked only on the companies they were built on: rules answered 136 templated questions with none wrong, and passed 68
-> on to the model. The locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been
-> run. This is a research tool, not investment advice.
+> checked only on the companies they were built on. On 615 practice questions drawn from the filings, the rules got 359 right
+> and 1 wrong, held back on 13, and passed 242 to the model. Those questions repeat the filing's own wording, so real ones will
+> be harder. The locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is
+> a research tool, not investment advice.
 
 ## Results: search over the text
 
@@ -86,8 +88,8 @@ flowchart TD
 - The rules answer only if they can account for every word that could change the meaning.
 - When they can't, the model picks from 93 defined measures. It never sees a figure. Its choice is dropped if the question
   names a line that the choice doesn't cover, and the answer shows how the question was read.
-- A comparison needs the same measure on both sides. If one is missing, the page shows what was found and draws no
-  conclusion.
+- A comparison needs the same measure on both sides. Amazon and NVIDIA both print "Total operating expenses", but only
+  Amazon's includes the cost of what it sold. The page shows both figures, says they differ and draws no conclusion.
 
 **Text**
 

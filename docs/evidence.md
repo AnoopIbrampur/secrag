@@ -20,8 +20,10 @@ cases, not how it will do on new ones.
 | Claim | Value | Repeat |
 |---|---|---|
 | Wrong answers by cause, released version | 24 of 31 gave a true figure for a neighbouring measure | [baseline-facts](baseline-facts.md); causes assigned by a language model |
-| Past test questions about figures, answered by rule | 274 right, 0 wrong, 2 asked back, 101 passed on, of 377 | `python -m eval.heldout.development` (8 s) |
-| Templated questions with answers read from the printed tables, answered by rule | 136 right, 0 wrong, 1 asked back, 68 passed on, of 205 | `python -m eval.heldout.rehearse --out eval/repro/rehearsal --seed 7` (20 s) |
+| Past test questions about figures, answered by rule | 273 right, 0 wrong, 2 asked back, 102 passed on, of 377 | `python -m eval.heldout.development` (8 s) |
+| Practice questions drawn from the filings, answers read from the printed tables, answered by rule | 359 right, 1 wrong, 6 refused, 7 asked back, 242 passed on, of 615 | `python -m eval.heldout.rehearse --seed 30 31 32` (30 s) |
+| The same before the last round of fixes (seeds 21 to 23) | 322 right, 19 marked wrong, 10 refused, 3 asked back, 261 passed on, of 615. 7 of the 19 were misreadings and 12 were faults in the key | [test-protocol-v4](test-protocol-v4.md#rehearsal) |
+| Practice questions passed to the model | 17 right, 9 refused, 2 marked wrong because of faults in the key, of 28 | `eval/heldout/run.py --system facts` on the file that `rehearse --out` writes |
 
 ## Not measured yet
 
@@ -45,5 +47,5 @@ figure with no key and no network model.
 |---|---|
 | Released version measured above | commit `7a0bfc4` |
 | Verified figures | branch `fact-verification`, [pull request 4](https://github.com/AnoopIbrampur/secrag/pull/4) |
-| Public page | https://anoopibrampur.github.io/secrag/ |
+| Public page | https://anoopibrampur.github.io/secrag/ still serves the released version. The page that computes answers is on the branch and goes live when the branch is merged |
 | Raw answers and scores | [`eval/results`](../eval/results) |

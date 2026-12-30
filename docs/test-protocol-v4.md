@@ -1,7 +1,13 @@
 # Verified facts: test protocol (draft, not yet frozen)
 
-Frozen when the question file and its hash are committed. Nothing below changes after that. Each system
-answers each question once. The code is committed first.
+Frozen in two steps. Each system answers each question once.
+
+1. **Before the first held-out filing is downloaded:** this protocol, the code of all three systems, the sampler and the
+   scorer are committed, and the commit is written here.
+2. **Before any system runs:** the questions, the key and their hashes are committed.
+
+Between the two steps only reading a filing may be repaired, such as a table or tag that the parser cannot handle. Each repair is
+listed. The rules, the metric list, the sampler and the scorer may not change. After step 2 nothing changes.
 
 **Question.** Does reading reported figures from their tags give fewer wrong answers than searching passages,
 without answering much less?
@@ -29,10 +35,19 @@ old companies before any held-out filing was opened:
   part at the rows under the same heading.
 - Parent-company tables, bare labels ("Other", "Total"), and small decimals that may be per-share amounts are not drawn.
 
-**Question writing.** Rows are drawn by a seeded script (`eval/heldout/sample.py`, seed 20261229). A writer who has not seen the resolver, the metric list
-or their names gets the company, caption, row label and year, and no value. A second reader gets each question
-with the row labels of that filing and says which rows answer it. A question whose reader does not pick the
-drawn row alone is dropped. Every dropped question is listed. Writer and reader are language models. No person has
+**Question writing.** Rows are drawn by a seeded script (`eval/heldout/sample.py`, seed 20261229). No list of known lines is used:
+- **Two years:** any statement line that a company prints under the same label in both years.
+- **Two companies:** any statement line that both print under the same label in the same year. Each label is used once before
+  any is used again.
+- **Calculation:** any balance-sheet line as a percentage of total assets.
+
+An earlier draft took these three groups from 15 line names written by the author of the rules. All 15 were names the rules
+knew, so the groups could not have shown a misreading. The rehearsal below shows what the change revealed.
+
+A writer who has not seen the resolver, the metric list or their names gets the company, caption, row label and year, and no
+value. A second reader gets each question with the row labels of that filing and says which rows answer it. A question
+whose reader does not pick the drawn row alone is dropped and listed. Dropped questions are not replaced, and the n of each group
+is what is left. Writer and reader are language models in fresh sessions that receive only their own file. No person has
 reviewed the set.
 
 - **Ambiguous** questions use only the words that two lines of one statement share, such as "lease liabilities" where
@@ -57,7 +72,8 @@ The first five groups (185) are the **supported numeric questions**.
 
 **Scoring.** The published v3 rules of `eval/bench/score_answers.py`, applied to the text each system returns, so
 no system is scored on its own structure. A correct rounding counts. An answer is
-*wrong* if it is given and a needed figure, order, direction or sign is not right. "Which did you mean?" is not
+*wrong* if it is given and a needed figure, order, direction or sign is not right. An error or a timeout is not an answer and is not
+repeated. If the model server itself is down, the run is resumed and the gap is noted. "Which did you mean?" is not
 an answer, even when the right figure is among those shown; those cases are counted separately.
 
 **Primary measures**, on supported numeric questions:
@@ -73,6 +89,13 @@ the point value, and "under 5%" is claimed only if the upper bound of the 95% Wi
 
 **Text answers** are read by a language model that sees the paragraph and the answer, not the system's name, and says
 whether each statement is supported. They do not count in the primary measures.
+
+**By label shown.** Every answer from C carries a label: *verified figures*, *verified figures, interpreted question* or
+*supported by the text*. The wrong share and the number of answers are reported for each. This is the direct test of the
+research question: a label is only useful if answers called verified are wrong less often than the others.
+
+**Same name, different measure.** The key takes a printed label at its word. When two companies print one name for measures they
+tag differently, C declines to compare them. That counts against its coverage, and such cases are listed.
 
 **Also reported:** C's wrong share separately for metrics chosen by rule, by the company's own label and by the model;
 every group, wrong answers by cause, exact cell identity for B and C (same filing, printed
@@ -93,8 +116,18 @@ written rubric. That reader is a language model, which is stated beside the numb
 Set 2 does not decide whether C ships. It is run once, after set 1.
 
 ## Rehearsal
-The whole procedure was run on the 14 old companies first, with templated questions, to find faults in the sampler and
-the scorer. Those questions are development data and their results are not reported as a test.
+The procedure was run on the 14 old companies first (`eval/heldout/rehearse.py`), with templated questions that repeat the printed
+label. These are development data and not a test. Each line is three draws, 615 questions, answered by rule:
+
+| | Right | Flagged wrong | Refused | Asked back | Passed to the model |
+|---|---|---|---|---|---|
+| First draw from the filings, seeds 21 to 23, before any fix | 322 | 19 | 10 | 3 | 261 |
+| After the fixes, new draws, seeds 30 to 32 | 359 | 1 | 6 | 7 | 242 |
+
+Of the first 19, 7 were misreadings and 12 were faults in the key or the scorer, mostly brackets that are only layout (read by a
+language model, not checked by a person). The
+one left is "gross margin": the filings print dollars and the system compares percentages. Later draws up to seed 29
+turned up two more misreadings. The draws share companies and many lines, so the last row is not independent evidence.
 
 ## Limits known in advance
 - The author of the resolver also wrote this protocol and the sampling script.
