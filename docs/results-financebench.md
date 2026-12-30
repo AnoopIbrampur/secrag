@@ -3,10 +3,10 @@
 Rules written first: [test protocol 4](test-protocol-v4.md#set-2-financebench-public-sample-outside-labels). FinanceBench is a set of questions about
 company filings written by Patronus AI, so neither the questions nor the answers are ours. Each system answered once.
 
-**No difference between the new and the released system, and neither is good at these questions.** Of the 90 that could be used, the new system got 25
-right and the released one 24. Both gave 11 wrong answers and left about half unanswered.
+**No difference between the new and the previous version, and neither is good at these questions.** Of the 90 that could be used, the new system got 25
+right and the previous one 24. Both gave 11 wrong answers and left about half unanswered.
 
-| 90 questions | A: released system | B: simple tag lookup | C: verified figures |
+| 90 questions | A: previous version | B: simple tag lookup | C: verified figures |
 |---|---|---|---|
 | Right | 24 | 6 | 25 |
 | Partly right | 5 | 8 | 6 |

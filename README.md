@@ -4,7 +4,7 @@
 ![python](https://img.shields.io/badge/python-3.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**A figure can be real, correctly cited, and still answer a different question.** The released version already rejects any
+**A figure can be real, correctly cited, and still answer a different question.** The previous version already rejected any
 figure that is not in the passage it cites. Of the 31 wrong answers that got through, 24 gave a real figure for the wrong
 measure. (A language model sorted them by cause. No person has checked that.)
 
@@ -20,7 +20,7 @@ large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** On 11 companies the system had never seen, 7% of its answers about reported figures were wrong, down from 13%
-> for the released version. The goal of under 5% was missed. On FinanceBench, whose
+> for the previous version. The goal of under 5% was missed. On FinanceBench, whose
 > questions are broader, it was no better. No person has reviewed the questions or the grading. This is a research tool, not investment
 > advice.
 
@@ -29,7 +29,7 @@ large US companies. One-page write-up:
 One locked test: 259 new questions about 33 annual reports from 11 companies that no rule was written on. The questions, the key and the rule for
 success were frozen before any system ran, and each system answered once.
 
-| 178 questions about reported figures | Released system | Simple tag lookup | Verified figures |
+| 178 questions about reported figures | Previous version | Simple tag lookup | Verified figures |
 |---|---|---|---|
 | Right | 125 (70%) | 84 (47%) | **146 (82%)** |
 | Wrong | 19 | 91 | **11** |
@@ -37,15 +37,15 @@ success were frozen before any system ran, and each system answered once.
 | Questions answered | 81% | 98% | 88% |
 
 - **It met the rule set in advance**: 4.5 points fewer wrong answers (95% interval 1.1 to 8.4) and 11.8 points more right ones (5.1 to 18.5).
-- **A correct citation doesn't make an answer right.** 17 of the released system's 19 wrong answers used only figures printed in the passages they cited.
+- **A correct citation doesn't make an answer right.** 17 of the previous version's 19 wrong answers used only figures printed in the passages they cited.
 - **The label is informative.** Answers built from tags were wrong 2 times in 99, answers read from text 9 times in 58. Part
   of that gap is that the harder questions are left to the text.
-- **It got worse at segments and regions.** It refused 6 of 20 such questions that the released system got right.
+- **It got worse at segments and regions.** It refused 6 of 20 such questions that the previous version got right.
 - "Verified" was still wrong 4 times in 53. Two of the four causes have been fixed since; the scores are from before that.
 
 Everything else, including two faults in the answer key: [docs/results-v4.md](docs/results-v4.md).
 
-**On FinanceBench there was no difference.** Of the 90 public questions that could be used, the new system got 25 right and 11 wrong, the released one 24
+**On FinanceBench there was no difference.** Of the 90 public questions that could be used, the new system got 25 right and 11 wrong, the previous one 24
 and 11. Many of those questions ask for ratios and judgements that neither system handles, so about half went unanswered
 ([results](docs/results-financebench.md)).
 

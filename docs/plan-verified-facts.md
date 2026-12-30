@@ -21,7 +21,7 @@ Questions about text still use passage search, and their answers are labelled as
 | 6 | Frozen protocol | Questions, scoring, primary metric, exclusions, threshold and baselines committed before any run | done: [rules](test-protocol-v4.md) at `2d1ceb6`, before the first download; questions at `7489fb8`, before any run |
 | 7 | New locked test: new companies, questions not worded by the author of the resolver | Three systems, same questions; each run once; raw answers kept | done; [results](results-v4.md): rule met, target of under 5% wrong missed |
 | 8 | FinanceBench public sample | Eligibility decided from filing type and tags alone; full funnel published | done; [results](results-financebench.md): no difference on 90 usable questions |
-| 9 | Live answer flow with evidence view | Ask, see verified figures, open the exact cell; ambiguous, refused and failed states; nearest lines offered when the wording is not understood | done; public only after the branch is merged |
+| 9 | Live answer flow with evidence view | Ask, see verified figures, open the exact cell; ambiguous, refused and failed states; nearest lines offered when the wording is not understood | done; [public](https://anoopibrampur.github.io/secrag/) |
 | 10 | Operations | Docker smoke, concurrency, corrupt index, malformed model reply, security review | done; [runbook](runbook.md) |
 | 11 | Written results | Case study and README report the locked result, good or bad | done: [README](../README.md), [case study](verified-figures.md), [full results](results-v4.md) |
 | 12 | Human review | Reviewer packet ready; review itself is pending until a person does it | [packet](../eval/results/locked-v4/review) ready; no person has reviewed anything |
@@ -29,4 +29,4 @@ Questions about text still use passage search, and their answers are labelled as
 **Targets for the locked test, not promises:** under 5% wrong among answered supported numeric questions,
 with at least 80% answered.
 
-**Needs the owner's approval:** merging to `main`, publishing a backend, anything that costs money.
+**Needs the owner's approval:** publishing a backend, anything that costs money.

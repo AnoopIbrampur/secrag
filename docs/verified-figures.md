@@ -9,7 +9,7 @@ different question?
 
 ## What went wrong
 
-The released version found passages with search, had a language model write the answer, and checked in code that
+The previous version found passages with search, had a language model write the answer, and checked in code that
 every figure appears in the passage it cites. On 336 answerable questions from earlier tests it showed 33 answers
 that were scored wrong. A language model read each one beside the reference and the filing; no person has checked its
 work. It found 2 scoring mistakes. The other 31:
@@ -52,7 +52,7 @@ An answer is labelled *verified figures*, *verified figures, interpreted questio
 33 annual reports from 11 companies that no rule was written on. A model that had not seen the rules or the answers worded the questions, half of
 them in everyday words. The questions, the key and the rule for success were frozen before anything ran, and each system answered once.
 
-| 178 questions about reported figures | Released system | Simple tag lookup | New system |
+| 178 questions about reported figures | Previous version | Simple tag lookup | New system |
 |---|---|---|---|
 | Right | 125 | 84 | **146** |
 | Wrong | 19 | 91 | **11** |
@@ -62,10 +62,10 @@ them in everyday words. The questions, the key and the rule for success were fro
 **It met the rule set in advance and missed the target of under 5% wrong.** Per question, wrong answers fell by 4.5 points (95% interval 1.1 to 8.4)
 and right ones rose by 11.8 (5.1 to 18.5). The simple lookup uses the same tags, so tags alone don't solve this. Choosing the right one does.
 
-**Correct citations did not help.** 17 of the released system's 19 wrong answers used only figures printed in the passages they cited.
+**Correct citations did not help.** 17 of the previous version's 19 wrong answers used only figures printed in the passages they cited.
 
 **Where the figure came from did.** Answers built from tags were wrong 2 times in 99. Answers a model read from the text were wrong 9 times in 58.
-Those are partly harder questions: the released system was wrong 6 times in 80 on the first group and 9 times in 53 on the second.
+Those are partly harder questions: the previous version was wrong 6 times in 80 on the first group and 9 times in 53 on the second.
 Of the 97 right answers from tags, 95 point to the exact cell the question was drawn from.
 
 **It still fails in the same way.** Goldman Sachs's deposits came back as $44,855 million, labelled *verified*. The balance sheet says $433,013
@@ -73,9 +73,9 @@ million. The line is printed "Deposits (includes $44,855 and $29,460 at fair val
 figure, linked to its cell, answering a different question. That fault has been fixed since, but the scores above are from before the fix.
 
 **One thing got worse.** When asked about one segment or region it often finds the right figure, sees that it covers only part of the company, and
-refuses. It did that to 6 of 20 questions the released system got right.
+refuses. It did that to 6 of 20 questions the previous version got right.
 
-**On FinanceBench it made no difference.** Of 90 usable questions written by other people, the new system got 25 right and 11 wrong, the released one 24 and
+**On FinanceBench it made no difference.** Of 90 usable questions written by other people, the new system got 25 right and 11 wrong, the previous one 24 and
 11. They often ask for ratios, trends and judgements, which this design doesn't cover ([results](results-financebench.md)).
 
 [Full results](results-v4.md), with every group, two faults in the answer key and one interrupted question.

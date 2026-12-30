@@ -4,9 +4,9 @@ Rules, written and frozen first: [test protocol 4](test-protocol-v4.md). 33 annu
 259 questions, three systems, one answer each. Raw answers, key and scores: [`eval/results/locked-v4`](../eval/results/locked-v4).
 
 **The new system passed the rule set in advance and missed one of its two targets.** On 178 questions about reported figures it gave fewer wrong
-answers and more right ones than the released system. 7% of its answers were still wrong; the target was under 5%.
+answers and more right ones than the previous version (commit `7a0bfc4`). 7% of its answers were still wrong; the target was under 5%.
 
-| 178 questions about reported figures | A: released system | B: simple tag lookup | C: verified figures |
+| 178 questions about reported figures | A: previous version | B: simple tag lookup | C: verified figures |
 |---|---|---|---|
 | Right | 125 (70%) | 84 (47%) | **146 (82%)** |
 | Wrong | 19 | 91 | **11** |
