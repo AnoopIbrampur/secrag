@@ -1,0 +1,22 @@
+statements {
+ "can be drawn": 2227,
+ "bracket on a change or a tax line": 157,
+ "a bare or structural label": 114,
+ "a number of shares": 41,
+ "small decimal that may be per share": 32,
+ "label under 4 or over 110 characters": 30,
+ "bracket on an income line that may be layout": 17
+}
+notes {
+ "can be drawn": 5502,
+ "a bare or structural label": 1271,
+ "no scale given": 555,
+ "small decimal that may be per share": 255,
+ "bracket on a change or a tax line": 195,
+ "a number of shares": 120,
+ "no figure for the year": 91,
+ "bracket on an income line that may be layout": 57,
+ "label under 4 or over 110 characters": 33
+}
+pairs of companies: 1190, without one clear order: 121
+pairs of years: 1658, without one clear order: 198

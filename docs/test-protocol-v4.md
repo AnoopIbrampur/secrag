@@ -4,7 +4,8 @@ Frozen in two steps. Each system answers each question once.
 
 1. **Before the first held-out filing is downloaded:** this protocol, the code of all three systems, the sampler and the
    scorer are committed, and the commit is written here. **Done on 30 December 2026: commit `2d1ceb6`.** System C is that commit.
-2. **Before any system runs:** the questions, the key and their hashes are committed.
+2. **Before any system runs:** the questions, the key and their hashes are committed. **Done on 30 December 2026:**
+   [`eval/results/locked-v4`](../eval/results/locked-v4), 259 questions. The commit that adds this line is the freeze.
 
 Between the two steps only reading a filing may be repaired, such as a table or tag that the parser cannot handle. Each repair is
 listed. The rules, the metric list, the sampler and the scorer may not change. After step 2 nothing changes.
@@ -97,6 +98,10 @@ reviewed the set.
 | Fits two printed lines with different values | 15 | says so |
 | Not answerable: line not reported, year or company not covered, a quarter, a forecast | 25 | refusal |
 | Text | 25 | supported statement |
+
+Left after drawing and the second reader: 58 statement lines, 28 note lines, 38 company pairs, 39 year pairs, 15 calculations (**178 supported numeric
+questions**), 20 parts, 13 with two readings, 25 not answerable, 23 on text. The reader dropped 7 of the 185 supported ones. Two text questions could not
+be drawn, because Honeywell's filing does not label its sections.
 
 The first five groups (185) are the **supported numeric questions**. In each of them, and in the segment group, half are asked in
 everyday words and half close to the printed label. Results are also given for each half.
