@@ -97,10 +97,11 @@ no system is scored on its own structure. A correct rounding counts. An answer i
 repeated. If the model server itself is down, the run is resumed and the gap is noted. "Which did you mean?" is not
 an answer, even when the right figure is among those shown; those cases are counted separately.
 
-Four scoring rules were added after the small run below, before any held-out filing was opened. They apply to every system:
+Five scoring rules were added after the practice runs below, before any held-out filing was opened. They apply to every system:
 - For two years or two companies, the size of the gap with the right direction is a right answer ("fell by $54 million").
 - "Compared to" and "versus" are read like "than", and a full stop in "Inc." does not end a sentence.
 - For a question with two readings, giving both figures is as good as asking which was meant.
+- "Consumed" or "spent" states an outflow as well as "used" does, and "lost" a loss.
 - The direction check knows the names of the held-out companies. Without them it let a reversed comparison pass.
 
 **Primary measures**, on supported numeric questions:

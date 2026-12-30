@@ -296,3 +296,9 @@ def test_a_reversed_comparison_of_new_companies_is_caught(monkeypatch):
     k = _pair("companies", {"ticker": "V", "fiscal_year": 2024, "value": "94511000000"}, {"ticker": "IBM", "fiscal_year": 2024, "value": "137175000000"})
     assert _outcome(k, "Visa's total assets of $94,511 million were higher than IBM's $137,175 million in fiscal 2024.") == "wrong"
     assert _outcome(k, "IBM's total assets of $137,175 million were higher than Visa's $94,511 million in fiscal 2024.") == "right"
+
+
+def test_an_outflow_can_be_said_in_other_words():
+    flow = {"id": "x", "group": "statement", "gold": [sample.gold(row("Net cash provided by (used in) investing activities", "(20,421)"), FILING, 2023, None)]}
+    assert _outcome(flow, "Its investing activities consumed $20,421 million in cash in fiscal 2023.") == "right"
+    assert _outcome(flow, "Its investing activities generated $20,421 million in cash in fiscal 2023.") == "wrong"

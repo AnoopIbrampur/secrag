@@ -26,6 +26,8 @@ from eval.bench import score_answers as rules
 SUPPORTED = ("statement", "note", "companies", "years", "calculation")
 KIND = {"companies": "compare_companies", "years": "compare_years"}
 DRAWS = 10_000
+# Other ways to say in words what a label says about the sign
+_ALSO = {"used": r"used|consumed|spent|(?:net )?outflows?", "loss": "loss|losses|lost", "losses": "loss|losses|lost"}
 
 
 def judge(key: dict, record: dict) -> dict:
@@ -78,7 +80,7 @@ def _value(answer: str, gold: dict) -> str:
     result = rules.check_value(answer, gold, rules.V3)
     if not gold.get("signed"):
         return result
-    if result == "sign_missing" and any(re.search(rf"\b{w}\b", answer, re.I) for w in gold["negative"]):
+    if result == "sign_missing" and any(re.search(rf"\b(?:{_ALSO.get(w, w)})\b", answer, re.I) for w in gold["negative"]):
         return "ok"
     if result == "ok" and Decimal(gold["value"]) > 0:
         hits = [n for n in rules.amounts(rules.plain(answer)) if rules._equals(n, Decimal(gold["value"]), gold["unit"], 2)]
