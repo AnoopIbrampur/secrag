@@ -319,6 +319,29 @@ def printed_meanings(store: FactStore, filings: dict[str, list[str]], tokens: tu
     return out
 
 
+# Words around a share of a total that name nothing themselves
+_SHARE_TALK = frozenset(words("percent percentage share proportion fraction portion expressed measured big large size made make up represent represented "
+                              "comprise comprised account accounted consist consisted form formed relative compared terms"))
+_WHOLE = ("total_assets", "total_liabilities", "revenue", "net_sales")
+
+
+def share_of_total(store: FactStore, filings: list[str], question: str, text: str) -> tuple[str, str, str] | None:
+    """(tag, label, whole) for "what percentage of total assets was <a line exactly as the company's statement prints it>".
+    Every word must belong to the line, the total or the asking, and only one line may fit."""
+    if not _OF.search(question) or re.search(r"\bratio\b", question, re.I):
+        return None
+    tokens = words(text)
+    whole = [(start, end, target[0]) for start, end, target in _spans(tokens) if len(target) == 1 and target[0] in _WHOLE]
+    if len(whole) != 1:
+        return None
+    start, end, key = whole[0]
+    part = {w for i, w in enumerate(tokens) if not start <= i < end} - _ASKING - _SHARE_TALK
+    instant = catalogue()["metrics"][key].instant
+    found = {concept: label for fid in filings for name, concept, label in statement_lines(store, fid)
+             if part and set(_content(name)) - _ASKING == part and _own_metric(store, concept).instant == instant}
+    return (*next(iter(found.items())), key) if len(found) == 1 else None
+
+
 # "after accumulated depreciation", "leaving out marketable securities", "per share of common stock"
 _NOT_THE_SUBJECT = frozenset(words("after before without excluding exclude excludes except net out not counting besides beyond share"))
 _QUOTED = re.compile(r"[\"“][^\"“”]*[\"”]")
@@ -517,6 +540,12 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
             return Unresolved("unknown_metric", "a company prints one of these names for another measure")
     if found and not left and (len(found) < 2 or _OF.search(question) or not one_name_of_two(text)):
         return _checked(_with(out, found, question, known), question, work)
+
+    if len(filings) == 1 and (share := share_of_total(store, filings, question, text)):
+        part, all_of_it = _own_metric(store, *share[:2]), known["metrics"][share[2]]
+        out.metrics, out.read_by = [part, all_of_it], "label"
+        out.ratio = Ratio(f"{part.key}/{all_of_it.key}", f"{part.name} as a percentage of {all_of_it.name}", part.key, all_of_it.key, "/")
+        return _checked(out, question, work)
 
     if not asks_for_amount(question):
         return Unresolved("not_numeric")

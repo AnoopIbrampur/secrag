@@ -578,3 +578,24 @@ def test_two_fitting_lines_are_shown_and_not_chosen_between():
 def test_two_inputs_are_not_a_percentage(question, asks):
     assert bool(answering._ASKS_PERCENT.search(question)) is asks
     assert not answering._GIVES_PERCENT.search("Lease assets were $8,592 million out of total assets of $96,119 million in fiscal 2024.")
+
+
+LEASES = [("OperatingLeaseRightOfUseAsset", "9000000", "Operating lease right-of-use assets", False),
+          ("OperatingLeaseLiabilityNoncurrent", "7000000", "Long-term operating lease liabilities", False)]
+
+
+@pytest.mark.parametrize("question", [
+    "What percentage of Coca-Cola's total assets was made up of operating lease right-of-use assets in fiscal 2023?",
+    "Expressed as a percentage of total assets, how big were Coca-Cola's operating lease right-of-use assets in fiscal 2023?",
+])
+def test_share_of_total_assets_for_a_line_the_company_prints(question):
+    out = asked(question, printed_store(LEASES))
+    assert out.verification == "verified" and out.calculations[0].display == "10.0%"
+
+
+@pytest.mark.parametrize("question", [
+    "What percentage of Coca-Cola's total assets was made up of operating lease assets abroad in fiscal 2023?",
+    "What percentage of Coca-Cola's total assets was made up of lease assets in fiscal 2023?",
+])
+def test_share_of_total_assets_needs_the_whole_name(question):
+    assert isinstance(asked(question, printed_store(LEASES)), resolve.Unresolved)
