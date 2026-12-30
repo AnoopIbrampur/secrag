@@ -205,7 +205,7 @@ def one_name_of_two(text: str) -> bool:
 # "Did A or B have the bigger pile of cash?", "how did it shift": an amount is wanted though no word says so
 _WEIGHING = re.compile(
     r"\b(?:more|less|fewer|most|least|higher|lower|larger|smaller|greater|bigger|heavier|lighter|highest|lowest|largest|smallest|"
-    r"biggest|greatest|chang\w*|mov(?:e|ed|ing)|shift\w*|gr[eo]w\w*|ris(?:e|en|ing)|rose|f[ae]ll\w*|increas\w*|decreas\w*|declin\w*|"
+    r"biggest|greatest|happen\w*|chang\w*|mov(?:e|ed|ing)|shift\w*|gr[eo]w\w*|ris(?:e|en|ing)|rose|f[ae]ll\w*|increas\w*|decreas\w*|declin\w*|"
     r"differ\w*|compar\w*|up or down|gap|ahead|exceed\w*)\b", re.I)
 _A_SHARE = re.compile(r"\bpercent(?:age)?\b|%|\bwhat (?:share|proportion|fraction|portion)\b|"
                       r"\bhow (?:big|large) an? (?:share|slice|proportion|fraction|portion|part)\b", re.I)
@@ -411,6 +411,15 @@ Figures:
 """ + "\n".join(lines)
 
 
+def _compared(question: str, scope, years: list[int], names: dict[str, str]) -> str:
+    """The question as put to a model. It sees one list or one company's lines, so it is told what the two sides are."""
+    sides = [names[t] for t in scope.tickers] if len(scope.tickers) > 1 else [f"fiscal {y}" for y in years]
+    if len(sides) < 2:
+        return question
+    return (f"{question}\nNote: this compares {' and '.join(sides)}. Choose the one figure that is compared, "
+            "as each side reports it. That it is a comparison does not matter for the choice.")
+
+
 def _choose(question: str, chooser) -> Choice | None:
     try:
         out = chooser(chooser_prompt(), f"Question: {question}", Choice)
@@ -573,7 +582,8 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
         return Unresolved("unknown_metric", " ".join(left))
     if _QUOTED.search(text):  # a table or a line quoted by name, which a choice from the list cannot take into account
         return Unresolved("unknown_metric", "the question quotes a table or a line")
-    choice = _choose(question, chooser)
+    put = _compared(question, scope, years, names)
+    choice = _choose(put, chooser)
     if choice is None or choice.covers == "none of these" or not choice.metrics:
         return Unresolved("unknown_metric", " ".join(left))
     if choice.covers == "part of the company":
@@ -596,7 +606,7 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
         metric = chosen[0]
         for ticker in scope.tickers[:2]:
             newest = max((f for f in filings if store.filings[f]["ticker"] == ticker), key=lambda f: store.filings[f]["fiscal_year"], default=None)
-            lines = second_reading(question, chooser, store, newest) if newest else None
+            lines = second_reading(put, chooser, store, newest) if newest else None
             if not lines or not any(_same_figure(store, newest, c, metric) for c in lines):
                 return Unresolved("unknown_metric", "two readings of the question disagree")
             others = [c for c in lines if not _same_figure(store, newest, c, metric) and _own_metric(store, c).unit == metric.unit]
