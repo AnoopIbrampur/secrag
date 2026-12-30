@@ -760,7 +760,7 @@ function askFor(question) {
   $("#ask-q").value = question;
   if (!question) { askStatus("Type a question first.", true); $("#ask-q").focus(); return; }
   if (!("Worker" in window) || !("WebAssembly" in window)) { askStatus("This browser cannot run the live version. The recorded answers below still work.", true); return; }
-  history.replaceState(null, "", `?ask=${encodeURIComponent(question)}${location.hash}`);
+  history.replaceState(null, "", `#ask=${encodeURIComponent(question)}`);  // after "#", so no server ever receives it
   const mine = ++turn;
   askBusy(true);
   askStatus(warm ? "Reading the tagged figures\u2026" : "Loading Python and the figures (about 8 MB, first question only)\u2026");
@@ -797,7 +797,7 @@ function startAsk() {
   }));
   $("#ask-form").addEventListener("submit", e => { e.preventDefault(); askFor($("#ask-q").value); });
   $("#ask-stop").addEventListener("click", () => { stopWorker(); askStatus("Cancelled."); });
-  const shared = new URLSearchParams(location.search).get("ask");
+  const shared = new URLSearchParams(location.hash.slice(1)).get("ask");
   if (shared) { $("#ask-q").value = shared.slice(0, 1000); askStatus("Question filled in from the link. Press Ask to run it."); }
 }
 

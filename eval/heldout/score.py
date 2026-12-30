@@ -88,6 +88,12 @@ def summarize(keys: list[dict], scored: dict[str, dict]) -> dict:
     given = count["right"] + count["wrong"]
     out["supported"] = {"n": len(ids), **count, "wrong_among_answers": rules.share(count["wrong"], given),
                         "coverage": rules.share(given, len(ids)), "right": rules.share(count["right"], len(ids))}
+    # what the reader is told about an answer: read from tags, tags with a measure chosen by the model, or text
+    labels: dict[str, Counter] = {}
+    for i in ids:
+        if scored[i]["outcome"] in ("right", "wrong") and scored[i].get("label"):
+            labels.setdefault(scored[i]["label"], Counter())[scored[i]["outcome"]] += 1
+    out["by_label"] = {name: {**c, "wrong_among_answers": rules.share(c["wrong"], sum(c.values()))} for name, c in labels.items()}
     should = [k["id"] for k in keys if k["group"] == "unanswerable"]
     refused = [k["id"] for k in keys if k["group"] != "ambiguous" and scored[k["id"]]["outcome"] in ("refused", "asked")]
     out["refusals"] = {"precision": rules.share(len(set(should) & set(refused)), len(refused)),
@@ -113,7 +119,8 @@ def main(argv: list[str] | None = None) -> None:
         header, records = read(path)
         missing = [k["id"] for k in keys if k["id"] not in records]
         assert not missing, f"{path}: {len(missing)} questions have no answer yet"
-        scored = {k["id"]: {**judge(k, records[k["id"]]), "same_cell": same_cell(k, records[k["id"]])} for k in keys}
+        scored = {k["id"]: {**judge(k, records[k["id"]]), "same_cell": same_cell(k, records[k["id"]]),
+                            "label": records[k["id"]].get("verification")} for k in keys}
         outcomes[header["system"]] = scored
         times = [(records[k["id"]].get("latency_ms") or {}).get("total_ms") for k in keys]
         tokens = [sum(c.get("prompt_tokens") or 0 for c in records[k["id"]]["calls"]) for k in keys]

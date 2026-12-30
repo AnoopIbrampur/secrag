@@ -127,7 +127,7 @@ def _article(name: str) -> str:
 # --- reading ---
 
 def _read(store: FactStore, metric: Metric, ticker: str, year: int,
-          allowed: list[str] | None) -> tuple[Fact | None, Fact | None, str, str]:
+          allowed: list[str] | None, printed: str = "") -> tuple[Fact | None, Fact | None, str, str]:
     """(fact, restated value, caveat, why there is none)"""
     if store.filing_for(ticker, year, allowed) is None:
         return None, None, "", "no indexed filing reports that year"
@@ -140,6 +140,8 @@ def _read(store: FactStore, metric: Metric, ticker: str, year: int,
             fits.append(found)
     if fits:
         first = fits[0]
+        if named := next((f for f in fits if f.fact.concept == printed), None):  # the line that has exactly the name asked for
+            return named.fact, named.restated, "", ""
         if any(not f.fact.agrees(first.fact) for f in fits[1:]):
             # Companies use neighbouring tags for different lines. The one on the primary statement is the
             # headline figure; without that there is no safe choice.
@@ -171,8 +173,9 @@ def _printed_the_other_way(store: FactStore, fact: Fact) -> bool:
 
 
 class _Reader:
-    def __init__(self, store: FactStore, allowed: list[str] | None, added_year: int | None = None):
+    def __init__(self, store: FactStore, allowed: list[str] | None, added_year: int | None = None, printed: dict | None = None):
         self.store, self.allowed, self.added_year = store, allowed, added_year
+        self.printed = printed or {}
         self.facts: dict[str, FactOut] = {}
         self.missing: list[Missing] = []
         self.names = {f["ticker"]: f["company"] for f in store.filings.values()}
@@ -181,7 +184,7 @@ class _Reader:
         return short_name(ticker, self.names.get(ticker, ticker))
 
     def get(self, metric: Metric, ticker: str, year: int) -> FactOut | None:
-        fact, restated, caveat, why = _read(self.store, metric, ticker, year, self.allowed)
+        fact, restated, caveat, why = _read(self.store, metric, ticker, year, self.allowed, self.printed.get(ticker, ""))
         if fact is None and year == self.added_year:  # not in the filing asked about, so use that year's own
             fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
         notes: list[str] = []
@@ -195,6 +198,11 @@ class _Reader:
             later = self.store.filings[restated.filing_id]["fiscal_year"]
             notes.append(f"The fiscal {later} filing gives {show(restated.value, restated.unit, restated.scale, restated.displayed)} "
                          f"for the same year, so the figure was later revised.")
+        if fact.concept == self.printed.get(ticker):
+            for concept in metric.concepts:
+                near = self.store.lookup(ticker, concept, year, metric.instant, self.allowed).fact
+                if near and near.label and near.unit == fact.unit and not near.agrees(fact):
+                    notes.append(f'The filing also gives "{near.label}": {show(near.value, near.unit, near.scale, near.displayed)}.')
         for key in metric.see_also:
             other = resolve.catalogue()["metrics"][key]
             near, _, _, _ = _read(self.store, other, ticker, year, self.allowed)
@@ -270,7 +278,7 @@ def _ratio(plan: Plan, a: FactOut, b: FactOut) -> Calculation | None:
 
 
 def run(plan: Plan, store: FactStore, allowed: list[str] | None = None) -> Outcome:
-    reader = _Reader(store, allowed, plan.added_year)
+    reader = _Reader(store, allowed, plan.added_year, plan.printed)
     if plan.options:
         return _options(plan, reader)
     if plan.ratio:

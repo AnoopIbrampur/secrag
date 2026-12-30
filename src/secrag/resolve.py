@@ -59,6 +59,7 @@ class Plan:
     read_by: str = "rules"           # rules | label | model
     assumed: list[str] = field(default_factory=list)
     added_year: int | None = None    # the year before, needed to work out a change
+    printed: dict[str, str] = field(default_factory=dict)   # company -> tag of the statement line with exactly this name
     mismatch: str = ""               # why the same printed name cannot be compared, if no option covers every company
 
 
@@ -209,6 +210,30 @@ def asks_for_amount(question: str) -> bool:
 
 # --- the company's own lines ---
 
+def statement_lines(store: FactStore, filing_id: str) -> list[tuple[tuple[str, ...], str, str]]:
+    """(full printed name, concept, label) of every line on the primary statements. Read once per filing."""
+    known = store.__dict__.setdefault("_statement_lines", {})
+    if filing_id not in known:
+        lines = {(f.concept, f.label): f for f in store.by_filing.get(filing_id, ())
+                 if f.label and not f.dimensions and any(store.on_face(f, s) for s in STATEMENTS)}
+        known[filing_id] = [(words(_bare(label), joining=True), concept, label) for concept, label in lines]
+    return known[filing_id]
+
+
+def _bare(label: str) -> str:
+    """A label without brackets and the note number at its end."""
+    return re.sub(r"\([^)]*\)|\d+$", " ", label)
+
+
+@lru_cache(maxsize=20_000)
+def _essence(label: str) -> tuple[str, ...]:
+    return tuple(w for w in words(label) if w not in _ASKING)
+
+
+def _content(name: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(w for w in name if w not in _JOINING)
+
+
 def own_lines(store: FactStore, filing_ids: list[str]) -> dict[tuple[str, ...], set[str]]:
     """Row label -> concepts, for whole-company facts of the filing's own year."""
     out: dict[tuple[str, ...], set[str]] = {}
@@ -239,9 +264,7 @@ def _own_metric(store: FactStore, concept: str, label: str = "") -> Metric:
 
 def own_statement_line(store: FactStore, filing_ids: list[str], target: tuple[str, ...]) -> tuple[str, str] | None:
     """(concept, label) of the primary-statement line that the company itself calls exactly this."""
-    found = {f.concept: f.label for fid in filing_ids for f in store.by_filing.get(fid, ())
-             if f.label and not f.dimensions and tuple(w for w in words(f.label) if w not in _ASKING) == target
-             and any(store.on_face(f, name) for name in STATEMENTS)}
+    found = {concept: label for fid in filing_ids for _, concept, label in statement_lines(store, fid) if _essence(label) == target}
     return next(iter(found.items())) if len(found) == 1 else None
 
 
@@ -250,33 +273,31 @@ def line_with_company_name(store: FactStore, filings: dict[str, list[str]], ques
     equity". Without "Walmart" it would be the name of another line."""
     asked, rest = words(question, joining=True), words(text, joining=True)
     found = {}
-    for f in (f for ids in filings.values() for fid in ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions):
-        name = words(re.sub(r"\([^)]*\)|\d+$", " ", f.label), joining=True)
-        if len(name) > 2 and not set(name) <= set(rest) and any(asked[i:i + len(name)] == name for i in range(len(asked) - len(name) + 1)) \
-                and any(store.on_face(f, s) for s in STATEMENTS):
-            found[f.concept] = f.label
+    for name, concept, label in (line for ids in filings.values() for fid in ids for line in statement_lines(store, fid)):
+        if len(name) > 2 and not set(name) <= set(rest) and any(asked[i:i + len(name)] == name for i in range(len(asked) - len(name) + 1)):
+            found[concept] = label
     return next(iter(found.items())) if len(found) == 1 else None
 
 
-def lines_by_full_name(store: FactStore, filings: dict[str, list[str]], text: str) -> dict[str, dict[str, str]]:
+def lines_by_full_name(store: FactStore, filings: dict[str, list[str]], text: str) -> tuple[dict[str, dict[str, str]], set[str]]:
     """company -> {concept: label} of the statement lines whose full printed name is what the question names, longest
-    name first. Here "total" and "and" count: "Total other income, net" is not "Other income, net", and "total
+    name first, and the words outside that name that ask for work ("change", "higher"). Here "total" and "and" count: "Total other income, net" is not "Other income, net", and "total
     liabilities and shareholders' equity" is not total liabilities."""
-    asked, longest = words(text, joining=True), 2
+    asked, longest = words(_bare(text), joining=True), 2
     out: dict[str, dict[str, str]] = {}
+    work: set[str] = set()
     for ticker, filing_ids in filings.items():
-        for f in (f for fid in filing_ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions):
-            name = words(re.sub(r"\([^)]*\)|\d+$", " ", f.label), joining=True)
-            if len(name) < longest or any(w in _WORKED_OUT for w in name):
+        for name, concept, label in (line for fid in filing_ids for line in statement_lines(store, fid)):
+            if len(name) < longest or len(name) < 4 and any(w in _WORKED_OUT for w in name):
                 continue
             at = next((i for i in range(len(asked) - len(name) + 1) if asked[i:i + len(name)] == name), None)
             if at is None or any(w not in _ASKING | _WORKED_OUT | _JOINING for w in asked[:at] + asked[at + len(name):]):
                 continue
-            if any(store.on_face(f, s) for s in STATEMENTS):
-                if len(name) > longest:
-                    longest, out = len(name), {}
-                out.setdefault(ticker, {})[f.concept] = f.label
-    return out
+            outside = {w for w in asked[:at] + asked[at + len(name):] if w in _WORKED_OUT}
+            if len(name) > longest:
+                longest, out = len(name), {}
+            out.setdefault(ticker, {})[concept], work = label, outside
+    return out, work
 
 
 def printed_meanings(store: FactStore, filings: dict[str, list[str]], tokens: tuple[str, ...], named: str = "") -> list[tuple[str, ...]] | None:
@@ -286,8 +307,7 @@ def printed_meanings(store: FactStore, filings: dict[str, list[str]], tokens: tu
     by_concept = {c: key for key, m in metrics.items() for c in m.concepts}
     for start, end, target in _spans(tokens):
         if len(target) == 1 and target[0] in metrics and end - start > 1 and named not in metrics[target[0]].concepts:
-            printed = [{f.concept for fid in ids for f in store.by_filing.get(fid, ()) if f.label and not f.dimensions
-                        and words(re.sub(r"\([^)]*\)|\d+$", " ", f.label)) == tokens[start:end] and any(store.on_face(f, s) for s in STATEMENTS)}
+            printed = [{concept for fid in ids for name, concept, _ in statement_lines(store, fid) if _content(name) == tokens[start:end]}
                        for ids in filings.values()]
             other = {c for concepts in printed for c in concepts} - set(metrics[target[0]].concepts)
             if other:
@@ -393,17 +413,19 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
     by_company = {t: [fid for y in years if (fid := store.filing_for(t, y, scope.filing_ids))] for t in scope.tickers}
     filings = [fid for ids in by_company.values() for fid in ids]
     fitting = {c for target in found for k in target if k in known["metrics"] for c in known["metrics"][k].concepts}
-    full = lines_by_full_name(store, by_company, text)
+    full, asked_work = lines_by_full_name(store, by_company, text)
     named = line_with_company_name(store, by_company, question, text)
     if named and len(scope.tickers) == 1 and full:
         full = {scope.tickers[0]: dict([named])}
+    out.printed = {t: next(iter(c)) for t, c in full.items() if len(c) == 1}
     if len(scope.tickers) == 1:  # a line of its own statements that goes by exactly this name
         said = tuple(w for w in words(text) if w not in _ASKING)
         line = own_statement_line(store, filings, said) if said else None
         if len(full.get(scope.tickers[0], ())) == 1:
             line = next(iter(full[scope.tickers[0]].items()))
-            quoted = False
-        elif quoted := bool(line and work):  # "increase (decrease) in cash" is part of the name here
+            quoted = work != asked_work and not named  # "increase (decrease) in cash" is part of the name here
+            work = work if named else asked_work
+        elif quoted := bool(line and work):  # the same, in other words than the full name
             work = set()
         elif not line:
             said = tuple(w for w in said if w not in work)

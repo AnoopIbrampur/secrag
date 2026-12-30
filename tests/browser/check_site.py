@@ -67,7 +67,7 @@ def test_answers_verified_figures_live_and_says_when_it_cannot(page, address):
 
 
 def test_a_shared_link_fills_in_the_question_and_waits(page, address):
-    page.goto(address + "?ask=What%20was%20Apple%27s%20net%20income%20in%20fiscal%202025%3F")
+    page.goto(address + "#ask=What%20was%20Apple%27s%20net%20income%20in%20fiscal%202025%3F")
     expect(page.locator("#ask-q")).to_have_value("What was Apple's net income in fiscal 2025?")
     expect(page.locator("#ask-status")).to_contain_text("Press Ask")
     assert page.locator("#ask-out .answer").count() == 0

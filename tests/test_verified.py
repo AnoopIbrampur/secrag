@@ -518,3 +518,20 @@ def test_the_printed_bracket_is_read_from_the_cell(cell, negative):
     from lxml import html
     tree = html.fromstring("<table><tr><td>Line</td><td>" + cell.format('name="us-gaap:X"') + "</td></tr></table>")
     assert extraction._bracketed(next(e for e in tree.iter() if e.tag == "ix:nonfraction")) is negative
+
+
+def test_the_line_with_the_exact_name_wins_over_another_that_fits_the_measure():
+    store = printed_store([("DepreciationDepletionAndAmortization", "3514000000", "Depreciation and amortization, excluding intangible assets", True),
+                           ("DepreciationAndAmortization", "3273000000", "Depreciation and amortization", True)])
+    out = asked("What was Coca-Cola's depreciation and amortization in fiscal 2023?", store)
+    assert "$3,273 million" in out.text and "3,514" in " ".join(out.facts[0].notes)
+
+
+def test_an_increase_in_cash_is_a_line_and_not_the_balance():
+    name = "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect"
+    store = printed_store([(name, "1138000000", "Increase (decrease) in cash, cash equivalents and restricted cash", True),
+                           ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "4635000000", "Cash, cash equivalents and restricted cash", False)])
+    for asking in ("What was Coca-Cola's increase (decrease) in cash, cash equivalents and restricted cash in fiscal 2023?",
+                   "How much was Coca-Cola's increase in cash, cash equivalents and restricted cash in fiscal 2023?"):
+        text = asked(asking, store).text
+        assert "$1,138 million" in text and "4,635" not in text

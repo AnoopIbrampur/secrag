@@ -26,7 +26,7 @@ from eval.heldout import rows as printed
 SEED = 20261229
 SIZES = {"statement": 60, "note": 30, "companies": 40, "years": 40, "calculation": 15, "part": 20}
 # A label that names both directions, or an amount that is normally positive, keeps its sign when it is negative.
-_BOTH_WAYS = re.compile(r"\((?:[\w ]*\b)?(income|loss|losses|gains?|benefit|credit|used|paid|received|expense|provided)\b[^)]*\)", re.I)
+_BOTH_WAYS = re.compile(r"\((?:[\w ]*\b)?(income|loss|losses|gains?|benefit|credit|used|paid|received|expense|provided|repayments?|payments?|proceeds)\b[^)]*\)", re.I)
 _USUALLY_POSITIVE = re.compile(r"\b(?:income|earnings|profit|margin|gains?|equity|net cash|cash flows?)\b", re.I)
 _COST = re.compile(r"\b(?:expenses?|tax|taxes|payments?|paid|purchases?|loss|losses|costs?|repayments?|acquisitions?|amortization|depreciation)\b", re.I)
 # Totals of a statement, where a bracket means a loss or an outflow. On another income line, such as interest income
