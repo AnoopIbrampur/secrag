@@ -1,6 +1,10 @@
 """Score raw answers against the printed gold cells.
 
-    python -m eval.heldout.score --key FILE --answers A.jsonl B.jsonl C.jsonl [--out FILE]
+    python -m eval.heldout.score --key FILE --answers A.jsonl B.jsonl C.jsonl [--out FILE] [--text DIR]
+    python -m eval.heldout.score --key FILE --answers A.jsonl B.jsonl C.jsonl --text DIR --prepare
+
+Text answers need a reader. `--prepare` writes DIR/judge/tasks.jsonl: paragraph, question and answer in random order,
+without the system's name. The reader writes judge/verdicts.jsonl next to it, and a later run counts them.
 
 Works on the text a system returned, so every system meets the same rules (docs/test-protocol-v4.md). Must run in
 a checkout whose corpus files are the ones the questions are about, because company names are read from them.
@@ -79,6 +83,23 @@ def interval(first: list[int], second: list[int], seed: int = 0) -> tuple[float,
     return means[int(DRAWS * 0.025)], means[int(DRAWS * 0.975) - 1]
 
 
+def text_tasks(keys: list[dict], answers: dict[str, dict[str, dict]], seed: int = 0) -> tuple[list[dict], dict]:
+    """(what the reader sees, task -> [question id, system])"""
+    pool = [(k, name) for k in keys if k["group"] == "text" for name in answers if judge(k, answers[name][k["id"]])["outcome"] == "pending"]
+    random.Random(seed).shuffle(pool)
+    tasks = [{"task": i, "passage": k["passage"], "question": answers[name][k["id"]]["question"],
+              "answer": re.sub(r"\s*\[\d+\]", "", answers[name][k["id"]]["answer"])} for i, (k, name) in enumerate(pool, 1)]
+    return tasks, {str(i): [k["id"], name] for i, (k, name) in enumerate(pool, 1)}
+
+
+def text_verdicts(folder: Path) -> dict[tuple[str, str], str]:
+    """(question id, system) -> right | partly | wrong"""
+    sealed = json.loads((folder / "sealed.json").read_text(encoding="utf-8"))
+    given = [json.loads(x) for x in (folder / "judge" / "verdicts.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert {str(v["task"]) for v in given} == set(sealed) and all(v["verdict"] in ("right", "partly", "wrong") for v in given), "verdicts are missing or unknown"
+    return {tuple(sealed[str(v["task"])]): v["verdict"] for v in given}
+
+
 def summarize(keys: list[dict], scored: dict[str, dict]) -> dict:
     out: dict = {"groups": {}}
     for group in dict.fromkeys(k["group"] for k in keys):
@@ -111,16 +132,30 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--key", type=Path, required=True)
     parser.add_argument("--answers", type=Path, nargs="+", required=True)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--text", type=Path)
+    parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args(argv)
     keys = [json.loads(x) for x in args.key.read_text(encoding="utf-8").splitlines()]
     result: dict = {"systems": {}, "compared": {}}
     outcomes: dict[str, dict] = {}
+    if args.prepare:
+        tasks, sealed = text_tasks(keys, {read(p)[0]["system"]: read(p)[1] for p in args.answers})
+        (args.text / "judge").mkdir(parents=True, exist_ok=True)
+        (args.text / "judge" / "tasks.jsonl").write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in tasks), encoding="utf-8")
+        (args.text / "judge" / "INSTRUCTIONS.md").write_text((Path(__file__).parent / "judge.md").read_text(encoding="utf-8"), encoding="utf-8")
+        (args.text / "sealed.json").write_text(json.dumps(sealed), encoding="utf-8")
+        print(len(tasks), "text answers to read")
+        return
+    judged = text_verdicts(args.text) if args.text else {}
     for path in args.answers:
         header, records = read(path)
         missing = [k["id"] for k in keys if k["id"] not in records]
         assert not missing, f"{path}: {len(missing)} questions have no answer yet"
         scored = {k["id"]: {**judge(k, records[k["id"]]), "same_cell": same_cell(k, records[k["id"]]),
                             "label": records[k["id"]].get("verification")} for k in keys}
+        for k in keys:
+            if (k["id"], header["system"]) in judged:
+                scored[k["id"]]["outcome"] = judged[k["id"], header["system"]]
         outcomes[header["system"]] = scored
         times = [(records[k["id"]].get("latency_ms") or {}).get("total_ms") for k in keys]
         tokens = [sum(c.get("prompt_tokens") or 0 for c in records[k["id"]]["calls"]) for k in keys]

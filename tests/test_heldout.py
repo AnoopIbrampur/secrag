@@ -238,3 +238,15 @@ def test_every_exclusion_has_a_reason():
 def test_only_pairs_with_one_order_are_compared(label, first, second, clear):
     a, b = (sample.gold(row(label, cell), FILING, 2023, None) for cell in (first, second))
     assert sample.one_order(a, b) is clear
+
+
+def test_text_answers_are_read_blind_and_counted(tmp_path):
+    keys = [{"id": f"t{i}", "group": "text", "gold": [], "passage": "We compete on price."} for i in range(3)]
+    answers = {name: {k["id"]: {"question": "How do they compete?", "status": "answered", "answer": "On price [1]."} for k in keys} for name in ("facts", "passages")}
+    answers["passages"]["t2"] = {"question": "How do they compete?", "status": "abstained", "answer": "Not found."}
+    tasks, sealed = score.text_tasks(keys, answers)
+    assert len(tasks) == 5 and not any(name in json.dumps(tasks) for name in ("facts", "passages", "[1]"))
+    (tmp_path / "judge").mkdir()
+    (tmp_path / "sealed.json").write_text(json.dumps(sealed))
+    (tmp_path / "judge" / "verdicts.jsonl").write_text("\n".join(json.dumps({"task": t["task"], "verdict": "right"}) for t in tasks))
+    assert len(score.text_verdicts(tmp_path)) == 5
