@@ -24,6 +24,7 @@ from eval.heldout import sample
 
 HERE = Path(__file__).resolve().parent
 CANDIDATES = 40
+PLACES = {"balance": "balance sheet", "income": "income statement", "cash_flow": "cash flow statement"}
 _FIGURES = ("statement", "note", "part", "companies", "years", "calculation", "ambiguous")
 
 
@@ -54,11 +55,11 @@ def candidates(question: str, golds: list[dict], table: list[printed.Row], year:
         cell = dict(r.cells).get(year)
         if cell is None or not size(cell):
             continue
-        name = (r.caption.split(" / ")[0], r.parents, sample.clean(r.label))
+        name = (r.caption.split(" / ")[0], r.parents, sample.clean(r.label), PLACES.get(r.statement, "a note or another table"))
         drawn = any(r.label == g["label"] and r.caption == g["caption"] and r.parents == g["parents"] for g in golds)
         overlap = len(asked & _words(f"{r.label} {r.parents}")) / (len(_words(r.label)) + 1) ** 0.5
         if drawn or overlap:
-            found.setdefault(name, {"table": name[0], "heading": name[1], "row": name[2], "size": size(cell), "rank": (not drawn, -overlap)})
+            found.setdefault(name, {"table": name[0], "heading": name[1], "row": name[2], "where": name[3], "size": size(cell), "rank": (not drawn, -overlap)})
     kept = sorted(found.values(), key=lambda x: x["rank"])[:CANDIDATES]
     rng.shuffle(kept)
     return kept
@@ -78,7 +79,7 @@ def reader_tasks(keys: dict[str, dict], questions: list[dict], filings: list[dic
                 task = f"{q['id']}#{n + 1}"
                 hidden[task] = [c["size"] for c in shown]
                 tasks.append({"id": task, "question": q["question"], "filing": filing,
-                              "rows": [{"n": i + 1, "table": c["table"], "heading": c["heading"], "row": c["row"]} for i, c in enumerate(shown)]})
+                              "rows": [{"n": i + 1, **{k: c[k] for k in ("where", "table", "heading", "row")}} for i, c in enumerate(shown)]})
     return tasks, hidden
 
 
