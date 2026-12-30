@@ -20,7 +20,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from secrag import scope
+from secrag import grounding, scope
 from eval.bench import score_answers as rules
 
 SUPPORTED = ("statement", "note", "companies", "years", "calculation")
@@ -58,7 +58,7 @@ def judge(key: dict, record: dict) -> dict:
     if group in KIND:
         way = rules.direction({"type": KIND[group], "gold_values": key["gold"]}, _comparable(answer))
         first, second = (Decimal(g["value"]) for g in key["gold"])
-        if why and set(why) == {"missing"} and way and (
+        if why and set(why) == {"missing"} and way and not _other_figures(answer, key["gold"]) and (
                 _shown(answer, abs(first - second), key["gold"][0]["unit"], 2)
                 or group == "years" and first > 0 and _shown(answer, abs(second - first) / first, "pure", 1)):
             why = []  # "It fell by $54 million" and "it rose 2%" answer the question
@@ -69,6 +69,20 @@ def judge(key: dict, record: dict) -> dict:
 
 def _shown(answer: str, value: Decimal, unit: str, digits: int = 3) -> bool:
     return any(rules._equals(n, value, unit, digits) for n in rules.amounts(rules.plain(answer)))
+
+
+def _other_figures(answer: str, gold: list[dict]) -> bool:
+    """A figure for these years that is neither asked for nor the change between them: the right change came from another line."""
+    values = [Decimal(g["value"]) for g in gold]
+    known, years = [*map(abs, values), abs(values[0] - values[1])], {str(g["fiscal_year"]) for g in gold}
+    text = re.sub(rf"\b{grounding._MONTH}\s+\d{{1,2}},?\s+\d{{4}}", "", _comparable(answer))
+    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+        if set(re.findall(r"\b20\d\d\b", sentence)) - years:
+            continue  # it is about another year as well, such as the change before this one
+        for n in rules.amounts(sentence):
+            if (n.money or n.scale) and not n.percent and not any(rules._equals(n, v, gold[0]["unit"], 2) for v in known):
+                return True
+    return False
 
 
 def _comparable(answer: str) -> str:

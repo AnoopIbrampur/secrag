@@ -322,6 +322,9 @@ def test_results_are_split_by_wording():
     ("Its revenue from services was up in fiscal 2024 compared with fiscal 2023 by $1,917 million.", "right"),
     ("Its services revenue increased by 6% in 2024 compared to 2023.", "right"), ("Its services revenue increased by 9% in 2024 compared to 2023.", "wrong"),
     ("Its revenue from services was down in fiscal 2024 compared with fiscal 2023 by $1,917 million.", "wrong"),
+    ("Its revenue rose from $90,000 million in fiscal 2023 to $95,400 million in fiscal 2024, an increase of 6%.", "wrong"),
+    ("It reported total revenue of $90,000 million in fiscal 2023 (year ended January 31, 2024). It rose by 6% in 2024 compared to 2023.", "wrong"),
+    ("It grew by $1,307 million from 2022 to 2023. It increased by 6% in 2024 compared to 2023.", "right"),
 ])
 def test_the_right_change_answers_how_much_it_changed(answer, outcome):
     k = _pair("years", {"ticker": "UNH", "fiscal_year": 2023, "value": "34123000000"}, {"ticker": "UNH", "fiscal_year": 2024, "value": "36040000000"})
