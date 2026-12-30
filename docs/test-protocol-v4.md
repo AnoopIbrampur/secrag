@@ -1,9 +1,9 @@
-# Verified facts: test protocol (draft, not yet frozen)
+# Verified facts: test protocol
 
 Frozen in two steps. Each system answers each question once.
 
 1. **Before the first held-out filing is downloaded:** this protocol, the code of all three systems, the sampler and the
-   scorer are committed, and the commit is written here.
+   scorer are committed, and the commit is written here. **Done on 30 December 2026: commit `2d1ceb6`.** System C is that commit.
 2. **Before any system runs:** the questions, the key and their hashes are committed.
 
 Between the two steps only reading a filing may be repaired, such as a table or tag that the parser cannot handle. Each repair is

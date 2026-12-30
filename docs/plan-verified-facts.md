@@ -18,7 +18,7 @@ Questions about text still use passage search, and their answers are labelled as
 | 3 | Question to metric | No unexplained word is ignored; two readings give an ambiguity; unknown wording is never guessed by rule | done; on development data as often wrong as the old system in everyday words |
 | 4 | Comparisons and calculations | Same metric on every side; no conclusion with a missing side; every figure traces to a fact id | done; checked on development data only |
 | 5 | Regression tests for the known mistakes | NVIDIA cash, Walmart suppliers, Verizon segment, wrong year, missing side, sign, duplicates, revisions | done |
-| 6 | Frozen protocol | Questions, scoring, primary metric, exclusions, threshold and baselines committed before any run | drafted and rehearsed, [not frozen](test-protocol-v4.md); waits for the 33 filings |
+| 6 | Frozen protocol | Questions, scoring, primary metric, exclusions, threshold and baselines committed before any run | [step 1 frozen](test-protocol-v4.md) at `2d1ceb6`, before the first download |
 | 7 | New locked test: new companies, questions not worded by the author of the resolver | Three systems, same questions; each run once; raw answers kept | not run; waits for the filings |
 | 8 | FinanceBench public sample | Eligibility decided from filing type and tags alone; full funnel published | rules written; loader not written; filings not downloaded |
 | 9 | Live answer flow with evidence view | Ask, see verified figures, open the exact cell; ambiguous, refused and failed states; nearest lines offered when the wording is not understood | done; public only after the branch is merged |
