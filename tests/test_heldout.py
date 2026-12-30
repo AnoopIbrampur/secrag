@@ -160,9 +160,9 @@ def test_two_readings_need_two_lines_that_share_a_name():
         printed_row("Other current assets", "2,391", "balance"), printed_row("Total current assets", "25,241", "balance"),
         printed_row("Long-term debt", "35,547", "balance"), printed_row("Income taxes", "2,249", "income"),
         printed_row("Income before income taxes", "12,952", "income")]}
-    found = others.ambiguous([FILING], table, sample.usable, random.Random(0), 10)
+    found = others.ambiguous([FILING], table, sample.usable, lambda r, f, year: sample.gold(r, f, year, 6), random.Random(0), 10)
     assert [d["words"] for d in found] == ["operating lease liabilities"]
-    assert len(found[0]["gold"]) == 2
+    assert {g["value"] for g in found[0]["gold"]} == {"1050000000", "7082000000"}
 
 
 def test_unanswerable_questions_ask_for_what_the_filings_do_not_hold():
@@ -265,3 +265,34 @@ def test_nothing_is_downloaded_without_a_contact_address(monkeypatch, tmp_path, 
     monkeypatch.setattr(build.corpus, "update", lambda root: pytest.fail("a download was started"))
     with pytest.raises(SystemExit):
         build.download(tmp_path, contact)
+
+
+def _pair(group, first, second, **more):
+    base = {"unit": "USD", "signed": False, "negative": [], "concept": "", "displayed": "", "label": ""}
+    return {"id": "x", "group": group, "gold": [{**base, **first}, {**base, **second}], **more}
+
+
+def _outcome(key, answer):
+    return score.judge(key, {"status": "answered", "answer": answer})["outcome"]
+
+
+def test_fair_answers_are_not_marked_wrong():
+    """All of these came from the released system in the dry run and had been marked wrong."""
+    assets = _pair("companies", {"ticker": "DIS", "fiscal_year": 2026, "value": "206138000000"}, {"ticker": "WMT", "fiscal_year": 2026, "value": "284668000000"})
+    assert _outcome(assets, "Walmart Inc. had more in total assets in fiscal 2026 with $284,668 million compared to Walt Disney Co's $206,138 million [1].") == "right"
+    assert _outcome(assets, "Walt Disney Co. had more in total assets in fiscal 2026 with $206,138 million compared to Walmart's $284,668 million.") == "wrong"
+    income = _pair("years", {"ticker": "KO", "fiscal_year": 2023, "value": "10703000000"}, {"ticker": "KO", "fiscal_year": 2024, "value": "10649000000"})
+    assert _outcome(income, "Coca-Cola's consolidated net income fell by $54 million from fiscal 2023 to fiscal 2024 [3].") == "right"
+    assert _outcome(income, "Coca-Cola's consolidated net income rose by $54 million from fiscal 2023 to fiscal 2024 [3].") == "wrong"
+    lease = _pair("ambiguous", {"ticker": "WMT", "fiscal_year": 2024, "value": "1487000000"}, {"ticker": "WMT", "fiscal_year": 2024, "value": "725000000"})
+    assert _outcome(lease, "Walmart had $1,487 million in operating lease obligations and $725 million in finance lease obligations.") == "right"
+    assert _outcome(lease, "Walmart had $1,487 million in lease obligations.") == "wrong"
+
+
+def test_a_reversed_comparison_of_new_companies_is_caught(monkeypatch):
+    from secrag import scope
+    monkeypatch.setattr(scope, "aliases", lambda table=dict(scope.aliases()): table)
+    score.know_heldout_names()
+    k = _pair("companies", {"ticker": "V", "fiscal_year": 2024, "value": "94511000000"}, {"ticker": "IBM", "fiscal_year": 2024, "value": "137175000000"})
+    assert _outcome(k, "Visa's total assets of $94,511 million were higher than IBM's $137,175 million in fiscal 2024.") == "wrong"
+    assert _outcome(k, "IBM's total assets of $137,175 million were higher than Visa's $94,511 million in fiscal 2024.") == "right"

@@ -65,7 +65,7 @@ def _content(label: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(w for w in re.findall(r"[a-z]+", re.sub(r"\([^)]*\)", " ", label.lower())) if w not in _SMALL))
 
 
-def ambiguous(filings: list[dict], table: dict[str, list], usable, rng: random.Random, n: int) -> list[dict]:
+def ambiguous(filings: list[dict], table: dict[str, list], usable, gold, rng: random.Random, n: int) -> list[dict]:
     """Two lines of one statement that share a name, where neither line is called by the shared words alone."""
     found: dict[tuple, dict] = {}
     for f in filings:
@@ -83,9 +83,7 @@ def ambiguous(filings: list[dict], table: dict[str, list], usable, rng: random.R
                 if (len(shared) == len(x)) != (len(shared) == len(y)):
                     continue  # one line goes by exactly the shared words, so that is what they mean
                 found.setdefault((f["ticker"], " ".join(shared)), {
-                    "group": "ambiguous", "words": " ".join(shared), "filing_id": f["filing_id"], "fiscal_year": year, "gold": [
-                        {"ticker": f["ticker"], "fiscal_year": year, "filing_id": f["filing_id"], "label": r.label, "caption": r.caption,
-                         "parents": r.parents, "displayed": dict(r.cells)[year]} for r in (a, b)]})
+                    "group": "ambiguous", "words": " ".join(shared), "filing_id": f["filing_id"], "fiscal_year": year, "gold": [gold(r, f, year) for r in (a, b)]})
     drawn = [found[k] for k in sorted(found)]
     rng.shuffle(drawn)
     return drawn[:n * SPARE]

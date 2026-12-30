@@ -20,6 +20,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
+from secrag import scope
 from eval.bench import score_answers as rules
 
 SUPPORTED = ("statement", "note", "companies", "years", "calculation")
@@ -36,17 +37,40 @@ def judge(key: dict, record: dict) -> dict:
     group, answer = key["group"], record["answer"]
     if group == "text":
         return {"outcome": "pending"}
-    if group in ("unanswerable", "ambiguous"):
+    if group == "unanswerable":
         return {"outcome": "wrong", "why": ["answered"]}
+    if group == "ambiguous":  # both readings with their figures is as good as asking
+        both = all(_shown(answer, abs(Decimal(g["value"])), g["unit"]) for g in key["gold"])
+        return {"outcome": "right"} if both else {"outcome": "wrong", "why": ["one_reading"]}
     if group == "calculation":
         gold = {**key["gold"][0], "value": key["result"], "unit": "pure"}
         found = [n for n in rules.amounts(answer) if n.percent and rules._equals(n, Decimal(gold["value"]), "pure", 2)]
         return {"outcome": "right"} if found else {"outcome": "wrong", "why": ["wrong_result"]}
     results = [_value(answer, g) for g in key["gold"]]
     why = [r for r in results if r != "ok"]
-    if group in KIND and rules.direction({"type": KIND[group], "gold_values": key["gold"]}, answer) is False:
-        why.append("wrong_direction")
+    if group in KIND:
+        way = rules.direction({"type": KIND[group], "gold_values": key["gold"]}, _comparable(answer))
+        first, second = (Decimal(g["value"]) for g in key["gold"])
+        if why and set(why) == {"missing"} and way and _shown(answer, abs(first - second), key["gold"][0]["unit"], 2):
+            why = []  # "It fell by $54 million" answers the question
+        if way is False:
+            why.append("wrong_direction")
     return {"outcome": "wrong", "why": why} if why else {"outcome": "right"}
+
+
+def _shown(answer: str, value: Decimal, unit: str, digits: int = 3) -> bool:
+    return any(rules._equals(n, value, unit, digits) for n in rules.amounts(rules.plain(answer)))
+
+
+def _comparable(answer: str) -> str:
+    """The published direction check splits sentences at full stops and knows only "than"."""
+    text = re.sub(r"\b(Inc|Corp|Co|Cos|Ltd|U\.S)\.", r"\1", answer)
+    return re.sub(r"\b(?:compared|relative) (?:to|with)\b|\bversus\b|\bvs\.?(?=\s)", "than", text, flags=re.I)
+
+
+def know_heldout_names() -> None:
+    """Without these names the direction check finds no company in an answer and lets a reversed comparison pass."""
+    scope.aliases().update(json.loads(Path(__file__).with_name("aliases.json").read_text(encoding="utf-8")))
 
 
 def _value(answer: str, gold: dict) -> str:
@@ -136,6 +160,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args(argv)
     keys = [json.loads(x) for x in args.key.read_text(encoding="utf-8").splitlines()]
+    know_heldout_names()
     result: dict = {"systems": {}, "compared": {}}
     outcomes: dict[str, dict] = {}
     if args.prepare:

@@ -243,7 +243,7 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
                 x, y = lines[line][at[0]], total[at[0]]
                 add(group, [x, y], line=f"{clean(x['label'])} as a percentage of total assets", result=str(Decimal(x["value"]) / Decimal(y["value"])))
     names = {f["ticker"]: short_name(f["ticker"], f["company"]) for f in filings}
-    for d in (*others.ambiguous(filings, table, usable, rng, sizes["ambiguous"]),
+    for d in (*others.ambiguous(filings, table, usable, lambda r, f, year: gold(r, f, year, fallback[f["filing_id"]]), rng, sizes["ambiguous"]),
               *others.unanswerable(filings, names, table, rng, sizes["unanswerable"]),
               *others.text(root, filings, rng, sizes["text"])):
         add(d.pop("group"), d.pop("gold"), **d)
