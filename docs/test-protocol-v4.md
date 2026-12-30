@@ -147,6 +147,15 @@ tag differently, C declines to compare them. That counts against its coverage, a
 every group, wrong answers by cause, exact cell identity for B and C (same filing, printed
 figure and row label as the gold row), citation support for A, right and wrong refusals, latency (p50, p95), tokens, model calls.
 
+**The run was interrupted. Written down before anything was scored.** B and C finished at 02:09 on 30 December, one minute before the laptop's
+lid was closed. A was still running. It carried on in the short spells when the laptop woke, and at full speed from 11:35. This has two effects:
+- **One timeout.** `h1-note-010` ran out of its 120 seconds while the laptop was awake for only 70 of them. By the rule above it stays a question A did not
+  answer, and it is not asked again. The main result is also given with that question counted as right and as wrong for A.
+- **A's response times.** Times before 11:35 include sleep and another program using the same model, so A's times are given only for the questions it
+  answered after that. C ran on battery and A's timed part mostly on mains power, so the two are a rough comparison.
+
+While looking into this I saw two of A's answers. No code, question or key changed after that.
+
 ## Set 2: FinanceBench public sample (outside labels)
 The 150 public questions and answers (Patronus AI, CC BY-NC 4.0). The repository holds their IDs, hashes and our
 outputs, not their text.
