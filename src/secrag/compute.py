@@ -189,6 +189,8 @@ class _Reader:
             fact, restated, caveat, why = _read(self.store, metric, ticker, year, None)
         notes: list[str] = []
         if metric.reverse or fact and metric.key.startswith("tag:") and _printed_the_other_way(self.store, fact):
+            if fact:
+                notes.append(f"Shown with the sign the filing prints. Its tag counts the other way: {show(fact.value, fact.unit, fact.scale, fact.displayed)}.")
             fact, restated = (f and replace(f, value=-f.value) for f in (fact, restated))
         if fact is None:
             self.missing.append(Missing(ticker=ticker, company=self.company(ticker), fiscal_year=year,

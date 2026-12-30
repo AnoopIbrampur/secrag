@@ -509,7 +509,8 @@ def test_a_line_named_after_the_company_keeps_its_meaning():
 def test_a_line_quoted_by_name_keeps_the_sign_it_is_printed_with(bracketed, shown):
     line = year("KO-FY2023", "ForeignCurrencyTransactionGainLossBeforeTax", "-191000000", label="Foreign currency adjustments", table=10)
     store = factstore.FactStore([*statements("KO-FY2023", (), 10), replace(line, bracketed=bracketed)], FILINGS)
-    assert shown in asked("What were Coca-Cola's foreign currency adjustments in fiscal 2023?", store).text
+    out = asked("What were Coca-Cola's foreign currency adjustments in fiscal 2023?", store)
+    assert shown in out.text and any("counts the other way: -$191 million" in n for n in out.facts[0].notes) is (bracketed is False)
 
 
 @pytest.mark.parametrize("cell, negative", [("(<ix:nonFraction {}>191</ix:nonFraction>", True), ("$ (<ix:nonFraction {}>191</ix:nonFraction>)", True),
