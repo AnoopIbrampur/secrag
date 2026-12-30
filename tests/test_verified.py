@@ -647,3 +647,9 @@ def test_one_amount_never_answers_a_question_about_a_share():
     out = asked("What portion of Coca-Cola's assets was cash and cash equivalents tied up abroad in fiscal 2023?",
                 chooser=lambda *_: '{"metrics": ["cash"], "covers": "whole company"}')
     assert isinstance(out, resolve.Unresolved)
+
+
+@pytest.mark.parametrize("words", ["consolidated bottom-line profit", "consolidated net income", "consolidated profit"])
+def test_consolidated_profit_includes_minority_owners(words):
+    plan = resolve.plan(f"What was Coca-Cola's {words} in fiscal 2023?", scope_mod.resolve("Coca-Cola fiscal 2023", {"filings": FILINGS}), STORE)
+    assert [m.key for m in plan.metrics] == ["net_income_total"]
