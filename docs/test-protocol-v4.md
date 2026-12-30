@@ -159,6 +159,10 @@ FinanceBench's "metrics-generated" questions have numeric answers and are scored
 need judgement: a reader who does not know which system wrote an answer compares it with the published answer by a
 written rubric. That reader is a language model, which is stated beside the numbers.
 
+`eval/heldout/financebench.py` holds the loader and the scoring, committed before the sample was downloaded. The filing used is the original 10-K whose own
+fiscal year is the one FinanceBench names. A numeric answer is right if it agrees to within one unit of the last digit printed. FinanceBench asks for many
+ratios that neither system computes, so many refusals are expected. Reader's rubric: `eval/heldout/judge_financebench.md`.
+
 Set 2 does not decide whether C ships. It is run once, after set 1.
 
 ## Rehearsal
