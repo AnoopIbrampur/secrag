@@ -28,6 +28,13 @@ _TITLES = [(name, re.compile(rf"^(?:[\w.,&'’ ]{{0,60}}\b)?(?:consolidated )?(?
 _NOT_STATEMENT = re.compile(r"comprehensive|\bparent\b|condensed|\bnotes? \d|schedule|following|reconcil|impact of|derivativ|information|accounts\b", re.I)
 
 
+# Repairs made after the held-out filings were downloaded and before any question was worded: see the protocol.
+_ONLY_DATES = re.compile(rf"^(?:(?:for )?(?:the )?(?:fiscal )?years? ended |at |as of )?(?:{_MONTH.pattern}|\d{{1,2}}|20\d\d|and|,|\s)+$", re.I)
+_TITLE_LINES = 3                # a title stands at most this many short lines above its table
+_POINTER = 10                   # an Item 8 with fewer tables only says where the statements are
+_FULL = 8                       # a statement has at least this many lines of figures
+
+
 @dataclass(frozen=True)
 class Row:
     filing_id: str
@@ -62,16 +69,42 @@ def _closes(label: str, headings: list[str]) -> bool:
     return text.startswith(("total", "net ", "gross ")) or any(text.startswith(h.lower().strip(" :")) for h in headings if h.strip(" :"))
 
 
+def _caption(block, above: list[str]) -> str:
+    """The section heading and the table's own heading lines. When neither names a statement, a title in the lines right above does."""
+    lines = block.text.split("\n")
+    own = " / ".join(x for x in (block.subsection, *(ln for ln in lines[:block.header_lines] if "|" not in ln)) if x)
+    if statement_of(own) or block.subsection and not _ONLY_DATES.match(block.subsection) and block.subsection in above:
+        return own
+    title = next((line for line in reversed(above) if statement_of(line)), None)
+    return f"{title} / {own}" if title and statement_of(f"{title} / {own}") else own
+
+
+def statement_tables(blocks: list) -> Iterator[tuple]:
+    """(table, caption) of the financial statements and notes: Item 8, or, when Item 8 only points elsewhere, everything
+    from the first full statement on."""
+    found, above = [], []
+    for block in blocks:
+        if block.kind == "table":
+            found.append((block, _caption(block, above)))
+            above = []
+        else:
+            above = [*above, block.text][-_TITLE_LINES:] if len(block.text) <= 120 else []
+    inside = [(b, c) for b, c in found if b.item == "8"]
+    if len(inside) >= _POINTER:
+        yield from inside
+        return
+    start = next((i for i, (b, c) in enumerate(found) if statement_of(c) and sum("|" in ln for ln in b.text.split("\n")) > _FULL), None)
+    if start is not None:
+        yield from found[start:]
+
+
 def rows(filing_id: str, html: str) -> Iterator[Row]:
-    """Rows of Item 8 tables whose columns are plain years."""
-    for block in parse.parse_filing(html).blocks:
-        if block.kind != "table" or block.item != "8":
-            continue
+    """Rows of the financial statements and their notes whose columns are plain years."""
+    for block, caption in statement_tables(parse.parse_filing(html).blocks):
         lines = block.text.split("\n")
         years: list[int] = []
         parents: list[str] = []
         head = " ".join(lines[:max(block.header_lines, 1)])
-        caption = " / ".join(x for x in (block.subsection, *(ln for ln in lines[:block.header_lines] if "|" not in ln)) if x)
         scale = _SCALE.search(f"{caption} {head}")
         dated, before = False, ""
         for line in lines:

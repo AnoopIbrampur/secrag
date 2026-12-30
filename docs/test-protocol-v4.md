@@ -9,6 +9,15 @@ Frozen in two steps. Each system answers each question once.
 Between the two steps only reading a filing may be repaired, such as a table or tag that the parser cannot handle. Each repair is
 listed. The rules, the metric list, the sampler and the scorer may not change. After step 2 nothing changes.
 
+**Repairs made between the steps.** All are in how the answer key finds tables (`eval/heldout/rows.py`). No system was changed, no question had been
+worded, and the 9,944 rows read from the 42 old filings are the same before and after.
+1. Honeywell and Chevron print their statements outside Item 8, which only points to them. They gave no rows. When Item 8 has fewer than 10
+   tables, reading now starts at the first full statement.
+2. Amgen prints a date line under each statement's title and Chevron prints the title as plain text, so their statements were not recognised. The
+   three short lines above a table now count as its title.
+3. IBM's 10-K holds no financial statements; it refers to an exhibit. Nothing was repaired. IBM stays among the filings and gets no question about a
+   figure, so the figures come from **10 companies and 30 filings**.
+
 **Question.** Does reading reported figures from their tags give fewer wrong answers than searching passages,
 without answering much less?
 
