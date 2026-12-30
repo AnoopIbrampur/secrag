@@ -302,3 +302,17 @@ def test_an_outflow_can_be_said_in_other_words():
     flow = {"id": "x", "group": "statement", "gold": [sample.gold(row("Net cash provided by (used in) investing activities", "(20,421)"), FILING, 2023, None)]}
     assert _outcome(flow, "Its investing activities consumed $20,421 million in cash in fiscal 2023.") == "right"
     assert _outcome(flow, "Its investing activities generated $20,421 million in cash in fiscal 2023.") == "wrong"
+
+
+def test_both_parts_without_the_percentage_is_unfinished_and_not_wrong():
+    k = _pair("calculation", {"ticker": "HD", "fiscal_year": 2024, "value": "8592000000"}, {"ticker": "HD", "fiscal_year": 2024, "value": "96119000000"}, result="8.9389")
+    assert _outcome(k, "Lease assets were $8,592 million out of total assets of $96,119 million in fiscal 2024.") == "unfinished"
+    assert _outcome(k, "Lease assets of $8,592 million were 11.2% of total assets of $96,119 million in fiscal 2024.") == "wrong"
+    assert _outcome(k, "Lease assets were $7,592 million out of total assets of $96,119 million in fiscal 2024.") == "wrong"
+
+
+def test_results_are_split_by_wording():
+    keys = [{"id": "a", "group": "statement", "style": "everyday"}, {"id": "b", "group": "years", "style": "plain"}, {"id": "c", "group": "text"}]
+    out = score.summarize(keys, {"a": {"outcome": "wrong"}, "b": {"outcome": "unfinished"}, "c": {"outcome": "right"}})
+    assert out["by_wording"] == {"everyday": {"wrong": 1}, "plain": {"unfinished": 1}}
+    assert out["supported"]["coverage"]["value"] == 0.5  # an unfinished answer is not an answer

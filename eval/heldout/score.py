@@ -31,7 +31,7 @@ _ALSO = {"used": r"used|consumed|spent|(?:net )?outflows?", "loss": "loss|losses
 
 
 def judge(key: dict, record: dict) -> dict:
-    """outcome: right | wrong | refused | asked | error | pending (text, needs a reader)"""
+    """outcome: right | wrong | refused | asked | unfinished (the parts, not the result) | error | pending (text, needs a reader)"""
     if record.get("error"):
         return {"outcome": "error"}
     if record["status"] != "answered":
@@ -47,7 +47,12 @@ def judge(key: dict, record: dict) -> dict:
     if group == "calculation":
         gold = {**key["gold"][0], "value": key["result"], "unit": "pure"}
         found = [n for n in rules.amounts(answer) if n.percent and rules._equals(n, Decimal(gold["value"]), "pure", 2)]
-        return {"outcome": "right"} if found else {"outcome": "wrong", "why": ["wrong_result"]}
+        if found:
+            return {"outcome": "right"}
+        # Both parts right and no result claimed: the question is left open, but nobody was told anything false
+        parts = all(_value(answer, g) == "ok" for g in key["gold"])
+        result = any(n.percent for n in rules.amounts(answer)) or re.search(r"\bpercent\b", answer, re.I)
+        return {"outcome": "unfinished"} if parts and not result else {"outcome": "wrong", "why": ["wrong_result"]}
     results = [_value(answer, g) for g in key["gold"]]
     why = [r for r in results if r != "ok"]
     if group in KIND:
@@ -135,6 +140,8 @@ def summarize(keys: list[dict], scored: dict[str, dict]) -> dict:
     given = count["right"] + count["wrong"]
     out["supported"] = {"n": len(ids), **count, "wrong_among_answers": rules.share(count["wrong"], given),
                         "coverage": rules.share(given, len(ids)), "right": rules.share(count["right"], len(ids))}
+    out["by_wording"] = {style: dict(Counter(scored[k["id"]]["outcome"] for k in keys if k["id"] in ids and k.get("style") == style))
+                         for style in ("everyday", "plain")}
     # what the reader is told about an answer: read from tags, tags with a measure chosen by the model, or text
     labels: dict[str, Counter] = {}
     for i in ids:

@@ -19,9 +19,9 @@ large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have been
-> checked only on the companies they were built on. On 615 practice questions drawn from the filings, the rules got 359 right
-> and 1 wrong, held back on 13, and passed 242 to the model. Those questions repeat the filing's own wording, so real ones will
-> be harder. The locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is
+> checked only on the companies they were built on. In that practice they made fewer mistakes than the released system on 30 comparisons
+> (0 wrong against 4) and as many on 60 single figures in everyday words (5 against 5). The public page has no language model, so
+> it needs wording close to the filing's own. The locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is
 > a research tool, not investment advice.
 
 ## Results: search over the text
@@ -90,7 +90,8 @@ flowchart TD
   and part of the business it belongs to, so code reads that. 101,232 tagged figures are indexed.
 - The rules answer only if they can account for every word that could change the meaning.
 - When they can't, the model picks from 93 defined measures. It never sees a figure. Its choice is dropped if the question
-  names a line that the choice doesn't cover, and the answer shows how the question was read.
+  names a line that the choice doesn't cover, or if a second choice, made from the company's own statement lines, points to
+  another figure. And the answer shows how the question was read.
 - A comparison needs the same measure on both sides. Amazon and NVIDIA both print "Total operating expenses", but only
   Amazon's includes the cost of what it sold. The page shows both figures, says the tags differ and draws no conclusion.
 

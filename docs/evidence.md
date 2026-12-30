@@ -21,8 +21,13 @@ cases, not how it will do on new ones.
 |---|---|---|
 | Wrong answers by cause, released version | 24 of 31 gave a true figure for a neighbouring measure | [baseline-facts](baseline-facts.md); causes assigned by a language model |
 | Past test questions about figures, answered by rule | 273 right, 0 wrong, 2 asked back, 102 passed on, of 377 | `python -m eval.heldout.development` (8 s) |
-| Practice questions drawn from the filings, answers read from the printed tables, answered by rule | 359 right, 1 wrong, 6 refused, 7 asked back, 242 passed on, of 615 draws (586 different questions) | `python -m eval.heldout.rehearse --seed 30 31 32` (45 s) |
-| A simple tag lookup by word overlap, on the 373 of those that the rules settled | 284 right, 89 wrong | the same command |
+| Practice questions drawn from the filings, answers read from the printed tables, answered by rule | 372 right, 1 wrong, 10 refused, 7 asked back, 225 passed on, of 615 draws (595 different questions) | `python -m eval.heldout.rehearse --seed 33 34 35` (45 s) |
+| A simple tag lookup by word overlap, on the 390 of those that the rules settled | 288 right, 102 wrong | the same command |
+| 60 single figures in everyday words: released system, simple lookup, new system | Right 48, 18, 51. Wrong 5, 42, 5 | [answers](../eval/results/practice-v4), `python -m eval.heldout.score` |
+| 30 comparisons in the filing's words, the same three | Right 20, 25, 28. Wrong 4, 5, 0 | the same |
+| 10 percentages of a total, the same three | Right 0, 0, 8. Wrong 0, 10, 0. The released system gave both parts and no percentage | the same |
+| Everyday questions that the rules settle without a model | 1 of 60, and it was scored wrong | the same |
+| Wrong choices by the model, one reading against two that must agree | 7 to 2 of 60, with 2 right ones lost. The check was designed on these questions | Not kept as a command |
 | The first draw from the filings, before the fixes (seeds 21 to 23). Not repeatable: the code of that moment was not committed | 322 right, 19 marked wrong, 10 refused, 3 asked back, 261 passed on, of 615. 7 of the 19 were misreadings and 12 were faults in the key | [test-protocol-v4](test-protocol-v4.md#rehearsal) |
 | Practice questions passed to the model, single figures only, from an earlier draw | 17 right, 9 refused, 2 marked wrong because of faults in the key, of 28 | Not repeatable: the sampler has changed since |
 

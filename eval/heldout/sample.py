@@ -190,6 +190,10 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
     def add(group: str, golds: list[dict], **more) -> None:
         drawn.append({"id": f"h1-{group}-{sum(d['group'] == group for d in drawn) + 1:03d}", "group": group, "gold": golds, **more})
 
+    def in_turn(group: str) -> str:
+        """Half of every group is asked in everyday words, half close to the printed label."""
+        return "everyday" if sum(d["group"] == group for d in drawn) % 2 else "plain"
+
     def spread(group: str, pick, where) -> None:
         """The same number of rows from each filing in turn, so no large filing dominates."""
         want, order, taken = sizes[group], filings[:], set()
@@ -205,7 +209,7 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
                     row = rng.choice(rows)
                     taken.add((f["ticker"], clean(row.label).lower()))
                     add(group, [gold(row, f, year, fallback[f["filing_id"]])],
-                        style="everyday" if sum(d["group"] == group for d in drawn) % 2 else "plain")
+                        style=in_turn(group))
 
     spread("statement", lambda r: bool(r.statement), lambda r: "statement")
     on_statement = {(r.filing_id, dict(r.cells).get(by_id[r.filing_id]["fiscal_year"], "").strip("$() ")) for rows in table.values() for r in rows if r.statement}
@@ -222,7 +226,7 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
         for line, a, b in options:
             if sum(map(len, used.values())) < sizes["companies"] and len(used[line]) < limit and (a, b) not in used[line]:
                 used[line].append((a, b))
-                add("companies", [lines[line][a], lines[line][b]])
+                add("companies", [lines[line][a], lines[line][b]], style=in_turn("companies"))
     # two years of one company, then a line against total assets: the companies take turns, and no line is used twice
     tickers = sorted({f["ticker"] for f in filings})
     rng.shuffle(tickers)
@@ -238,10 +242,11 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
             line, *at = rng.choice(left)
             taken.add((t, line))
             if group == "years":
-                add(group, [lines[line][k] for k in at])
+                add(group, [lines[line][k] for k in at], style=in_turn(group))
             else:
                 x, y = lines[line][at[0]], total[at[0]]
-                add(group, [x, y], line=f"{clean(x['label'])} as a percentage of total assets", result=str(Decimal(x["value"]) / Decimal(y["value"])))
+                add(group, [x, y], line=f"{clean(x['label'])} as a percentage of total assets", result=str(Decimal(x["value"]) / Decimal(y["value"])),
+                    style=in_turn(group))
     names = {f["ticker"]: short_name(f["ticker"], f["company"]) for f in filings}
     for d in (*others.ambiguous(filings, table, usable, lambda r, f, year: gold(r, f, year, fallback[f["filing_id"]]), rng, sizes["ambiguous"]),
               *others.unanswerable(filings, names, table, rng, sizes["unanswerable"]),

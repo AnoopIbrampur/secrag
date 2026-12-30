@@ -42,9 +42,11 @@ provider can serve a question, and otherwise lists the reasons. Route traffic on
 1. Set `SEC_USER_AGENT` to a name and contact address. The SEC asks for this and refuses anonymous clients.
 2. `python -m secrag.corpus update` downloads new annual reports at no more than 5 requests a second and updates
    `corpus/manifest.json` with each file's hash and download date.
-3. Rebuild both stores, then run `pytest -q`.
-4. `python -m secrag.site` rewrites the public files. A test fails if they do not match the code.
-5. Restart. The coverage panel shows the newest filing date and the download date.
+3. If a company is new, add the names people use for it to `corpus/aliases.json`, as for the ones there. Without a name the
+   system answers that no filing is held for that company.
+4. Rebuild both stores, then run `pytest -q`.
+5. `python -m secrag.site` rewrites the public files. A test fails if they do not match the code.
+6. Restart. The coverage panel shows the newest filing date and the download date.
 
 If the SEC answers 403, stop. Do not retry in a loop or change the name to get around it.
 

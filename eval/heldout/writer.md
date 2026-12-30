@@ -11,12 +11,14 @@ Rules for every question:
 - Ask for exactly the row in the brief and nothing broader or narrower.
 
 By `group`:
-- `statement`, `note`, `part`: ask for that figure. With `style` "everyday", do not copy the label. Say it the way a person would. With
-  `style` "plain" or none, stay close to the label.
+- `statement`, `note`, `part`: ask for that figure.
 - `companies`: ask which of the two companies had the higher figure that year.
 - `years`: ask how the figure changed between the two years.
 - `calculation`: ask for the percentage named in `line`.
 - `ambiguous`: ask for the figure using only the words in `words`, the company and the year. Do not say which of the two rows is meant.
 - `text`: ask something that the paragraph in `passage` answers in its words, not about a figure.
+
+In every group, `style` "everyday" means: do not copy the label, say it the way a person would. With `style` "plain" or none, stay
+close to the label.
 
 Vary how the questions are phrased. Write `questions.jsonl` in this folder with one line per brief: {"id": "...", "question": "..."}

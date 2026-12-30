@@ -79,7 +79,7 @@ reviewed the set.
 
 | Group | n | Expected |
 |---|---|---|
-| Line item on a primary statement, half in everyday wording | 60 | the figure |
+| Line item on a primary statement | 60 | the figure |
 | Line in a note | 30 | the figure |
 | Two companies, same line | 40 | both figures and the right order |
 | Two years, same line | 40 | both figures and the right direction |
@@ -89,7 +89,8 @@ reviewed the set.
 | Not answerable: line not reported, year or company not covered, a quarter, a forecast | 25 | refusal |
 | Text | 25 | supported statement |
 
-The first five groups (185) are the **supported numeric questions**.
+The first five groups (185) are the **supported numeric questions**. In each of them, and in the segment group, half are asked in
+everyday words and half close to the printed label. Results are also given for each half.
 
 **Scoring.** The published v3 rules of `eval/bench/score_answers.py`, applied to the text each system returns, so
 no system is scored on its own structure. A correct rounding counts. An answer is
@@ -97,10 +98,11 @@ no system is scored on its own structure. A correct rounding counts. An answer i
 repeated. If the model server itself is down, the run is resumed and the gap is noted. "Which did you mean?" is not
 an answer, even when the right figure is among those shown; those cases are counted separately.
 
-Five scoring rules were added after the practice runs below, before any held-out filing was opened. They apply to every system:
+Six scoring rules were added after the practice runs below, before any held-out filing was opened. They apply to every system:
 - For two years or two companies, the size of the gap with the right direction is a right answer ("fell by $54 million").
 - "Compared to" and "versus" are read like "than", and a full stop in "Inc." does not end a sentence.
 - For a question with two readings, giving both figures is as good as asking which was meant.
+- An answer with both parts of a percentage right and no percentage is *unfinished*. It counts as not answered, and not as wrong.
 - "Consumed" or "spent" states an outflow as well as "used" does, and "lost" a loss.
 - The direction check knows the names of the held-out companies. Without them it let a reversed comparison pass.
 
@@ -151,6 +153,7 @@ label. These are development data and not a test. Each line is three draws, 615 
 |---|---|---|---|---|---|
 | First draw from the filings, seeds 21 to 23, before any fix | 322 | 19 | 10 | 3 | 261 |
 | After the fixes, new draws, seeds 30 to 32 | 359 | 1 | 6 | 7 | 242 |
+| After one more rule (a line's share of a total), new draws, seeds 33 to 35 | 372 | 1 | 10 | 7 | 225 |
 
 Of the first 19, 7 were misreadings and 12 were faults in the key or the scorer, mostly brackets that are only layout (read by a
 language model, not checked by a person). The
@@ -161,19 +164,39 @@ turned up two more misreadings. The draws share companies and many lines, so the
 reader, the three systems, the scorer, the blind reading of text answers and the review packet. The reader dropped 6 questions.
 It is a check of the procedure. With 19 supported questions it cannot rank the systems, and the code was changed afterwards.
 
-| 19 supported numeric questions | Right | Wrong | Refused |
-|---|---|---|---|
-| A, passages | 12 | 3 | 4 |
-| B, simple tag lookup | 12 | 7 | 0 |
-| C, verified facts, as it was then | 14 | 3 | 2 |
+| 19 supported numeric questions | Right | Wrong | Unfinished | Refused |
+|---|---|---|---|---|
+| A, passages | 12 | 0 | 3 | 4 |
+| B, simple tag lookup | 12 | 7 | 0 | 0 |
+| C, verified facts, as it was then | 14 | 1 | 2 | 2 |
+| C after the fixes, on the same questions | 15 | 0 | 0 | 4 |
 
 It found faults that would have spoiled the real run:
 - Neither A nor C knew the names of the held-out companies, so both would have refused most questions.
-- The first scoring marked four correct answers of A as wrong, which made C look better than it was.
+- The first scoring marked four correct answers of A as wrong, and three more that only lacked the percentage. That made C look better
+  than it was.
 - Paragraph questions did not say which company they were about.
 - On everyday wording the rules settle very little, so most questions depend on the model's choice of line. C now answers from such a choice
   only if a second one, made from the company's own statement lines, agrees with it. Calculated measures such as a margin are not
   checked this way. Both choices come from the same model, so they can share a mistake.
+
+**Two larger practice comparisons** ([answers](../eval/results/practice-v4)). The first led to the check that two readings must agree.
+The second was drawn after it.
+
+| | System | Right | Wrong | Unfinished | Refused or asked back |
+|---|---|---|---|---|---|
+| 60 single figures in everyday words | A, passages | 48 | 5 | 0 | 7 |
+| | B, simple tag lookup | 18 | 42 | 0 | 0 |
+| | C, verified facts | 51 | 5 | 0 | 4 |
+| 30 comparisons of two companies or two years, in the filing's words | A, passages | 20 | 4 | 0 | 6 |
+| | B, simple tag lookup | 25 | 5 | 0 | 0 |
+| | C, verified facts | 28 | 0 | 0 | 2 |
+| 10 percentages of a total, in the filing's words | A, passages | 0 | 0 | 10 | 0 |
+| | B, simple tag lookup | 0 | 10 | 0 | 0 |
+| | C, verified facts | 8 | 0 | 0 | 2 |
+
+On single figures C is not less often wrong than A. If the locked test is to show fewer wrong answers, it will be in the comparisons.
+Everyday wording of comparisons has not been practised.
 
 ## Limits known in advance
 - The author of the resolver also wrote this protocol and the sampling script.
