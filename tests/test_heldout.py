@@ -162,7 +162,7 @@ def test_two_readings_need_two_lines_that_share_a_name():
         printed_row("Income before income taxes", "12,952", "income")]}
     found = others.ambiguous([FILING], table, sample.usable, lambda r, f, year: sample.gold(r, f, year, 6), random.Random(0), 10)
     assert [d["words"] for d in found] == ["operating lease liabilities"]
-    assert {g["value"] for g in found[0]["gold"]} == {"1050000000", "7082000000"}
+    assert {int(Decimal(g["value"])) for g in found[0]["gold"]} == {1_050_000_000, 7_082_000_000}
 
 
 def test_unanswerable_questions_ask_for_what_the_filings_do_not_hold():

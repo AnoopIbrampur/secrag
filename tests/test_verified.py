@@ -102,15 +102,6 @@ def test_nvidia_cash_is_the_balance_not_a_securities_table():
     assert out.verification == "verified" and values(out) == {("NVDA", 2023): 3389000000}
 
 
-def test_walmart_suppliers_means_accounts_payable():
-    def chooser(system, user, schema):
-        assert "3,389" not in system + user and "53,742" not in system + user  # it never sees figures
-        return json.dumps({"metrics": ["payables"], "covers": "whole company"})
-
-    out = asked("How much did Walmart still have to pay its suppliers at the end of fiscal 2023?", chooser=chooser)
-    assert values(out) == {("WMT", 2023): 53742000000}
-
-
 def test_verizon_comparison_uses_company_totals_not_a_segment():
     out = asked("Which had higher operating income in fiscal 2023, Coca-Cola or Verizon?")
     assert values(out) == {("KO", 2023): 11311000000, ("VZ", 2023): 22877000000}
@@ -547,3 +538,43 @@ def test_a_loss_printed_without_a_bracket_is_not_ranked_against_a_gain():
     out = asked("Which had higher foreign currency adjustments in fiscal 2023, Coca-Cola or Verizon?", store)
     assert "No comparison is given" in out.text and "higher" not in out.text and not out.calculations
     assert "$191 million" in out.text and "$50 million" in out.text
+
+
+def two_readings(metric, *labels):
+    """A model that picks `metric` from our list and then the lines with these labels from the company's statements."""
+    def chooser(system, user, schema):
+        assert "9.0" not in user and "4,200" not in system + user  # it never sees figures
+        if schema is resolve.Choice:
+            return json.dumps({"metrics": [metric], "covers": "whole company"})
+        numbered = dict(reversed(line.split(". ", 1)) for line in system.splitlines() if line[:1].isdigit())
+        return json.dumps({"lines": [int(numbered[label]) for label in labels]})
+    return chooser
+
+
+OWING = [("AccountsPayableCurrent", "4200000", "Accounts payable", False), ("AccruedLiabilitiesCurrent", "3100000", "Accrued liabilities", False)]
+
+
+def test_a_model_choice_counts_when_two_readings_agree():
+    out = asked("How much did Coca-Cola still have to pay its suppliers at the end of fiscal 2023?", printed_store(OWING), two_readings("payables", "Accounts payable"))
+    assert out.verification == "verified" and values(out) == {("KO", 2023): 4200000}
+
+
+@pytest.mark.parametrize("labels", [(), ("Accrued liabilities",)])
+def test_a_model_choice_is_dropped_when_the_readings_disagree(labels):
+    out = asked("How much did Coca-Cola still have to pay its suppliers at the end of fiscal 2023?", printed_store(OWING), two_readings("payables", *labels))
+    assert isinstance(out, resolve.Unresolved)
+
+
+def test_two_fitting_lines_are_shown_and_not_chosen_between():
+    out = asked("How much did Coca-Cola owe for the near term at the end of fiscal 2023?", printed_store(OWING), two_readings("payables", "Accounts payable", "Accrued liabilities"))
+    assert out.verification == "ambiguous" and {f.value for f in out.facts} == {"4200000", "3100000"}
+
+
+@pytest.mark.parametrize("question, asks", [
+    ("What percentage of Home Depot's total assets was made up of lease assets in fiscal 2024?", True),
+    ("Expressed as a percentage of total assets, how big were Amazon's other liabilities?", True),
+    ("What was Apple's share price range?", False), ("How much of Walmart's profit was earned abroad?", False),
+])
+def test_two_inputs_are_not_a_percentage(question, asks):
+    assert bool(answering._ASKS_PERCENT.search(question)) is asks
+    assert not answering._GIVES_PERCENT.search("Lease assets were $8,592 million out of total assets of $96,119 million in fiscal 2024.")

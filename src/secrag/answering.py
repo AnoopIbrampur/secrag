@@ -223,6 +223,10 @@ def _from_facts(plan: resolve.Plan, outcome: compute.Outcome, retriever, facts: 
             "missing": outcome.missing, "sources": sources}
 
 
+_ASKS_PERCENT = re.compile(r"\bwhat (?:percent(?:age)?|share|proportion|fraction)\b|\b(?:in|as an?) (?:percent(?:age)?|share|proportion)\b", re.I)
+_GIVES_PERCENT = re.compile(r"\d\s?%|\bpercent\b", re.I)
+
+
 def _states_a_figure(text: str) -> bool:
     """Whether a claim only reports a figure, and so is safe to show next to a refusal."""
     return bool(re.search(r"\d", _PERIOD.sub("", text))) and not _CONCLUDES.search(text)
@@ -364,6 +368,8 @@ def answer(question: str, retriever, *, k: int | None = None,
             claim.verification = "text_supported"
         if not problem and (mismatch := bind.check(question, scope, bound, names)):
             problem = ("different_measures", mismatch)
+        if not problem and _ASKS_PERCENT.search(question) and not any(_GIVES_PERCENT.search(c.text) for c in report.accepted):
+            problem = ("not_worked_out", "The passages give the figures but not the percentage asked for.")
     if problem:
         unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, detail=problem[1],
                                          reason="does_not_answer" if _states_a_figure(c.text) else "incomplete_basis")
