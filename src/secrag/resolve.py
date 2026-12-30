@@ -96,7 +96,8 @@ _SPELLING = ((r"\bR\s?&\s?D\b", "r d"), (r"\bSG\s?&\s?A\b", "sg a"), (r"\bPP\s?&
              (r"\bD\s?&\s?A\b", "d a"), (r"\bG\s?&\s?A\b", "g a"), (r"\bU\.\s?S\.?(?=\W|$)", "us"),
              (r"\bUnited States\b", "us"), (r"\bstock-?holder|\bshare-?owner", "shareholder"),
              (r"\bminority interests?\b", "noncontrolling interest"), (r"\bnon-controlling\b", "noncontrolling"),
-             (r"\bright-of-use\b", "right of use"), (r"\btaxes\b", "tax"), (r"\ball other\b", "allother"))
+             (r"\bright-of-use\b", "right of use"), (r"\btaxes\b", "tax"), (r"\ball other\b", "allother"),
+             (r"\b(held|available)[- ]for[- ]sale\b", r"\1forsale"))  # assets on sale are not sales
 
 
 def words(text: str, joining: bool = False) -> tuple[str, ...]:
@@ -228,7 +229,7 @@ def statement_lines(store: FactStore, filing_id: str) -> list[tuple[tuple[str, .
     known = store.__dict__.setdefault("_statement_lines", {})
     if filing_id not in known:
         lines = {(f.concept, f.label): f for f in store.by_filing.get(filing_id, ())
-                 if f.label and not f.dimensions and any(store.on_face(f, s) for s in STATEMENTS)}
+                 if f.label and not f.dimensions and not f.remark and any(store.on_face(f, s, remarks=False) for s in STATEMENTS)}
         known[filing_id] = [(words(_bare(label), joining=True), concept, label) for concept, label in lines]
     return known[filing_id]
 
@@ -255,6 +256,8 @@ def own_lines(store: FactStore, filing_ids: list[str]) -> dict[tuple[str, ...], 
         for (fid, concept, when), records in store._whole.items():
             if fid == filing_id and when == end:
                 for f in records:
+                    if f.remark:
+                        continue
                     label = words(re.sub(r"\([^)]*\)|\d+$", " ", f.label))
                     if len(label) > 1 or concept == "us-gaap:Goodwill":
                         out.setdefault(label, set()).add(concept)

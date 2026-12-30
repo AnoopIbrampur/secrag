@@ -653,3 +653,26 @@ def test_one_amount_never_answers_a_question_about_a_share():
 def test_consolidated_profit_includes_minority_owners(words):
     plan = resolve.plan(f"What was Coca-Cola's {words} in fiscal 2023?", scope_mod.resolve("Coca-Cola fiscal 2023", {"filings": FILINGS}), STORE)
     assert [m.key for m in plan.metrics] == ["net_income_total"]
+
+
+# --- found by the locked test on unseen companies, fixed afterwards ---
+
+def test_a_remark_in_a_rows_name_is_not_the_rows_figure():
+    name = "Deposits (includes $44 at fair value)"
+    records = statements("KO-FY2023", [("Deposits", "433000000", name, False), ("DepositsFairValueDisclosure", "44000000", name, False)], 10)
+    records.append(fact("KO-FY2023", "DepositsFairValueDisclosure", "44000000", "2023-12-31", label="Deposits", table=30))  # a note
+    store = factstore.FactStore(records, FILINGS)
+    assert [r.concept.split(":")[1] for r in records if r.remark] == ["DepositsFairValueDisclosure"]
+    assert {concept for _, concept, label in resolve.statement_lines(store, "KO-FY2023") if "eposits" in label} == {"us-gaap:Deposits"}
+    out = asked("What were Coca-Cola's total deposits on its balance sheet in fiscal 2023?", store)
+    assert isinstance(out, resolve.Unresolved) or "$433 million" in out.text
+
+
+def test_a_longer_number_in_the_name_is_not_a_remark():
+    assert not fact("KO-FY2023", "Deposits", "44000000", "2023-12-31", label="Deposits (includes $1,440 and $44.5 at fair value)").remark
+
+
+@pytest.mark.parametrize("words", ["show as held for sale", "have in available-for-sale assets"])
+def test_assets_on_sale_are_not_sales(words):
+    store = printed_store([("RevenueFromContractWithCustomerExcludingAssessedTax", "80000000", "Net sales", True)])
+    assert isinstance(asked(f"How much did Coca-Cola {words} in fiscal 2023?", store), resolve.Unresolved)

@@ -13,6 +13,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -65,6 +66,13 @@ class Fact:
     @property
     def consolidated(self) -> bool:
         return not self.dimensions
+
+    @cached_property
+    def remark(self) -> bool:
+        """The figure stands inside the row's name, such as the 5 in "Deposits (includes $5 at fair value)". The name
+        belongs to the row's own figures, not to this one."""
+        figure = self.displayed.strip("()$ ")
+        return figure in self.label and bool(figure) and re.search(rf"(?<![\d.,]){re.escape(figure)}(?!\d|[.,]\d)", self.label) is not None
 
     @property
     def span(self) -> str:
@@ -155,11 +163,12 @@ class FactStore:
                         out[filing_id, name] = table
         return out
 
-    def on_face(self, fact: Fact, statement: str) -> bool:
-        """The same figure is printed on the face of that primary statement."""
+    def on_face(self, fact: Fact, statement: str, remarks: bool = True) -> bool:
+        """The same figure is printed on the face of that primary statement. `remarks`: also when it only stands
+        inside a row's name there."""
         table = self._faces.get((fact.filing_id, statement))
         return table is not None and any(
-            f.table == table and f.agrees(fact) for f in self._whole.get((fact.filing_id, fact.concept, fact.end), ()))
+            f.table == table and (remarks or not f.remark) and f.agrees(fact) for f in self._whole.get((fact.filing_id, fact.concept, fact.end), ()))
 
     def period_end(self, filing_id: str, year: int) -> str | None:
         return self._years.get(filing_id, {}).get(year)
