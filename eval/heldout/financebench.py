@@ -129,12 +129,15 @@ def funnel(root: Path) -> tuple[list[dict], dict]:
 
 # --- scoring ---
 
-def published(question: str, answer: str) -> dict | None:
-    """The published answer as a figure: value, the size of its last printed digit, and kind (money, share or number)."""
+def published(question: str, answer: str, padded: bool = False) -> dict | None:
+    """The published answer as a figure: value, the size of its last printed digit, and kind (money, share or number).
+    `padded` treats zeros at the end as padding: "$1616.00" for a filing that prints 1,615.9."""
     found = _FIGURE.match(answer.strip())
     if not found or len(answer.split()) > 6:
         return None
     text, after = found.group("n"), (found.group("after") or "").lower()
+    if padded and "." in text:
+        text = text.rstrip("0").rstrip(".")
     value, step = Decimal(text.replace(",", "")), Decimal(1).scaleb(-len(text.partition(".")[2]))
     if found.group("minus") or found.group("open") or answer.strip().startswith("-"):
         value = -value
@@ -168,13 +171,13 @@ def states(answer: str, gold: dict) -> bool:
     return False
 
 
-def outcome(q: dict, record: dict) -> str:
+def outcome(q: dict, record: dict, padded: bool = False) -> str:
     """right | wrong | refused | asked | error | pending (needs the reader)"""
     if record.get("error"):
         return "error"
     if record["status"] != "answered":
         return "asked" if record["status"] == "needs_clarification" else "refused"
-    if q["question_type"] == "metrics-generated" and (gold := published(q["question"], q["answer"])):
+    if q["question_type"] == "metrics-generated" and (gold := published(q["question"], q["answer"], padded)):
         return "right" if states(record["answer"], gold) else "wrong"
     return "pending"
 
@@ -192,10 +195,10 @@ def prepare(root: Path, answers: dict[str, dict]) -> int:
     return len(pool)
 
 
-def results(root: Path, answers: dict[str, dict]) -> tuple[dict, dict[str, dict]]:
+def results(root: Path, answers: dict[str, dict], padded: bool = False) -> tuple[dict, dict[str, dict]]:
     kept, counts = funnel(root)
     read = score.text_verdicts(root) if (root / "sealed.json").exists() else {}
-    rows = {name: {q["financebench_id"]: read.get((q["financebench_id"], name)) or outcome(q, a[q["financebench_id"]]) for q in kept} for name, a in answers.items()}
+    rows = {name: {q["financebench_id"]: read.get((q["financebench_id"], name)) or outcome(q, a[q["financebench_id"]], padded) for q in kept} for name, a in answers.items()}
     kinds = {q["financebench_id"]: q["question_type"] for q in kept}
     known = json.loads(COMPANIES.read_text(encoding="utf-8"))
     ours = {f["ticker"] for f in corpus.load_manifest(config.ROOT)["filings"]}
@@ -240,6 +243,9 @@ def main(argv: list[str] | None = None) -> None:
             print(prepare(root, answers), "answers to read")
             return
         out, rows = results(root, answers)
+        # Added after the run, when the frozen rule had marked the filing's own figure wrong. Shown beside the score, not in its place
+        again, _ = results(root, answers, padded=True)
+        out["after_the_run"] = {"why": "zeros at the end of a published figure count as padding", "systems": again["systems"], "compared": again["compared"]}
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "results.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
         text = {q["financebench_id"]: q for q in questions(root)}

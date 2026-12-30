@@ -48,3 +48,11 @@ def test_outcomes_do_not_need_a_reader_when_the_answer_is_a_figure():
     assert fb.outcome(q, {"status": "answered", "answer": "Capital expenditures were $70 million."}) == "wrong"
     assert fb.outcome(q, {"status": "abstained", "answer": "Not found."}) == "refused"
     assert fb.outcome({**q, "question_type": "novel-generated"}, {"status": "answered", "answer": "Yes."}) == "pending"
+
+
+@pytest.mark.parametrize("printed, answer", [("$1616.00", "It was $1,615.9 million."), ("$382.00", "It was $381.603 million.")])
+def test_padding_zeros_count_only_in_the_frozen_rule(printed, answer):
+    question = "What is it (in USD millions)?"
+    assert not fb.states(answer, fb.published(question, printed))
+    assert fb.states(answer, fb.published(question, printed, padded=True))
+    assert not fb.states("It was $1,612 million.", fb.published(question, "$1616.00", padded=True))

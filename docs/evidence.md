@@ -16,6 +16,7 @@ Every claim made about this project, where it comes from and how to repeat it. C
 | Wrong by origin of the figure, new system | From tags 2 of 99, from text 9 of 58 | [results-v4](results-v4.md) | the same |
 | Right answers from tags that point to the exact cell | 95 of 97 | [results-v4](results-v4.md) | the same |
 | Median time on a laptop, no paid service | 22.7 s to 14.3 s, on 183 questions. Rough: one ran on battery | [results-v4](results-v4.md) | the same |
+| FinanceBench, 90 usable of 150 public questions: released, simple lookup, new | Right 24, 6, 25. Wrong 11, 63, 11 | [results-financebench](results-financebench.md) | `python -m eval.heldout.financebench score` with the sample downloaded |
 | Questions handled correctly, second locked test | 50% to 79%, n = 136, interval of the gain 21 to 37 points | [results-v2](results-v2.md) | `python -m eval.bench.score_answers` on the saved answers in `eval/results` |
 | The same after a second reading of the scorer's verdicts | 52% to 77% | [results-v2](results-v2.md) | The corrections are listed there |
 | First locked test | 35% to 67%, n = 144. Other questions, so not comparable with the line above | [results](results.md) | as above |
@@ -54,7 +55,7 @@ cases, not how it will do on new ones.
 |---|---|
 | Under 5% wrong | The locked test gave 7.0%, with an interval of 4.0 to 12.1 |
 | That a *verified* label means correct | It was wrong 4 times in 53 in the locked test |
-| Any score on FinanceBench | The run has not finished |
+| Better than the released version on FinanceBench | 25 right against 24 of 90 questions. A difference that small says nothing |
 | Agreement with a person | A human review. No person has checked the questions, the labels or the grading |
 | Real use | The project has no users or customers to report |
 

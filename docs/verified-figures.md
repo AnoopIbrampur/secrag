@@ -75,6 +75,9 @@ figure, linked to its cell, answering a different question. That fault has been 
 **One thing got worse.** When asked about one segment or region it often finds the right figure, sees that it covers only part of the company, and
 refuses. It did that to 6 of 20 questions the released system got right.
 
+**On FinanceBench it made no difference.** Of 90 usable questions written by other people, the new system got 25 right and 11 wrong, the released one 24 and
+11. They often ask for ratios, trends and judgements, which this design doesn't cover ([results](results-financebench.md)).
+
 [Full results](results-v4.md), with every group, two faults in the answer key and one interrupted question.
 
 ## Practice misled me in both directions

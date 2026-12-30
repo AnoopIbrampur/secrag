@@ -19,7 +19,7 @@ large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** On 11 companies the system had never seen, 7% of its answers about reported figures were wrong, down from 13%
-> for the released version. The goal of under 5% was missed. No person has reviewed the questions or the grading. This is a research tool,
+> for the released version. The goal of under 5% was missed. On FinanceBench, whose questions are broader, it was no better. No person has reviewed the questions or the grading. This is a research tool,
 > not investment advice.
 
 ## Results: verified figures
@@ -42,6 +42,10 @@ success were frozen before any system ran, and each system answered once.
 - "Verified" was still wrong 4 times in 53. Two of the four causes have been fixed since; the scores are from before that.
 
 Everything else, including two faults in the answer key: [docs/results-v4.md](docs/results-v4.md).
+
+**On FinanceBench there was no difference.** Of the 90 public questions that could be used, the new system got 25 right and 11 wrong, the released one 24
+and 11. Many of those questions ask for ratios and judgements that neither system handles, so about half went unanswered
+([results](docs/results-financebench.md)).
 
 ## Results: search over the text
 
