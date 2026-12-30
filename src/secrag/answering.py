@@ -227,6 +227,13 @@ _ASKS_PERCENT = re.compile(r"\bwhat (?:percent(?:age)?|share|proportion|fraction
 _GIVES_PERCENT = re.compile(r"\d\s?%|\bpercent\b", re.I)
 
 
+def _share_claim(part, total, claims: list[grounding.Claim]) -> grounding.Claim:
+    """The division that the passages leave to the reader, done in code on the two tagged figures."""
+    a, b = (compute.show(f.value, f.unit, f.scale, f.displayed) for f in (part, total))
+    return grounding.Claim(text=f"{a} is {compute._percent(part.value / total.value * 100)} of {b}.", verification="text_supported",
+                           citations=sorted({n for c in claims for n in c.citations}))
+
+
 def _states_a_figure(text: str) -> bool:
     """Whether a claim only reports a figure, and so is safe to show next to a refusal."""
     return bool(re.search(r"\d", _PERIOD.sub("", text))) and not _CONCLUDES.search(text)
@@ -368,8 +375,12 @@ def answer(question: str, retriever, *, k: int | None = None,
             claim.verification = "text_supported"
         if not problem and (mismatch := bind.check(question, scope, bound, names)):
             problem = ("different_measures", mismatch)
-        if not problem and _ASKS_PERCENT.search(question) and not any(_GIVES_PERCENT.search(c.text) for c in report.accepted):
-            problem = ("not_worked_out", "The passages give the figures but not the percentage asked for.")
+        if not problem and (_ASKS_PERCENT.search(question) or resolve._A_SHARE.search(question)) \
+                and not any(_GIVES_PERCENT.search(c.text) for c in report.accepted):
+            if pair := bind.share(question, scope, bound):
+                report.accepted.append(_share_claim(*pair, report.accepted))
+            else:
+                problem = ("not_worked_out", "The passages give the figures but not the percentage asked for.")
     if problem:
         unfit = [grounding.RejectedClaim(text=c.text, citations=c.citations, detail=problem[1],
                                          reason="does_not_answer" if _states_a_figure(c.text) else "incomplete_basis")

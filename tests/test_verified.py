@@ -599,3 +599,51 @@ def test_share_of_total_assets_for_a_line_the_company_prints(question):
 ])
 def test_share_of_total_assets_needs_the_whole_name(question):
     assert isinstance(asked(question, printed_store(LEASES)), resolve.Unresolved)
+
+
+@pytest.mark.parametrize("question", [
+    "At the end of fiscal 2023, did Coca-Cola or Verizon still have the bigger pile of unpaid supplier bills?",
+    "Whose stack of supplier bills waiting to be paid was larger in fiscal 2023, Verizon or Coca-Cola?",
+])
+def test_a_comparison_without_how_much_still_reaches_the_careful_path(question):
+    out = asked(question, printed_store(OWING, OWING), two_readings("payables", "Accounts payable"))
+    assert {f.concept for f in out.facts} == {"us-gaap:AccountsPayableCurrent"} and len(out.facts) == 2
+
+
+@pytest.mark.parametrize("question", [
+    "How do Coca-Cola and Verizon each describe their biggest competitors in fiscal 2023?", "Why did Verizon fall behind Coca-Cola in fiscal 2023?"])
+def test_a_comparison_of_text_does_not(question):
+    def never(*_):
+        raise AssertionError("the model must not be asked for a measure")
+    assert isinstance(asked(question, chooser=never), resolve.Unresolved)
+
+
+def test_everyday_comparisons_are_checked_for_one_measure_on_both_sides():
+    question = "Did Coca-Cola or Verizon come out ahead in fiscal 2023?"
+    scope = scope_mod.resolve(question, {"filings": FILINGS})
+    names = {"KO": "Coca-Cola", "VZ": "Verizon"}
+    segment = bind.bind(STORE, [figure("KO", "11311", "KO-FY2023"), figure("VZ", "2066", "VZ-FY2023")])
+    assert bind.check(question, scope, segment, names)
+    assert "Verizon" in bind.check(question, scope, bind.bind(STORE, [figure("KO", "11311", "KO-FY2023")]), names)
+
+
+def _money(value, filing="KO-FY2023"):
+    return fit.Figure(0, "money", 2023, {"KO"}, set(), set(), False, Decimal(value), 0, Decimal(10**6), {filing})
+
+
+def test_code_divides_two_tagged_figures_when_a_share_was_asked():
+    store, question = printed_store(LEASES), "What slice, in percent, of everything Coca-Cola owned were its leased assets in fiscal 2023?"
+    scope = scope_mod.resolve(question, {"filings": FILINGS})
+    pair = bind.share(question, scope, bind.bind(store, [_money("9"), _money("90")]))
+    assert [f.value for f in pair] == [Decimal("9000000"), Decimal("90000000")]
+    claim = answering._share_claim(*pair, [answering.grounding.Claim(text="x", citations=[2, 1])])
+    assert claim.text == "$9 million is 10.0% of $90 million." and claim.citations == [1, 2] and claim.verification == "text_supported"
+    assert bind.share(question, scope, bind.bind(store, [_money("9"), _money("7"), _money("90")])) is None   # which part?
+    assert bind.share(question, scope, bind.bind(store, [_money("9"), _money("123")])) is None                # untagged
+    assert bind.share("How much did Coca-Cola's lease assets change in percent in fiscal 2023?", scope, bind.bind(store, [_money("9"), _money("90")])) is None
+
+
+def test_one_amount_never_answers_a_question_about_a_share():
+    out = asked("What portion of Coca-Cola's assets was cash and cash equivalents tied up abroad in fiscal 2023?",
+                chooser=lambda *_: '{"metrics": ["cash"], "covers": "whole company"}')
+    assert isinstance(out, resolve.Unresolved)

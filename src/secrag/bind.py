@@ -97,7 +97,7 @@ def check(question: str, scope, bound: list[Bound], names: dict[str, str]) -> st
     Each side of a comparison needs a figure, and all sides must share a concept. A figure that is
     tagged for one part of the company only answers a question that names that part.
     """
-    kinds = fit.asked_kinds(question)
+    kinds = fit.asked_kinds(question) or ({"money", "per_share", "shares", "percent"} if resolve.weighs(question, scope) else None)
     if kinds is None:
         return None
     usable = [b for b in bound if b.figure.kind in kinds and not b.figure.calculated]
@@ -121,3 +121,28 @@ def check(question: str, scope, bound: list[Bound], names: dict[str, str]) -> st
         concepts = _measures(concepts)
         shared = concepts if shared is None else shared & concepts
     return None if shared else "The figures found for the two sides measure different things, so they cannot be compared."
+
+
+_TOTALS = ("total_assets", "total_liabilities", "revenue", "net_sales")
+
+
+def share(question: str, scope, bound: list[Bound]) -> tuple[Fact, Fact] | None:
+    """(part, total) when a question asks for a share of a total and the answer gives just those two figures.
+    Both must be tagged, for the whole company and the same period, so that code can do the division."""
+    if len(scope.tickers) != 1 or len(scope.years) != 1 or not resolve._A_SHARE.search(question) or fit._CHANGE.search(question):
+        return None
+    metrics = resolve.catalogue()["metrics"]
+    totals = {c for key in _TOTALS for c in metrics[key].concepts}
+    found: dict[bool, dict] = {True: {}, False: {}}  # is it a total -> value -> the tagged cells it can be
+    for b in bound:
+        if b.figure.kind != "money" or b.figure.calculated:
+            continue
+        if not b.facts or b.part or b.figure.year not in (None, scope.years[0]):
+            return None  # a figure that cannot be placed could be the one that was asked for
+        whole = [f for f in b.facts if not parts(f)]
+        is_total = any(f.concept in totals for f in whole)
+        found[is_total][whole[0].value] = [f for f in whole if (f.concept in totals) == is_total]
+    if len(found[True]) != 1 or len(found[False]) != 1:
+        return None
+    (some,), (all_of_it,) = found[False].values(), found[True].values()
+    return next(((a, b) for a in some for b in all_of_it if (a.start, a.end) == (b.start, b.end) and 0 < a.value <= b.value), None)

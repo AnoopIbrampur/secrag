@@ -202,10 +202,23 @@ def one_name_of_two(text: str) -> bool:
     return any(a[1] == b[0] and "and" not in before[b[0]] for a, b in zip(spans, spans[1:]))
 
 
-def asks_for_amount(question: str) -> bool:
-    if fit.asked_kinds(question) is not None:
-        return True
-    return not fit._EXPLAIN.search(question)
+# "Did A or B have the bigger pile of cash?", "how did it shift": an amount is wanted though no word says so
+_WEIGHING = re.compile(
+    r"\b(?:more|less|fewer|most|least|higher|lower|larger|smaller|greater|bigger|heavier|lighter|highest|lowest|largest|smallest|"
+    r"biggest|greatest|chang\w*|mov(?:e|ed|ing)|shift\w*|gr[eo]w\w*|ris(?:e|en|ing)|rose|f[ae]ll\w*|increas\w*|decreas\w*|declin\w*|"
+    r"differ\w*|compar\w*|up or down|gap|ahead|exceed\w*)\b", re.I)
+_A_SHARE = re.compile(r"\bpercent(?:age)?\b|%|\bwhat (?:share|proportion|fraction|portion)\b|"
+                      r"\bhow (?:big|large) an? (?:share|slice|proportion|fraction|portion|part)\b", re.I)
+
+
+def weighs(question: str, scope) -> bool:
+    """Whether amounts of several companies or years are to be compared, however it is put."""
+    several = len(scope.tickers) > 1 or len(scope.years) > 1
+    return several and bool(_WEIGHING.search(question)) and not fit._EXPLAIN.search(question)
+
+
+def asks_for_amount(question: str, scope) -> bool:
+    return fit.asked_kinds(question) is not None or bool(_A_SHARE.search(question)) or not fit._EXPLAIN.search(question)
 
 
 # --- the company's own lines ---
@@ -547,7 +560,7 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
         out.ratio = Ratio(f"{part.key}/{all_of_it.key}", f"{part.name} as a percentage of {all_of_it.name}", part.key, all_of_it.key, "/")
         return _checked(out, question, work)
 
-    if not asks_for_amount(question):
+    if not asks_for_amount(question, scope):
         return Unresolved("not_numeric")
     if not found:  # the company's own wording for a line outside the catalogue
         target = tuple(w for w in words(text) if w not in _ASKING)
@@ -556,7 +569,7 @@ def plan(question: str, scope, store: FactStore, chooser=None) -> Plan | Unresol
                 out.metrics, out.read_by = [_own_metric(store, next(iter(concepts)))], "label"
                 return _checked(out, question, work)
 
-    if chooser is None or not _AMOUNT.search(question):
+    if chooser is None or not (_AMOUNT.search(question) or weighs(question, scope)):
         return Unresolved("unknown_metric", " ".join(left))
     if _QUOTED.search(text):  # a table or a line quoted by name, which a choice from the list cannot take into account
         return Unresolved("unknown_metric", "the question quotes a table or a line")
@@ -624,7 +637,7 @@ def _checked(out: Plan | Unresolved, question: str, work: set[str]) -> Plan | Un
             return Unresolved("unsupported", "a comparison without two sides")
         a, b = out.metrics
         out.ratio = Ratio(f"{a.key}-{b.key}", f"difference between {a.name} and {b.name}", a.key, b.key, "-")
-    if work & _SHARE and not changing and not out.ratio and any(m.unit != "pure" for m in metrics):
+    if (work & _SHARE or _A_SHARE.search(question)) and not changing and not out.ratio and any(m.unit != "pure" for m in metrics):
         return Unresolved("unsupported", "a percentage of something not named")
     kinds = fit.asked_kinds(question)
     if _PER_SHARE.search(question):  # also when it opens with "what total ..."
