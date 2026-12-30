@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from eval.heldout import others, packet, rows, sample, score, tag_lookup, wording
+from eval.heldout import build, others, packet, rows, sample, score, tag_lookup, wording
 from secrag import factstore
 from secrag.factstore import Fact
 
@@ -250,3 +250,18 @@ def test_text_answers_are_read_blind_and_counted(tmp_path):
     (tmp_path / "sealed.json").write_text(json.dumps(sealed))
     (tmp_path / "judge" / "verdicts.jsonl").write_text("\n".join(json.dumps({"task": t["task"], "verdict": "right"}) for t in tasks))
     assert len(score.text_verdicts(tmp_path)) == 5
+
+
+def test_every_heldout_company_has_names_and_no_old_one_is_among_them():
+    folder = Path(build.__file__).parent
+    listed = {c["ticker"] for c in json.loads((folder / "companies.json").read_text())["companies"]}
+    assert listed == set(json.loads((folder / "aliases.json").read_text()))
+    assert not listed & {c["ticker"] for c in json.loads((build.REPO / "corpus" / "companies.json").read_text())["companies"]}
+
+
+@pytest.mark.parametrize("contact", [None, "", "secrag-research example@example.com", "a name without an address"])
+def test_nothing_is_downloaded_without_a_contact_address(monkeypatch, tmp_path, contact):
+    monkeypatch.setenv("SEC_USER_AGENT", "someone@their-own-address.org")  # as .env would set it
+    monkeypatch.setattr(build.corpus, "update", lambda root: pytest.fail("a download was started"))
+    with pytest.raises(SystemExit):
+        build.download(tmp_path, contact)

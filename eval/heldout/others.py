@@ -15,7 +15,7 @@ from secrag.parse import parse_filing
 from eval.heldout import rows as printed
 
 SIZES = {"ambiguous": 15, "unanswerable": 25, "text": 25}
-SPARE = 2  # briefs per ambiguous question wanted, since the reader drops those that have one natural reading
+SPARE = 3  # briefs per ambiguous question wanted; in the dry run the reader dropped half, for having one natural reading
 NOT_COLLECTED = ("Tesla", "Boeing", "Nike", "Pfizer", "Starbucks", "Intel", "General Motors", "FedEx")
 # A line, and the word whose absence from every table of a filing shows that the company does not report it
 ABSENT = (("inventories", "inventor"), ("research and development expense", "research"), ("goodwill", "goodwill"),

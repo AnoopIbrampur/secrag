@@ -14,10 +14,15 @@ without answering much less?
 
 ## Systems
 All use the same filings, questions and local model (`qwen3.5:9b`, temperature 0, seed 0).
-- **A, passages:** the released system, commit `7a0bfc4`, run from its own checkout. Only the filing data is swapped.
+- **A, passages:** the released system, commit `7a0bfc4`, run from its own checkout. Only the data is swapped: the filings, their
+  list, and the names people use for each company (`eval/heldout/aliases.json`). A and C get the same names.
 - **B, simple tag lookup:** the tagged fact whose name and row label share the most words with the question, for
   the company and year named. No metric list, no model, no refusal except when no word matches.
 - **C, verified facts:** this branch.
+
+`eval/heldout/build.py` makes a checkout per system with only the held-out filings in it, and stops if either one fails to
+recognise a company's name. The names were added before the freeze. Without them both systems answered "No filing is
+indexed for Visa", since names are listed by hand for each company.
 
 ## Set 1: held-out companies (decides)
 **Companies.** Fixed by the rule in `eval/heldout/companies.json`: Dow 30 members in neither our corpus nor
