@@ -33,7 +33,23 @@ old companies before any held-out filing was opened:
 - A label the filing prints with two different values for the year is not drawn, because the question would have two
   right answers. For a statement line this looks at the statements, for a note line at the whole filing, and for a
   part at the rows under the same heading.
-- Parent-company tables, bare labels ("Other", "Total"), and small decimals that may be per-share amounts are not drawn.
+- Rows that the printed table alone cannot settle are not drawn. The last three rules were added after reading practice answers
+  that the scorer had marked wrong, so part of the improvement in the rehearsal comes from them and not from a better system.
+  Counts are for the 42 old filings (`python -m eval.heldout.sample --root . --rules`); those of the new filings will be published.
+
+| Not drawn | Statement rows | Note rows |
+|---|---|---|
+| Can be drawn | 2,110 | 5,383 |
+| Bare or structural label ("Other", "Total", "Balance at") | 123 | 908 |
+| Label under 4 or over 110 characters, or no figure | 37 | 215 |
+| Parent-company table | 0 | 148 |
+| No scale given, or a small decimal that may be per share | 0 | 261 |
+| Bracket on a change or a tax line | 178 | 251 |
+| A number of shares, including dilutive share equivalents | 59 | 186 |
+| Bracket on an income line that may be layout, such as interest income deducted from expenses | 23 | 62 |
+
+  In the comparison groups, a line in brackets is used only if it is a total that keeps its sign or a plain cost. A smaller
+  loss is both a fall and a rise. This removes 96 of 1,122 company pairs and 159 of 1,656 year pairs.
 
 **Question writing.** Rows are drawn by a seeded script (`eval/heldout/sample.py`, seed 20261229). No list of known lines is used:
 - **Two years:** any statement line that a company prints under the same label in both years.

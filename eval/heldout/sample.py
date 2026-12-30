@@ -254,6 +254,8 @@ def draw(root: Path, seed: int = SEED, each: int | None = None, tables=None) -> 
 def brief(d: dict) -> dict:
     """What the writer sees. No value, and nothing about how any system works."""
     extra = {k: d[k] for k in ("question", "words", "passage", "fiscal_year") if k in d}
+    if not d["gold"] and d["company"]:
+        extra["company"] = d["company"][0]
     return {"id": d["id"], "group": d["group"], "style": d.get("style"), "line": d.get("line"), **extra,
             "rows": [{"company": c, "fiscal_year": g["fiscal_year"], "caption": g["caption"], "heading": g["parents"], "row": clean(g["label"])}
                      for c, g in zip(d["company"], d["gold"])]}

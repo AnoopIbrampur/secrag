@@ -54,7 +54,8 @@ repeat the filing's own wording.
 | Check, on development data | Result |
 |---|---|
 | 615 practice questions with answers read from the printed tables, not the tags; answered by rule | 359 right, 1 wrong, 6 refused, 7 asked back, 242 passed to the model |
-| 28 of the kind passed to the model | 17 right, 9 refused, 2 marked wrong because of faults in the key |
+| The 373 of them that the rules settled, given to a simple tag lookup that matches words | 284 right, 89 wrong |
+| 28 single figures passed to the model | 17 right, 9 refused, 2 marked wrong because of faults in the key |
 | Past test questions about figures (377), answered by rule | 273 right, 0 wrong, 2 asked back, 102 passed on |
 | The small facts file behind the public page against the full store | 731 questions, no difference |
 
