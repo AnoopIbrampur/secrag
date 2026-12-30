@@ -98,10 +98,12 @@ no system is scored on its own structure. A correct rounding counts. An answer i
 repeated. If the model server itself is down, the run is resumed and the gap is noted. "Which did you mean?" is not
 an answer, even when the right figure is among those shown; those cases are counted separately.
 
-Six scoring rules were added after the practice runs below, before any held-out filing was opened. They apply to every system:
+Seven scoring rules were added after the practice runs below, before any held-out filing was opened. They apply to every system:
 - For two years or two companies, the size of the gap with the right direction is a right answer ("fell by $54 million").
 - "Compared to" and "versus" are read like "than", and a full stop in "Inc." does not end a sentence.
 - For a question with two readings, giving both figures is as good as asking which was meant.
+- For two years, the right direction with the right change, in money or in percent, is enough. "It was up by $1,917 million" needs no
+  more figures.
 - An answer with both parts of a percentage right and no percentage is *unfinished*. It counts as not answered, and not as wrong.
 - "Consumed" or "spent" states an outflow as well as "used" does, and "lost" a loss.
 - The direction check knows the names of the held-out companies. Without them it let a reversed comparison pass.
@@ -180,23 +182,30 @@ It found faults that would have spoiled the real run:
   only if a second one, made from the company's own statement lines, agrees with it. Calculated measures such as a margin are not
   checked this way. Both choices come from the same model, so they can share a mistake.
 
-**Two larger practice comparisons** ([answers](../eval/results/practice-v4)). The first led to the check that two readings must agree.
-The second was drawn after it.
+**Four larger practice comparisons** ([answers](../eval/results/practice-v4)).
 
 | | System | Right | Wrong | Unfinished | Refused or asked back |
 |---|---|---|---|---|---|
-| 60 single figures in everyday words | A, passages | 48 | 5 | 0 | 7 |
+| 60 single figures, everyday words | A, passages | 48 | 5 | 0 | 7 |
 | | B, simple tag lookup | 18 | 42 | 0 | 0 |
 | | C, verified facts | 51 | 5 | 0 | 4 |
-| 30 comparisons of two companies or two years, in the filing's words | A, passages | 20 | 4 | 0 | 6 |
-| | B, simple tag lookup | 25 | 5 | 0 | 0 |
-| | C, verified facts | 28 | 0 | 0 | 2 |
-| 10 percentages of a total, in the filing's words | A, passages | 0 | 0 | 10 | 0 |
-| | B, simple tag lookup | 0 | 10 | 0 | 0 |
-| | C, verified facts | 8 | 0 | 0 | 2 |
+| 30 comparisons and 10 percentages, the filing's words | A | 20 | 4 | 10 | 6 |
+| | B | 25 | 15 | 0 | 0 |
+| | C | 36 | 0 | 0 | 4 |
+| The same rows in everyday words, less one unclear question | A | 11 | 11 | 6 | 11 |
+| | B | 5 | 34 | 0 | 0 |
+| | C, before the repair | 11 | 9 | 0 | 19 |
+| 25 new comparisons and 10 new percentages, everyday words | A | 20 | 2 | 6 | 7 |
+| | B | 12 | 23 | 0 | 0 |
+| | C, after the repair | 27 | 2 | 0 | 6 |
 
-On single figures C is not less often wrong than A. If the locked test is to show fewer wrong answers, it will be in the comparisons.
-Everyday wording of comparisons has not been practised.
+The third set showed that a comparison without "how much" or "what was" never reached C's checks. Such questions now do, the model is told
+which sides are compared, and code divides two tagged figures when a share was asked for. The fourth set was drawn and worded after that.
+Until then this protocol asked for everyday wording only in single figures, which would have hidden the fault.
+
+**What to expect.** In everyday words C has not been wrong less often than A, and its labels have not separated right answers from wrong ones.
+If the locked test shows fewer wrong answers, it will most likely be in the half that stays close to the printed label. A result of no
+difference is a real possibility and will be published as such.
 
 ## Limits known in advance
 - The author of the resolver also wrote this protocol and the sampling script.

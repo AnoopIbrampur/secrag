@@ -58,8 +58,10 @@ def judge(key: dict, record: dict) -> dict:
     if group in KIND:
         way = rules.direction({"type": KIND[group], "gold_values": key["gold"]}, _comparable(answer))
         first, second = (Decimal(g["value"]) for g in key["gold"])
-        if why and set(why) == {"missing"} and way and _shown(answer, abs(first - second), key["gold"][0]["unit"], 2):
-            why = []  # "It fell by $54 million" answers the question
+        if why and set(why) == {"missing"} and way and (
+                _shown(answer, abs(first - second), key["gold"][0]["unit"], 2)
+                or group == "years" and first > 0 and _shown(answer, abs(second - first) / first, "pure", 1)):
+            why = []  # "It fell by $54 million" and "it rose 2%" answer the question
         if way is False:
             why.append("wrong_direction")
     return {"outcome": "wrong", "why": why} if why else {"outcome": "right"}
@@ -72,6 +74,8 @@ def _shown(answer: str, value: Decimal, unit: str, digits: int = 3) -> bool:
 def _comparable(answer: str) -> str:
     """The published direction check splits sentences at full stops and knows only "than"."""
     text = re.sub(r"\b(Inc|Corp|Co|Cos|Ltd|U\.S)\.", r"\1", answer)
+    text = re.sub(r"\b(was|were|is|are|went|came in) up\b", r"\1 increased", text, flags=re.I)
+    text = re.sub(r"\b(was|were|is|are|went|came in) down\b", r"\1 decreased", text, flags=re.I)
     return re.sub(r"\b(?:compared|relative) (?:to|with)\b|\bversus\b|\bvs\.?(?=\s)", "than", text, flags=re.I)
 
 

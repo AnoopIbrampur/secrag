@@ -316,3 +316,13 @@ def test_results_are_split_by_wording():
     out = score.summarize(keys, {"a": {"outcome": "wrong"}, "b": {"outcome": "unfinished"}, "c": {"outcome": "right"}})
     assert out["by_wording"] == {"everyday": {"wrong": 1}, "plain": {"unfinished": 1}}
     assert out["supported"]["coverage"]["value"] == 0.5  # an unfinished answer is not an answer
+
+
+@pytest.mark.parametrize("answer, outcome", [
+    ("Its revenue from services was up in fiscal 2024 compared with fiscal 2023 by $1,917 million.", "right"),
+    ("Its services revenue increased by 6% in 2024 compared to 2023.", "right"), ("Its services revenue increased by 9% in 2024 compared to 2023.", "wrong"),
+    ("Its revenue from services was down in fiscal 2024 compared with fiscal 2023 by $1,917 million.", "wrong"),
+])
+def test_the_right_change_answers_how_much_it_changed(answer, outcome):
+    k = _pair("years", {"ticker": "UNH", "fiscal_year": 2023, "value": "34123000000"}, {"ticker": "UNH", "fiscal_year": 2024, "value": "36040000000"})
+    assert _outcome(k, answer) == outcome

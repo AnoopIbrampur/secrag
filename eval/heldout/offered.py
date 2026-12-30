@@ -25,8 +25,8 @@ def main(folder: Path) -> None:
     count: Counter = Counter()
     for line in (folder / "questions.jsonl").read_text(encoding="utf-8").splitlines():
         q = json.loads(line)
-        key = keys[q["id"]]
-        if key["group"] not in ("statement", "companies", "years"):
+        key = keys.get(q["id"])  # None: dropped, because a second reader took the wording for another row
+        if key is None or key["group"] not in ("statement", "companies", "years"):
             continue
         out = verified.ask(q["question"], store)
         offered = [o["question"] for o in (out.get("offer") or {"likely": []})["likely"]]

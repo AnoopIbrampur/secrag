@@ -49,50 +49,49 @@ An answer is labelled *verified figures*, *verified figures, interpreted questio
 
 ## What has been shown so far
 
-**Not yet a fair test.** These numbers come from the 14 companies the rules were written on.
+**Not yet a fair test.** These are practice questions about the 14 companies the rules were written on, scored against the printed
+tables.
 
-| Practice questions, scored against the printed tables | Released system | Simple tag lookup | New system |
+| | Released system | Simple tag lookup | New system |
 |---|---|---|---|
-| 60 single figures in everyday words | 48 right, **5 wrong** | 18 right, 42 wrong | 51 right, **5 wrong** |
-| 30 comparisons in the filing's words | 20 right, **4 wrong** | 25 right, 5 wrong | 28 right, **0 wrong** |
-| 10 percentages of a total | 0 right, 10 unfinished | 0 right, 10 wrong | 8 right, 0 wrong |
+| **In the filing's own words** | | | |
+| 30 comparisons | 20 right, **4 wrong** | 25 right, 5 wrong | 28 right, **0 wrong** |
+| 10 percentages of a total | 0 right, 10 left undivided | 0 right, 10 wrong | 8 right, 0 wrong |
+| **In everyday words** | | | |
+| 60 single figures | 48 right, **5 wrong** | 18 right, 42 wrong | 51 right, **5 wrong** |
+| 25 comparisons | 20 right, **2 wrong** | 12 right, 13 wrong | 22 right, **2 wrong** |
+| 10 percentages of a total | 0 right, 6 left undivided | 0 right, 10 wrong | 5 right, 0 wrong |
 
-The gain is in comparisons and calculations. **On single figures the new system is wrong as often as the old one.** The
-simple lookup shows that having tags is not enough: the hard part is knowing which one was asked for.
+The rest were refused or asked back. When a question names the line as the filing does, the new system makes fewer mistakes.
+**In everyday words it does not.** It answers a few more questions and does the division, but it is wrong as often. The label doesn't
+yet tell a reader which answers to trust either: in everyday words 2 of 8 *verified* answers were wrong, 2 of 36 *interpreted* ones and 3 of
+41 *supported by the text*.
 
-| Check, on development data | Result |
-|---|---|
-| 615 practice questions in the filing's own words; answered by rule | 372 right, 1 wrong, 10 refused, 7 asked back, 225 passed to the model |
-| Past test questions about figures (377), answered by rule | 273 right, 0 wrong, 2 asked back, 102 passed on |
-| The small facts file behind the public page against the full store | 826 questions, no difference |
+So the arithmetic and the evidence are no longer the hard part. Knowing which line somebody means still is. The simple lookup has
+the same tags and gets most everyday questions wrong.
 
-The fair test is written down in [test-protocol-v4.md](test-protocol-v4.md): 11 companies whose filings have not been
-opened, questions worded by a writer who has not seen the rules, and three systems on the same questions. It is waiting for
-those filings to be downloaded.
+The fair test is written down in [test-protocol-v4.md](test-protocol-v4.md): 11 companies whose filings have not been opened, questions
+worded by a writer who has not seen the rules, half of them in everyday words, and three systems on the same questions. It is waiting
+for those filings to be downloaded.
 
-## What the rehearsal found
+## How practice kept fooling me
 
-I first tried the sampler, the rules and the scorer on the old companies. The rules got 136 of 137 right and asked back once. That was too good.
-The list of lines to compare was hand-written, and every name on it was one the rules already knew. With lines drawn from the
-filings instead, 19 of 341 answers were marked wrong. A language model checked each against its filing (no person has): 12 were
-faults in the answer key and 7 were real misreadings.
-
-"Total liabilities and shareholders' equity" had been answered with total liabilities. "Total other income, net" had been
-answered with "Other income, net", another line in the same table. Disney's "Net income" includes the share of minority owners,
-and nothing said so. Now a line is what its full printed name says, and a company's differing line is mentioned.
-
-The model had its own version of this. Asked for state and local tax, it chose total income tax, which is why step 2 checks its
-choice against the words of the question.
-
-Then a separate writer put the questions in everyday words, and the rules, so good on the filing's wording, settled 1 of 60.
-Everything else hung on the model's choice. That is where the second choice in step 2 comes from. The same run showed that my
-scoring had been unfair to the old system, and that neither system knew the new companies' names.
+- **First, 136 of 137 right.** The lines to compare came from a list I had written, and the rules knew every name on it. With lines
+  drawn from the filings, 7 of 341 answers were real misreadings. "Total liabilities and shareholders' equity" had been answered with
+  total liabilities.
+- **Then 359 of 360 right.** The questions repeated the filing's words. A separate writer put 60 in everyday words, and the rules settled
+  one, wrongly. Everything else hung on the model's choice, so now it has to choose twice.
+- **Then no wrong comparison in 30.** Those were in the filing's words too. In everyday words the same rows gave 11 right and 9 wrong of
+  29. "Did UnitedHealth or Verizon have the bigger pile of cash?" has no "how much" in it, so it had skipped every check. After the
+  repair, new questions gave the table above.
+- **My scoring favoured the new system** more than once. It marked right answers of the old one as wrong, for example when they gave
+  the change and not both figures.
 
 ## Limits
 
 - 42 filings from 14 large companies. Smaller companies tag less consistently.
 - A company's tag can itself be wrong. The link to the cell is there so that a reader can check.
 - The public page has no language model, so it answers only when the wording is close to a reported line. For everyday words it offers up to
-  four reported lines and leaves the choice to the reader. The right one was among them for 30 of 42 practice questions about a
-  statement line. Every other line can be picked from a list.
+  four reported lines and the reader picks. The right one was among them for 30 of 42 practice questions about a statement line. The
+  other lines are in a list below.
 - No person has reviewed the questions or the grading.

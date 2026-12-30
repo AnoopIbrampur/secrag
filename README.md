@@ -18,11 +18,12 @@ browser, so there is nothing to sign up for and your question isn't sent to a se
 large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
-> **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have been
-> checked only on the companies they were built on. In that practice they made fewer mistakes than the released system on 30
-> comparisons in the filing's own words (0 wrong against 4), and as many on 60 single figures in everyday words (5 against 5). The public page has no language model:
-> if your wording isn't close to the filing's own, it offers the nearest reported lines and you pick. The locked test on 11 unopened
-> companies is [written down](docs/test-protocol-v4.md) but has not been run. This is a research tool, not investment advice.
+> **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have only been practised on
+> the companies they were built on. When a question names a line as the filing does, they made fewer mistakes than the released system:
+> 0 wrong against 4 in 30 comparisons. **In everyday words they were wrong as often as before**: 5 and 5 in 60 single figures, 2 and 2 in
+> 25 comparisons. The public page has no language model, so for everyday words it offers the nearest reported lines and you pick. The
+> locked test on 11 unopened companies is [written down](docs/test-protocol-v4.md) but has not been run. This is a research tool, not
+> investment advice.
 
 ## Results: search over the text
 
