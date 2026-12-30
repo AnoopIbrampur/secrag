@@ -1,0 +1,9 @@
+{"task": 1, "verdict": "wrong", "why": "gives a cash change figure, not the exchange rate effect"}
+{"task": 2, "verdict": "right", "why": "factors match; extra customer detail not contradicted"}
+{"task": 3, "verdict": "wrong", "why": "unrealized gains figure, does not answer"}
+{"task": 4, "verdict": "right", "why": "factors match; extra customer detail not contradicted"}
+{"task": 5, "verdict": "wrong", "why": "shares outstanding, not competitive factors"}
+{"task": 6, "verdict": "right", "why": "workloads and deployment both match"}
+{"task": 7, "verdict": "right", "why": "workloads and deployment both match"}
+{"task": 8, "verdict": "right", "why": "adverse effect on International and consolidated results stated"}
+{"task": 9, "verdict": "right", "why": "adverse effect on International and consolidated results stated"}

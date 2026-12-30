@@ -1,12 +1,12 @@
 """Central configuration. Reads .env if present; everything has a sane default."""
 
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .paths import ROOT
+
 # --- Paths ---
-ROOT = Path(__file__).resolve().parents[2]
 # Load .env from the project root explicitly, so it works no matter which
 # directory the server/CLI is launched from.
 load_dotenv(ROOT / ".env")

@@ -1,4 +1,5 @@
-# Direct dependencies, pinned to the tested versions.
+# What the service and the corpus tools need, pinned to the tested versions.
+# Tests, charts and the original baseline: requirements-eval.txt
 
 # --- Ingestion ---
 requests==2.34.2
@@ -12,9 +13,6 @@ sentence-transformers==6.3.0
 transformers==5.27.1
 torch==2.16.0
 
-# --- Vector store (legacy index.py) ---
-chromadb==1.5.9
-
 # --- Generation ---
 google-genai==3.12.0
 
@@ -23,8 +21,6 @@ fastapi==0.168.5
 uvicorn[standard]==0.58.0
 pydantic==2.14.4
 
-# --- Eval / utilities ---
+# --- Utilities ---
 numpy==2.5.5
-matplotlib==3.11.2
 python-dotenv==1.2.5
-pytest==9.2.0

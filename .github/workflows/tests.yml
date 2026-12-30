@@ -31,6 +31,27 @@ jobs:
         run: python eval/bench/freeze.py --check
       - run: pytest -q
 
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest==9.2.0 playwright axe-playwright-python && playwright install --with-deps chromium
+      - run: pytest -q tests/browser/check_site.py
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pip-audit
+      - name: Known vulnerabilities in the pinned dependencies
+        run: pip-audit -r requirements.txt
+
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -47,6 +68,10 @@ jobs:
           curl -fsS http://127.0.0.1:8000/api/query \
             -H 'Content-Type: application/json' \
             -d '{"question": "What was Northwind Tools revenue?"}' \
+            | python3 -c 'import json,sys; r = json.load(sys.stdin); assert r["verification"] == "verified" and "$905 million" in r["answer"], r'
+          curl -fsS http://127.0.0.1:8000/api/query \
+            -H 'Content-Type: application/json' \
+            -d '{"question": "What does Northwind Tools say about its tool control programs?"}' \
             | python3 -c 'import json,sys; r = json.load(sys.stdin); assert r["mode"] == "extractive" and r["sources"], r'
       - if: always()
         run: docker logs secrag

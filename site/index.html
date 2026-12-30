@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <style>
-/* Layout: one 1000px column. Recorded answers first, then live search, numbers and method.
+/* Layout: one 1000px column. Live questions first, then one recorded mistake, recorded answers, text search, numbers and method.
    Passages are set in a reading serif; metadata in mono, like a filing index. */
 :root{
   --bg:#f5f6f4; --surface:#ffffff; --fg:#17191c; --muted:#565c64; --faint:#656a71; --hair:rgba(18,22,28,.1);
@@ -54,6 +54,11 @@ button:active{transform:scale(.97)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .go{color:#fff}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chip{background:transparent;border:1px solid var(--hair);color:var(--muted);padding:5px 11px;font-size:.8rem;border-radius:999px}
+.note a{text-decoration:underline;text-underline-offset:2px}
+.offer{margin:14px 0}
+.offer p{margin:0}
+.offer-pick{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.88rem}
+.offer-pick select{flex:1 1 220px;min-width:0;max-width:420px;padding:8px 10px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 .status{font-size:.82rem;color:var(--faint);margin:10px 2px 0;min-height:1.3em}
 .status.err{color:var(--bad)}
@@ -130,7 +135,6 @@ tr>:first-child{position:sticky;left:0;background:var(--surface);min-width:130px
 td[colspan]{position:static}
 .hit-row>*{box-shadow:inset 0 0 0 100px var(--accent-soft)}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
-#recorded{margin-top:20px}
 #recorded h2{font-size:1.35rem;margin-bottom:2px}
 #recorded .sub{max-width:none;font-size:.84rem}
 #recorded .cols{margin-top:10px}
@@ -141,6 +145,38 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 .pair{display:flex;gap:8px;align-items:flex-start;margin-top:auto}
 .pair b{margin:0;font-size:1.3rem}
 .pair span{display:block;font-size:.74rem;color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--sans);padding:3px 11px 3px 8px;border-radius:999px;background:var(--bar);color:var(--fg);margin:0}
+.state.good{background:var(--good-soft);color:var(--good)}
+.state.bad{background:var(--bad-soft);color:var(--bad)}
+.state-note{font-size:.86rem;color:var(--muted);margin:8px 0 0}
+.facts{margin-top:14px}
+.facts table{font:400 .92rem/1.4 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.facts th,.facts td{padding:8px 12px;vertical-align:top}
+.facts .value{font-weight:600;white-space:nowrap;text-align:right}
+.facts tr>:first-child{min-width:110px}
+.facts .sec{display:block}
+@media (max-width:640px){
+  .facts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .facts table,.facts tbody{display:block}
+  .facts tbody tr{display:grid;grid-template-columns:1fr auto;padding:10px 12px;border-bottom:1px solid var(--hair)}
+  .facts tbody tr:last-child{border-bottom:0}
+  .facts tbody tr>*{border:0;padding:2px 0;min-width:0;position:static}
+  .facts tbody .value{grid-area:1/2;font-size:1.02rem}
+  .facts tbody td:not(.value){grid-column:1/-1}
+}
+.about{margin:12px 0 0;font-size:.88rem}
+.about dt{font-weight:600;margin-top:10px}
+.about dd{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.quiet{background:none;color:var(--accent);padding:0;font-size:.86rem;margin-top:12px;min-height:32px}
+#ask{margin-top:20px}
+#ask .searchbox{margin-top:12px}
+#ask-q{flex:1;min-width:0;font:inherit;font-size:1.02rem;padding:11px 14px;border-radius:10px;border:1px solid var(--hair);background:var(--bg);color:var(--fg)}
+.go{min-height:44px}
+.go:disabled{opacity:.6;cursor:default}
+#ask-out:focus{outline:none}
+#ask-out>*{margin-top:12px}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;margin-top:12px}
+@media (max-width:760px){.sides{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}}
 .pair i{font-style:normal;color:var(--faint);line-height:1.6}
 .stats .was{margin:0}
 @media (max-width:860px){
@@ -155,15 +191,37 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   <header>
     <p class="kicker">secrag · SEC 10-K questions and answers</p>
     <h1>Get the number from the right filing</h1>
-    <p class="lede">10-K filings repeat the same line items every year and at every company, so search finds the right-looking number from the wrong filing. This system limits search to the right filing, answers only from cited passages, and refuses when it can't.</p>
+    <p class="lede">10-K filings repeat the same line items every year and at every company, so it is easy to cite a real number that answers a different question. This system reads reported figures from the filing's own tags, shows the exact cell, and says so when evidence is missing.</p>
     <div class="toplinks">
+      <a href="#ask">Ask</a>
       <a href="#recorded">Recorded answers</a>
-      <a href="#live">Live search</a>
+      <a href="#live">Passage search</a>
       <a href="https://github.com/AnoopIbrampur/secrag">Code</a>
     </div>
   </header>
 
   <main>
+  <section id="ask" aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask for a reported figure</h2>
+    <p class="sub"><b>Live.</b> Runs in your browser on 42 filings from 14 companies. Reads the figures each company tagged in its own 10-K, without a language model. The first question downloads about 8 MB.</p>
+    <div class="searchbox">
+      <form id="ask-form">
+        <input id="ask-q" type="text" maxlength="1000" placeholder="What was Apple's net income in fiscal 2025?" aria-label="Question about a reported figure" autocomplete="off">
+        <button class="go" type="submit" id="ask-go">Ask</button>
+        <button class="chip" type="button" id="ask-stop" hidden>Cancel</button>
+      </form>
+      <div class="chips" id="ask-chips" role="group" aria-label="Example questions"></div>
+      <p class="status" id="ask-status" role="status"></p>
+    </div>
+    <div id="ask-out" tabindex="-1" aria-live="polite"></div>
+  </section>
+
+  <section id="contrast" aria-labelledby="contrast-h" hidden>
+    <h2 id="contrast-h">The mistake this is built to avoid</h2>
+    <p class="sub" id="contrast-q"></p>
+    <div class="sides" id="sides"></div>
+  </section>
+
   <section id="recorded" aria-labelledby="recorded-h">
     <h2 id="recorded-h">Recorded answers</h2>
     <p class="sub" id="run">Loading the recorded answers…</p>
@@ -174,8 +232,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   </section>
 
   <section id="live" aria-labelledby="live-h">
-    <h2 id="live-h">Live search, runs in your browser</h2>
-    <p class="sub">Searches the latest 10-K of Apple, Amazon, JPMorgan, Microsoft, NVIDIA and Exxon. It finds passages only and does not write answers. The first search downloads the embedding model (about 34 MB) and the passages (about 5 MB), then 1 to 4 MB for each company searched.</p>
+    <h2 id="live-h">Search the text</h2>
+    <p class="sub"><b>Live.</b> Searches the latest 10-K of Apple, Amazon, JPMorgan, Microsoft, NVIDIA and Exxon. It finds passages only and does not write answers. The first search downloads the embedding model (about 34 MB) and the passages (about 5 MB), then 1 to 4 MB for each company searched.</p>
     <div class="searchbox">
       <form id="form">
         <input id="q" type="search" placeholder="What are NVIDIA's main competitive risks?" aria-label="Search the filings" autocomplete="off">
@@ -213,7 +271,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
   <footer>
     <p id="built"></p>
-    <p>Live search runs in your browser; what you type is not sent anywhere. The model and its library are downloaded once from Hugging Face and jsDelivr. Passage vectors are stored as 8-bit integers to keep the download small.</p>
+    <p>A research tool, not investment advice. Check a figure in the filing before relying on it.</p>
+    <p>Questions and searches run in your browser; what you type is not sent anywhere. Python, the search model and its library are downloaded once from jsDelivr and Hugging Face. Passage vectors are stored as 8-bit integers to keep the download small.</p>
   </footer>
 </div>
 
@@ -629,6 +688,151 @@ function showExample(x) {
     x.sources.length ? "" : el("div", { class: "empty" }, "Refused before searching, so no passages were read."));
 }
 
+// --- ask: verified figures, computed in a worker ---
+const STATES = {
+  verified: ["good", "\u2713", "Verified figures", "The figures are read from the company's own filing, and no language model wrote them. Your question could still have meant another line: in a test on new companies 4 of 53 answers with this label were wrong. Check the reading below."],
+  interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means. In a test on new companies 1 of 49 answers with this label was wrong. Check the reading below."],
+  text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
+  ambiguous: ["", "?", "More than one reading", null],
+  insufficient: ["bad", "\u2715", "Not enough evidence", null],
+};
+const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
+function factTable(facts, label = "Figures used") {
+  if (!facts.length) return null;
+  // explicit roles: the stacked phone layout would otherwise drop the table semantics
+  const row = f => el("tr", { role: "row" },
+    el("th", { scope: "row", role: "rowheader" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
+    el("td", { role: "cell" }, f.name, el("span", { class: "sec" }, f.period_start ? `Year to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
+    el("td", { class: "value", role: "cell" }, f.display),
+    el("td", { role: "cell" }, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
+      el("span", { class: "sec" }, link(f.url, "Open this cell on SEC.gov \u2197") || "")));
+  const seen = new Set();
+  const about = facts.filter(f => !seen.has(f.name) && seen.add(f.name)).map(f => [el("dt", {}, f.name),
+    el("dd", {}, f.definition), el("dd", {}, `Tag: ${[...new Set(facts.filter(x => x.name === f.name).map(x => x.concept))].join(", ")}`)]);
+  const notes = facts.flatMap(f => f.notes.map(n => el("dd", {}, `${f.company}, fiscal ${f.fiscal_year}: ${n}`)));
+  return el("div", { class: "facts" },
+    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": label }, el("table", { role: "table" },
+      el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", role: "columnheader", class: i === 2 ? "n" : null }, h)))),
+      el("tbody", { role: "rowgroup" }, facts.map(row)))),
+    el("details", {}, el("summary", {}, "Definitions and notes"),
+      el("dl", { class: "about" }, about, notes.length ? [el("dt", {}, "Worth knowing"), notes] : null)));
+}
+function reading(data) {
+  const r = data.reading;
+  if (!r || !r.metrics.length || data.verification === "ambiguous") return null;
+  return el("p", { class: "note" }, el("b", {}, "Read as: "),
+    r.calculated ? r.calculated : r.metrics.map(m => m.name).join("; "),
+    r.read_by === "model" ? " (interpreted by a language model). " : ". ",
+    r.calculated || r.metrics.length > 1 ? "" : r.metrics[0].definition);
+}
+
+const ASK_EXAMPLES = [
+  ["Coca-Cola against Verizon", "Which had higher operating income in fiscal 2023, Coca-Cola or Verizon?"],
+  ["Apple revenue growth", "By what percentage did Apple's revenue grow in fiscal 2025?"],
+  ["One side missing", "Compare Exxon Mobil and Coca-Cola on operating income for fiscal 2024."],
+  ["Two readings", "How much debt did Apple have at the end of fiscal 2025?"],
+  ["Not collected", "What was Tesla's revenue in fiscal 2023?"],
+];
+const LOAD_MS = 90000, ANSWER_MS = 15000;
+let worker = null, warm = false, turn = 0, timer = null;
+
+const askStatus = (text, bad) => { const n = $("#ask-status"); n.textContent = text; n.classList.toggle("err", !!bad); };
+function askBusy(on) {
+  $("#ask-go").disabled = on;
+  $("#ask-stop").hidden = !on;
+}
+function stopWorker() {
+  clearTimeout(timer);
+  if (worker) worker.terminate();
+  worker = null; warm = false; turn++;
+  askBusy(false);
+}
+// The reader picks the line that a language model would otherwise have to guess
+function offer(o) {
+  if (!o || !o.lines.length) return el("p", { class: "note" }, "Try the wording of the financial statements, such as \u201cnet income\u201d or \u201ctotal assets\u201d.");
+  const go = (label, q) => { const b = el("button", { type: "button", class: "chip" }, label); b.addEventListener("click", () => askFor(q)); return b; };
+  const pick = el("select", { id: "offer-line" }, el("option", { value: "" }, "Choose a line"), o.lines.map(x => el("option", { value: x.question }, x.label)));
+  const show = el("button", { type: "button", class: "quiet" }, "Show this figure");
+  show.addEventListener("click", () => pick.value ? askFor(pick.value) : pick.focus());
+  return el("div", { class: "offer" },
+    o.likely.length ? el("p", {}, el("b", {}, "Did you mean one of these reported lines?")) : null,
+    o.likely.length ? el("div", { class: "chips", role: "group", "aria-label": "Closest reported lines" }, o.likely.map(x => go(x.label, x.question))) : null,
+    el("div", { class: "offer-pick" }, el("label", { for: "offer-line" }, o.likely.length ? "Or any other line:" : "Pick a reported line:"), pick, show));
+}
+function answerCard(data, label) {
+  const state = STATES[data.verification];
+  const unread = data.reason === "needs_model";
+  return el("div", { class: "answer" },
+    state ? el("p", { class: `state ${state[0]}` }, el("span", { "aria-hidden": "true" }, state[1]), state[2])
+      : el("p", { class: "state" }, el("span", { "aria-hidden": "true" }, "\u2026"), "Not settled by rule"),
+    state && state[3] ? el("p", { class: "state-note" }, state[3]) : null,
+    el("p", { class: "a" }, data.answer),
+    unread ? offer(data.offer) : null,
+    unread ? el("p", { class: "note" }, "This page has no language model, so it only answers when the words name a reported line. The full version uses a local model for other wording and for questions about the text: ",
+      el("a", { href: "https://github.com/AnoopIbrampur/secrag#run-it" }, "how to run it"), ".") : null,
+    reading(data), factTable(data.facts, label),
+    data.assumptions.length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null);
+}
+function askFor(question) {
+  question = question.trim();
+  $("#ask-q").value = question;
+  if (!question) { askStatus("Type a question first.", true); $("#ask-q").focus(); return; }
+  if (!("Worker" in window) || !("WebAssembly" in window)) { askStatus("This browser cannot run the live version. The recorded answers below still work.", true); return; }
+  history.replaceState(null, "", `#ask=${encodeURIComponent(question)}`);  // after "#", so no server ever receives it
+  const mine = ++turn;
+  askBusy(true);
+  askStatus(warm ? "Reading the tagged figures\u2026" : "Loading Python and the figures (about 8 MB, first question only)\u2026");
+  worker ||= new Worker("ask-worker.js", { type: "module" });
+  clearTimeout(timer);
+  timer = setTimeout(() => { stopWorker(); askStatus("That took too long and was stopped. Check your connection and ask again.", true); }, warm ? ANSWER_MS : LOAD_MS);
+  const fail = why => { stopWorker(); askStatus(`The live version did not start: ${why}. The recorded answers below still work.`, true); };
+  worker.onerror = e => { e.preventDefault(); fail(navigator.onLine ? "a file could not be loaded" : "you are offline"); };
+  worker.onmessage = ({ data }) => {
+    if (data.id !== mine || mine !== turn) return;
+    if (data.error) { fail(navigator.onLine ? data.error : "you are offline"); return; }
+    clearTimeout(timer); warm = true; askBusy(false);
+    askStatus(`Computed in your browser in ${data.ms < 1000 ? `${Math.max(1, Math.round(data.ms))} ms` : `${(data.ms / 1000).toFixed(1)} s`}.`);
+    const out = $("#ask-out");
+    out.replaceChildren(answerCard(data.result), shareButton());
+    out.focus({ preventScroll: true });
+  };
+  worker.postMessage({ id: mine, question });
+}
+function shareButton() {
+  const b = el("button", { type: "button", class: "quiet" }, "Copy link to this question");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; }
+    catch { b.textContent = "Copy the address bar instead"; }
+  });
+  return b;
+}
+
+function startAsk() {
+  $("#ask-chips").replaceChildren(...ASK_EXAMPLES.map(([label, q]) => {
+    const b = el("button", { type: "button", class: "chip" }, label);
+    b.addEventListener("click", () => askFor(q));
+    return b;
+  }));
+  $("#ask-form").addEventListener("submit", e => { e.preventDefault(); askFor($("#ask-q").value); });
+  $("#ask-stop").addEventListener("click", () => { stopWorker(); askStatus("Cancelled."); });
+  const shared = new URLSearchParams(location.hash.slice(1)).get("ask");
+  if (shared) { $("#ask-q").value = shared.slice(0, 1000); askStatus("Question filled in from the link. Press Ask to run it."); }
+}
+
+async function loadContrast() {
+  const c = await getJSON("contrast.json").catch(() => null);
+  if (!c) return;
+  $("#contrast-q").replaceChildren(el("b", {}, "Recorded, not live. "), c.question);
+  $("#sides").replaceChildren(
+    el("div", { class: "answer" }, el("p", { class: "state bad" }, el("span", { "aria-hidden": "true" }, "\u2715"), "Cited, and wrong"),
+      el("p", { class: "state-note" }, `Passage search with a language model (${c.before.model}), recorded ${longDate(c.before.date)}.`),
+      el("p", { class: "a" }, c.before.answer), el("p", { class: "note bad" }, c.before.problem),
+      el("details", {}, el("summary", {}, `Passages it cited (${c.before.passages.length})`), c.before.passages.map(p =>
+        el("div", { class: "note" }, el("b", {}, `[${p.n}] ${p.company}, fiscal ${p.fiscal_year}. `), link(p.url, "Filing on SEC.gov \u2197"), el("p", { class: "passage" }, p.text.slice(0, 900)))))),
+    el("div", {}, answerCard(c.after, "Figures used in the recorded example")));
+  $("#contrast").hidden = false;
+}
+
 async function loadExamples() {
   const data = await getJSON("examples.json");
   const run = data.run;
@@ -854,6 +1058,8 @@ async function search() {
 $("#form").addEventListener("submit", e => { e.preventDefault(); search(); });
 $("#q").addEventListener("input", () => { unfiltered = false; });
 
+startAsk();
+loadContrast().catch(e => console.warn(e));
 loadExamples().catch(e => { console.warn(e); $("#run").textContent = "The recorded answers could not be loaded. Reload the page to try again."; });
 loadResults().catch(e => console.warn(e));
 loadMeta().catch(e => console.warn(e));

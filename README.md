@@ -1,24 +1,60 @@
-# secrag
+# SEC RAG
 
 [![tests](https://github.com/AnoopIbrampur/secrag/actions/workflows/tests.yml/badge.svg)](https://github.com/AnoopIbrampur/secrag/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-Ask a question about a company's annual report and get an answer that cites the exact table row or
-sentence it came from, or a refusal that says why.
+**A figure can be real, correctly cited, and still answer a different question.** The previous version already rejected any
+figure that is not in the passage it cites. Of the 31 wrong answers that got through, 24 gave a real figure for the wrong
+measure. (A language model sorted them by cause. No person has checked that.)
 
-Search over filings fails quietly. Every 10-K has a "Total assets" row, so a system can fetch the right
-row from the wrong company or year and answer with confidence. This project measures how often that
-happens on 42 SEC filings, fixes what the measurements point to, and reports what did not work.
+SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number,
+does the arithmetic in code, and links to the exact cell. If evidence is missing it says so. When a question has two readings it should
+ask which one you mean, but it often doesn't: it handled 5 of 13 such questions correctly in the last test.
 
-**[Open the demo](https://anoopibrampur.github.io/secrag/)**: recorded answers with their evidence, plus
-live search in your browser. No key or sign-up.
+![The same question answered by passage search, cited and wrong, and by verified figures](docs/contrast.png)
 
-![Demo: two companies compared, with the source row highlighted for each figure](docs/demo.png)
+**[Open the demo](https://anoopibrampur.github.io/secrag/)** and ask for a figure. The answer is worked out in your
+browser, so there is nothing to sign up for and your question isn't sent to a server. It covers 42 annual reports from 14
+large US companies. One-page write-up:
+[a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
-## Results
+> **How far to trust this.** On 11 companies the system had never seen, 7% of its answers about reported figures were wrong, down from 13%
+> for the previous version. The goal of under 5% was missed. On FinanceBench, whose
+> questions are broader, it was no better. No person has reviewed the questions or the grading. This is a research tool, not investment
+> advice.
 
-Two locked tests measured search, each run once after the design was fixed. The second compared the system
+## Results: verified figures
+
+One locked test: 259 new questions about 33 annual reports from 11 companies that no rule was written on. The questions, the key and the rule for
+success were frozen before any system ran, and each system answered once.
+
+| 178 questions about reported figures | Previous version | Simple tag lookup | Verified figures |
+|---|---|---|---|
+| Right | 125 (70%) | 84 (47%) | **146 (82%)** |
+| Wrong | 19 | 91 | **11** |
+| **Wrong among answers given** | 13.2% | 52.0% | **7.0%** (95% interval 4.0 to 12.1) |
+| Questions answered | 81% | 98% | 88% |
+
+- **It met the rule set in advance**: 4.5 points fewer wrong answers (95% interval 1.1 to 8.4) and 11.8 points more right ones (5.1 to 18.5).
+- **A correct citation doesn't make an answer right.** 17 of the previous version's 19 wrong answers used only figures printed in the passages they cited.
+- **The label is informative.** Answers built from tags were wrong 2 times in 99, answers read from text 9 times in 58. Part
+  of that gap is that the harder questions are left to the text.
+- **It got worse at segments and regions.** It refused 6 of 20 such questions that the previous version got right.
+- "Verified" was still wrong 4 times in 53. Two of the four causes have been fixed since; the scores are from before that.
+
+Everything else, including two faults in the answer key: [docs/results-v4.md](docs/results-v4.md).
+
+**On FinanceBench there was no difference.** Of the 90 public questions that could be used, the new system got 25 right and 11 wrong, the previous one 24
+and 11. Many of those questions ask for ratios and judgements that neither system handles, so about half went unanswered
+([results](docs/results-financebench.md)).
+
+## Results: search over the text
+
+Three earlier tests measured the system before verified figures were added. That part still answers questions about written
+text, and about figures the tags cannot settle.
+
+The first two measured search, each run once after the design was fixed. The second compared the system
 published on 26 December 2026 with the new search, on new questions:
 
 | Second locked test | Previous | New search | n |
@@ -57,25 +93,34 @@ the check would not have passed ([results](docs/results-v3.md)).
 ## How it works
 
 ```mermaid
-flowchart LR
-    subgraph Offline
-        A[SEC EDGAR<br/>42 10-Ks, hashed manifest] --> B[Parser<br/>table rows keep labels, years, units]
-        B --> C[Chunks with a<br/>company / year / section header]
-        C --> D[(Exact vector index of every<br/>row and sentence, bge-small, local)]
-    end
-    Q[Question] --> S{Scope check<br/>company and year}
-    S -- not in the corpus --> R[Refuse, with reason]
-    S -- no company named --> K[Ask which company]
-    S -- ok --> F[Search each matching filing<br/>for the best rows and sentences]
-    D --> F
-    F --> L[Language model<br/>claims + citations as JSON]
-    L --> V{Check each claim<br/>against its cited passage}
-    V -- figure, year or company<br/>not in the passage --> X[Drop the claim]
-    V -- ok --> A{Do the figures cover<br/>what was asked?}
-    A -- yes --> O[Answer with evidence]
-    A -- no --> R
-    X -- nothing left --> R
+flowchart TD
+    Q[Question] --> S{Which company<br/>and year?}
+    S -- not in the corpus --> R[Say what is missing]
+    S -- no company named --> K[Ask which one]
+    S -- ok --> M{Which reported<br/>measure?}
+    M -- "settled by rule, or chosen by a<br/>model from a fixed list" --> F[Read the tagged figure<br/>for each company and year]
+    F -- two readings --> K2[Show both]
+    F -- one side missing --> R
+    F -- complete --> C[Calculate in code] --> O[Answer, with a link<br/>to every cell]
+    M -- "about text, or not settled" --> T[Search the filing's rows<br/>and sentences]
+    T --> L[Language model writes<br/>claims with citations]
+    L --> V{Is each claim in its<br/>passage, and does it cover<br/>the question?}
+    V -- no --> R
+    V -- yes --> O2[Answer, marked as<br/>supported by the text]
 ```
+
+**Reported figures**
+
+- A segment and the whole company can both print "Operating income". The tag on the figure says which measure, period
+  and part of the business it belongs to, so code reads that. 101,232 tagged figures are indexed.
+- The rules answer only if they can account for every word that could change the meaning.
+- When they can't, the model picks from 93 defined measures. It never sees a figure. Its choice is dropped if the question
+  names a line that the choice doesn't cover, or if a second choice, made from the company's own statement lines, points to
+  another figure. And the answer shows how the question was read.
+- A comparison needs the same measure on both sides. Amazon and NVIDIA both print "Total operating expenses", but only
+  Amazon's includes the cost of what it sold. The page shows both figures, says the tags differ and draws no conclusion.
+
+**Text**
 
 - **Filter before searching.** The question's company and year pick the filings; search ranks only
   inside them.
@@ -96,9 +141,9 @@ flowchart LR
 - **No vector database.** Search is an exact matrix product over the filtered chunks. At this size an
   approximate index would add a dependency and lose accuracy.
 
-More: [design](docs/design.md), [case study](docs/case-study.md).
+More: [design](docs/design.md), [how search got here](docs/case-study.md), [runbook](docs/runbook.md).
 
-## How it was tested
+## How search was tested
 
 - **526 questions** over 14 companies and three fiscal years: 76 for development, then three locked sets of 144,
   166 and 140. The files were hashed and committed before any system was scored, and CI fails if they change.
@@ -140,11 +185,12 @@ written answer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt          # add requirements-eval.txt for the tests and charts
 cp .env.example .env
 export PYTHONPATH=src
 python -m secrag.corpus sync                 # downloads 42 filings from the SEC, checks their hashes
 python -m secrag.store build --variant v2u   # builds the search index, 120 MB
+python -m secrag.factstore build             # reads the tagged figures, 5 seconds
 uvicorn secrag.api:app --port 8000           # http://localhost:8000
 ```
 
@@ -175,25 +221,29 @@ Raw answers, per-question scores and judge verdicts are in [`eval/results`](eval
 
 ## API
 
-`POST /api/query` returns `status` (`answered`, `abstained`, `needs_clarification`), the reason, claims
-with citations, dropped claims, sources, assumptions and timings. Errors have typed codes. `/health` says
+`POST /api/query` returns `status` (`answered`, `abstained`, `needs_clarification`), `verification` (`verified`,
+`interpreted`, `text_supported`, `ambiguous`, `insufficient`), the figures with their tag, period, unit and cell link,
+the calculations, what is missing, claims with citations, sources, assumptions and timings. Errors have typed codes. `/health` says
 the process is up, `/ready` says it can answer, `/api/corpus` lists the filings. Requests are size-limited
 and rate-limited, and question text is not logged by default.
 
 ## Limits
 
-- **About one answer in five is wrong** (21 of 112 given to answerable questions in the second test). The added
-  check lowers this a little, by refusing incomplete answers. Check the cited row before using a figure. When search misses the evidence, a similar-looking row often takes its place.
-- The claim check proves a figure is in the cited passage, not that it is the figure asked for.
+- **One in 14 answers about reported figures was wrong** in the locked test, and the interval goes up to one in 8. All companies tested are
+  large and tag carefully.
+- **Segments and regions are mostly refused**, even when the filing reports the figure.
+- **Text answers are less reliable.** About one in five was wrong in the second locked test (21 of 112 given to answerable
+  questions). The claim check proves a figure is in the cited passage, not that it is the figure asked for.
+- A company's own tag can be wrong or unusual. The link opens the cell so that you can check.
+- The public page has no language model. It answers only when the wording is close to a reported line.
 - Small groups: 24 year comparisons and 6 questions with no stated year.
 - Questions follow templates or were drafted by a model, so real users will ask messier ones.
 - In the first two tests, rounded answers count as wrong below three significant digits, for both systems. The
   third accepts two.
-- An answer takes about 15 to 40 seconds on an Apple M4 laptop. Comparisons are the slow ones, because the model
-  reads twice as many passages.
-- **Not reliable for questions across many companies.** A question gets at most 15 passages, about one per company for
-  all 14. Nothing over three filings was evaluated. In one try, "which company had the highest net income" missed
-  several companies' figures, and it can time out on a busy laptop.
+- A figure read by rule takes under a second. An answer that needs the model takes about 5 seconds to choose a measure, or
+  15 to 40 seconds to write from passages, on an Apple M4 laptop.
+- Text questions across many companies are not reliable: at most 15 passages are read, and nothing over three filings was
+  evaluated.
 - 14 large US companies. The company list and period rules would need work for smaller filers.
 
 ## History

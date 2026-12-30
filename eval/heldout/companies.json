@@ -1,0 +1,18 @@
+{
+  "rule": "Members of the Dow Jones Industrial Average after its change of 8 November 2024 that are neither in corpus/companies.json nor in the company list of FinanceBench. Fixed before any filing was opened.",
+  "forms": ["10-K"],
+  "filings_per_company": 3,
+  "companies": [
+    {"ticker": "AMGN", "sector": "Health Care"},
+    {"ticker": "CSCO", "sector": "Information Technology"},
+    {"ticker": "CVX", "sector": "Energy"},
+    {"ticker": "GS", "sector": "Financials"},
+    {"ticker": "HON", "sector": "Industrials"},
+    {"ticker": "IBM", "sector": "Information Technology"},
+    {"ticker": "MRK", "sector": "Health Care"},
+    {"ticker": "PG", "sector": "Consumer Staples"},
+    {"ticker": "SHW", "sector": "Materials"},
+    {"ticker": "TRV", "sector": "Financials"},
+    {"ticker": "V", "sector": "Financials"}
+  ]
+}

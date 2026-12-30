@@ -16,10 +16,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache
 
-from . import config
+from . import paths
 
-ALIASES_PATH = config.ROOT / "corpus" / "aliases.json"
-KNOWN_PATH = config.ROOT / "corpus" / "known_companies.json"
+ALIASES_PATH = paths.ROOT / "corpus" / "aliases.json"
+KNOWN_PATH = paths.ROOT / "corpus" / "known_companies.json"
 
 
 @dataclass

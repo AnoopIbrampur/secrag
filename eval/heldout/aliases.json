@@ -1,0 +1,13 @@
+{
+  "AMGN": {"names": ["Amgen"], "brands": []},
+  "CSCO": {"names": ["Cisco", "Cisco Systems"], "brands": []},
+  "CVX": {"names": ["Chevron"], "brands": []},
+  "GS": {"names": ["Goldman Sachs", "Goldman Sachs Group", "Goldman"], "brands": []},
+  "HON": {"names": ["Honeywell", "Honeywell International"], "brands": []},
+  "IBM": {"names": ["IBM", "International Business Machines"], "brands": []},
+  "MRK": {"names": ["Merck", "Merck & Co."], "brands": []},
+  "PG": {"names": ["Procter & Gamble", "Procter and Gamble", "P&G"], "brands": []},
+  "SHW": {"names": ["Sherwin-Williams", "Sherwin Williams"], "brands": []},
+  "TRV": {"names": ["Travelers", "Travelers Companies"], "brands": []},
+  "V": {"names": ["Visa"], "brands": []}
+}

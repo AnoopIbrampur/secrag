@@ -1,0 +1,6 @@
+# Tests, charts and the original baseline. None of this runs in the service or the container.
+-r requirements.txt
+pytest==9.2.0
+matplotlib==3.11.2
+# Only src/secrag/index.py and eval/run_eval.py, kept so that the first version can still be run.
+chromadb==1.5.9

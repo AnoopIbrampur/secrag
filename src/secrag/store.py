@@ -32,6 +32,7 @@ import numpy as np
 from . import chunk as chunking
 from . import config, units
 from .parse import PARSER_VERSION, parse_filing
+from .words import singular
 
 VARIANTS = ("v1", "v2", "v2h", "v2u")
 # v2u holds everything v2h does, so presets made for v2h can run on it.
@@ -60,18 +61,6 @@ _STOPWORDS = frozenset(
 )
 
 
-def _singular(word: str) -> str:
-    if len(word) <= 3 or not word.isalpha():
-        return word
-    if word.endswith("ies"):
-        return word[:-3] + "y"
-    if word.endswith("sses"):
-        return word[:-2]
-    if word.endswith("s") and not word.endswith(("ss", "us", "is")):
-        return word[:-1]
-    return word
-
-
 def tokenize(text: str) -> list[str]:
     out = []
     for word in _WORD.findall(text.lower().replace("\u2019", "'")):
@@ -80,7 +69,7 @@ def tokenize(text: str) -> list[str]:
         elif word.endswith("'s"):
             word = word[:-2]
         if word and word not in _STOPWORDS:
-            out.append(_singular(word))
+            out.append(singular(word))
     return out
 
 

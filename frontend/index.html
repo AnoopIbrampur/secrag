@@ -92,6 +92,7 @@ section .cols{margin-top:16px;gap:16px}
 .answer h3{font:400 1.25rem/1.35 var(--serif);margin:8px 0 0}
 .answer .a{overflow-wrap:anywhere}
 .note{font-size:.88rem;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.note a{text-decoration:underline;text-underline-offset:2px}
 .note.bad{color:var(--fg);background:var(--bad-soft);border-radius:10px;padding:10px 12px}
 .marker{background:var(--accent-soft);color:var(--accent);font:600 .74rem var(--mono);padding:1px 5px;border-radius:5px;margin:0 1px;vertical-align:2px}
 .hit:focus{outline:2px solid var(--accent);outline-offset:2px}
@@ -109,6 +110,10 @@ select{font:inherit;font-size:.92rem;padding:10px;border-radius:10px;border:1px 
 .error p{margin:0}
 .choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .corpus{font-size:.84rem;color:var(--muted);margin:14px 2px 0}
+.corpus summary{cursor:pointer}
+.corpus ul{list-style:none;margin:8px 0 0;padding:0}
+.corpus li{padding:7px 0;border-top:1px solid var(--hair)}
+.corpus li a{white-space:nowrap;margin-right:12px}
 .full .passage{margin-top:0}
 .table-scroll{overflow-x:auto;max-width:100%;margin-top:10px;border:1px solid var(--hair);border-radius:8px}
 table{border-collapse:collapse;width:100%;font:400 .92rem/1.35 var(--serif);font-variant-numeric:tabular-nums lining-nums}
@@ -120,6 +125,29 @@ tr>:first-child{position:sticky;left:0;background:var(--surface);min-width:130px
 td[colspan]{position:static}
 .hit-row>*{box-shadow:inset 0 0 0 100px var(--accent-soft)}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.state{display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--sans);padding:3px 11px 3px 8px;border-radius:999px;background:var(--bar);color:var(--fg);margin:0}
+.state.good{background:var(--good-soft);color:var(--good)}
+.state.bad{background:var(--bad-soft);color:var(--bad)}
+.state-note{font-size:.86rem;color:var(--muted);margin:8px 0 0}
+.facts{margin-top:14px}
+.facts table{font:400 .92rem/1.4 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.facts th,.facts td{padding:8px 12px;vertical-align:top}
+.facts .value{font-weight:600;white-space:nowrap;text-align:right}
+.facts tr>:first-child{min-width:110px}
+.facts .sec{display:block}
+@media (max-width:640px){
+  .facts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .facts table,.facts tbody{display:block}
+  .facts tbody tr{display:grid;grid-template-columns:1fr auto;padding:10px 12px;border-bottom:1px solid var(--hair)}
+  .facts tbody tr:last-child{border-bottom:0}
+  .facts tbody tr>*{border:0;padding:2px 0;min-width:0;position:static}
+  .facts tbody .value{grid-area:1/2;font-size:1.02rem}
+  .facts tbody td:not(.value){grid-column:1/-1}
+}
+.about{margin:12px 0 0;font-size:.88rem}
+.about dt{font-weight:600;margin-top:10px}
+.about dd{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.quiet{background:none;color:var(--accent);padding:0;font-size:.86rem;margin-top:12px;min-height:32px}
 </style>
 </head>
 <body>
@@ -127,7 +155,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   <header>
     <p class="kicker">secrag · SEC 10-K questions and answers</p>
     <h1>Get the number from the right filing</h1>
-    <p class="lede">10-K filings repeat the same line items every year and at every company. This system limits search to the right filing, answers only from cited passages, and refuses when it can't.</p>
+    <p class="lede">10-K filings repeat the same line items every year and at every company. This system reads reported figures from the tags in the filing itself, shows the exact cell, and says so when the evidence is missing.</p>
   </header>
 
   <main>
@@ -137,15 +165,16 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
         <select id="ticker" aria-label="Company"><option value="">Company from the question</option></select>
         <button class="go" id="go" type="submit">Ask</button>
         <button class="plain" id="clear" type="button">Clear</button>
+        <button class="plain" id="cancel" type="button" hidden>Cancel</button>
       </form>
       <div class="chips" id="examples" role="group" aria-label="Example questions"></div>
       <p class="status" id="status" aria-live="polite">Connecting…</p>
     </div>
-    <p class="corpus" id="corpus"></p>
+    <details class="corpus" id="corpus" hidden></details>
     <div id="out" tabindex="-1" aria-live="polite"></div>
   </main>
 
-  <footer><p id="mode"></p></footer>
+  <footer><p id="mode"></p><p>A research tool, not investment advice. Check a figure in the filing before relying on it.</p></footer>
 </div>
 
 <script>
@@ -337,7 +366,7 @@ function el(tag, attrs = {}, ...kids) {
   for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) node.append(kid);
   return node;
 }
-const link = (url, label) => safeSecUrl(url) ? el("a", { href: safeSecUrl(url), target: "_blank", rel: "noopener noreferrer" }, label) : null;
+const link = (url, label, title) => safeSecUrl(url) ? el("a", { href: safeSecUrl(url), target: "_blank", rel: "noopener noreferrer", title, "aria-label": title }, label) : null;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const status = (t, err) => { const n = $("#status"); n.textContent = t; n.classList.toggle("err", !!err); };
 function marked(text, spans) {
@@ -414,9 +443,20 @@ const REASONS = {
   question_too_long: "The question is too long.",
 };
 
+// What the reader can rely on. The words carry the meaning; colour only repeats it.
+const STATES = {
+  verified: ["good", "\u2713", "Verified figures", "The figures are read from the company's own filing, and no language model wrote them. Your question could still have meant another line: in a test on new companies 4 of 53 answers with this label were wrong. Check the reading below."],
+  interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means. In a test on new companies 1 of 49 answers with this label was wrong. Check the reading below."],
+  text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
+  ambiguous: ["", "?", "More than one reading", null],
+  insufficient: ["bad", "\u2715", "Not enough evidence", null],
+};
+
 const EXAMPLES = [
-  { label: "NVIDIA earnings per share", q: "What was NVIDIA's diluted EPS for fiscal 2024?", needs: "NVDA" },
-  { label: "Microsoft operating cash flow", q: "What was Microsoft's operating cash flow during its 2024 fiscal year?", needs: "MSFT" },
+  { label: "Coca-Cola against Verizon", q: "Which had higher operating income in fiscal 2023, Coca-Cola or Verizon?", needs: "VZ" },
+  { label: "NVIDIA cash", q: "How much cash and cash equivalents did NVIDIA have at the end of fiscal 2026?", needs: "NVDA" },
+  { label: "Exxon against Coca-Cola (one side missing)", q: "Compare Exxon Mobil and Coca-Cola on operating income for fiscal 2024.", needs: "XOM" },
+  { label: "Apple debt (two readings)", q: "How much debt did Apple have at the end of fiscal 2025?", needs: "AAPL" },
   { label: "Johnson & Johnson goodwill", q: "How did Johnson & Johnson's goodwill change from fiscal 2023 to fiscal 2024?", needs: "JNJ" },
   { label: "Northwind revenue", q: "What was Northwind Tools' total revenue in fiscal 2024?", needs: "NWTL" },
   { label: "Harbor Grid risks", q: "What risks does Harbor Grid describe for fiscal 2024?", needs: "HGRD" },
@@ -428,11 +468,14 @@ function renderCorpus(data) {
   const select = $("#ticker");
   select.replaceChildren(el("option", { value: "" }, "Company from the question"),
     ...data.companies.map(c => el("option", { value: c.ticker }, `${c.company} (${c.ticker})`)));
-  const names = data.companies.map(c => {
-    const y = c.fiscal_years;
-    return `${c.company} ${y.length > 1 ? `FY${y[0]} to FY${y[y.length - 1]}` : `FY${y[0]}`}`;
-  });
-  $("#corpus").textContent = `${data.counts.filings} 10-K filings from ${data.counts.companies} companies: ${names.join("; ")}.`;
+  const day = d => d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }) : null;
+  const latest = day(data.updated.latest_filing), fetched = day(data.updated.downloaded);
+  $("#corpus").replaceChildren(
+    el("summary", {}, `Covers ${data.counts.filings} 10-K filings from ${data.counts.companies} companies`
+      + (latest ? `. Newest filing: ${latest}` : "") + (fetched ? `. Downloaded from the SEC: ${fetched}` : "") + "."),
+    el("ul", {}, data.companies.map(c => el("li", {}, el("b", {}, c.company), " ",
+      c.filings.map(f => link(f.url, `FY${f.fiscal_year}`, `${c.company} 10-K for fiscal ${f.fiscal_year}, year ended ${day(f.period_end)}`))))));
+  $("#corpus").hidden = false;
   $("#mode").textContent = data.mode === "extractive"
     ? "No language model is configured, showing passages only."
     : `Answers are written by ${data.model} from the retrieved passages.`;
@@ -486,9 +529,11 @@ function passages(data, claims) {
   const cards = list => list.map(s => sourceCard(s, claims, `src-${s.n}`));
   if (data.mode === "extractive") return cards(all);
   const used = new Set(claims.flatMap(c => c.citations));
+  const again = (data.missing || []).some(m => (m.passages || []).length);
   const rest = all.filter(s => !used.has(s.n));
   return [...cards(all.filter(s => used.has(s.n))), rest.length
-    ? el("details", {}, el("summary", {}, `${used.size ? "Other passages" : "Passages"} it was given (${rest.length})`), cards(rest))
+    ? el("details", {}, el("summary", {}, again ? `Closest passages for what is missing, not an answer (${rest.length})`
+      : `${used.size ? "Other passages" : "Passages"} it was given (${rest.length})`), cards(rest))
     : ""];
 }
 
@@ -515,22 +560,76 @@ function leftOut(rejected) {
     lost ? el("p", { class: "note" }, `Left out ${lost} statement(s) that could not be matched to the passages.`) : null];
 }
 
+function stateOf(data) {
+  const known = STATES[data.verification];
+  if (!known || data.mode === "extractive") return null;
+  const [tone, sign, name, note] = known;
+  return [el("p", { class: `state ${tone}` }, el("span", { "aria-hidden": "true" }, sign), name),
+    note ? el("p", { class: "state-note" }, note) : null];
+}
+
+const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+
+// Each verified figure, with its period, the row it is printed in and a link to the cell.
+function factTable(facts) {
+  if (!facts.length) return null;
+  // explicit roles: the stacked phone layout would otherwise drop the table semantics
+  const row = f => el("tr", { role: "row" },
+    el("th", { scope: "row", role: "rowheader" }, f.company, el("span", { class: "sec" }, `Fiscal ${f.fiscal_year}`)),
+    el("td", { role: "cell" }, f.name, el("span", { class: "sec" }, f.period_start ? `Year to ${day(f.period_end)}` : `On ${day(f.period_end)}`)),
+    el("td", { class: "value", role: "cell" }, f.display),
+    el("td", { role: "cell" }, f.row_label ? `\u201c${f.row_label}\u201d` : "Stated in the text",
+      el("span", { class: "sec" }, link(f.url, "Open this cell on SEC.gov \u2197") || "")));
+  const seen = new Set();
+  const about = facts.filter(f => !seen.has(f.name) && seen.add(f.name)).map(f => [el("dt", {}, f.name),
+    el("dd", {}, f.definition), el("dd", {}, `Tag: ${[...new Set(facts.filter(x => x.name === f.name).map(x => x.concept))].join(", ")}`)]);
+  const notes = facts.flatMap(f => f.notes.map(n => el("dd", {}, `${f.company}, fiscal ${f.fiscal_year}: ${n}`)));
+  return el("div", { class: "facts" },
+    el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Figures used" }, el("table", { role: "table" },
+      el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, ["Company", "Measure", "Figure", "Row in the filing"].map((h, i) => el("th", { scope: "col", role: "columnheader", class: i === 2 ? "n" : null }, h)))),
+      el("tbody", { role: "rowgroup" }, facts.map(row)))),
+    el("details", {}, el("summary", {}, "Definitions and notes"),
+      el("dl", { class: "about" }, about, notes.length ? [el("dt", {}, "Worth knowing"), notes] : null)));
+}
+
+function reading(data) {
+  const r = data.reading;
+  if (!r || !r.metrics.length || data.verification === "ambiguous") return null;
+  return el("p", { class: "note" }, el("b", {}, "Read as: "),
+    r.calculated ? r.calculated : r.metrics.map(m => m.name).join("; "),
+    r.read_by === "model" ? " (interpreted by a language model). " : ". ",
+    r.calculated || r.metrics.length > 1 ? "" : r.metrics[0].definition);
+}
+
+function shareButton() {
+  const b = el("button", { type: "button", class: "quiet" }, "Copy link to this question");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; }
+    catch { b.textContent = "Copy the address bar instead"; }
+  });
+  return b;
+}
+
 function render(data) {
   const claims = data.claims || [];
+  const fromFacts = data.mode === "facts";
   const extractive = data.mode === "extractive";
   const title = extractive ? "Passages only"
     : data.status === "answered" ? "Answer"
     : data.status === "needs_clarification" ? "Needs more detail" : "No answer given";
   const text = extractive ? "No language model is configured, showing passages only."
+    : fromFacts && data.status !== "answered" ? data.answer
     : claims.length ? claims.map(c => [c.text, " ", c.citations.map(marker), " "]) : data.answer;
   const head = el("div", { class: "answer" },
-    el("p", { class: "kicker" }, title),
+    stateOf(data) || el("p", { class: "kicker" }, title),
     el("p", { class: "a" }, text),
+    reading(data),
+    factTable(data.facts || []),
     !extractive && REASONS[data.reason] && !PLAIN.has(data.reason) ? el("p", { class: "note" }, el("b", {}, "Why: "), REASONS[data.reason]) : null,
     claims.some(c => (c.notes || []).includes("column_unverified"))
       ? el("p", { class: "note" }, "The automatic check found the figure but could not confirm which table column it came from.") : null,
     (data.assumptions || []).length ? el("p", { class: "note" }, el("b", {}, "Assumed: "), data.assumptions.join(" ")) : null,
-    leftOut(data.rejected_claims || []));
+    leftOut(data.rejected_claims || []), shareButton());
   if (data.status === "needs_clarification" && data.reason === "ambiguous_company") {
     const options = [...$("#ticker").options].filter(o => o.value);
     head.append(el("div", { class: "choices", role: "group", "aria-label": "Choose a company" }, options.map(o => {
@@ -552,6 +651,7 @@ function renderError(message, requestId, retryAfter, sources) {
     ...(sources || []).map(s => sourceCard(s, [], `src-${s.n}`)));
 }
 
+const TIMEOUT_MS = 120000;
 let busy = false, sequence = 0, controller = null;
 
 async function ask() {
@@ -560,16 +660,20 @@ async function ask() {
   if (controller) controller.abort();
   controller = new AbortController();
   const mine = ++sequence;
+  const limit = setTimeout(() => controller.abort("timeout"), TIMEOUT_MS);
+  const signal = controller.signal;
+  history.replaceState(null, "", `?${new URLSearchParams({ q: question, ...($("#ticker").value ? { company: $("#ticker").value } : {}) })}`);
   busy = true;
   $("#go").disabled = true;
+  $("#cancel").hidden = false;
   $("#out").replaceChildren();
-  status("Searching and answering. A local model can take half a minute…");
+  status("Looking for the figures. If the passages have to be read, a local model can take half a minute…");
   try {
     const res = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, ticker: $("#ticker").value || null }),
-      signal: controller.signal,
+      signal,
     });
     const data = await res.json().catch(() => null);
     if (mine !== sequence) return;
@@ -584,18 +688,25 @@ async function ask() {
     }
   } catch (e) {
     if (mine !== sequence) return;
-    renderError("Can't reach the server.");
+    renderError(signal.reason === "timeout" ? "No answer after two minutes, so the request was stopped." : "Can't reach the server.");
     status("The question was not answered.", true);
   } finally {
-    if (mine === sequence) { busy = false; $("#go").disabled = false; }
+    clearTimeout(limit);
+    if (mine === sequence) { busy = false; $("#go").disabled = false; $("#cancel").hidden = true; }
   }
 }
 
-function clear() {
+function stop() {
   if (controller) controller.abort();
   sequence++;
   busy = false;
   $("#go").disabled = false;
+  $("#cancel").hidden = true;
+}
+
+function clear() {
+  stop();
+  history.replaceState(null, "", location.pathname);
   $("#q").value = "";
   $("#ticker").value = "";
   $("#out").replaceChildren();
@@ -605,7 +716,15 @@ function clear() {
 
 $("#form").addEventListener("submit", e => { e.preventDefault(); ask(); });
 $("#clear").addEventListener("click", clear);
-start();
+$("#cancel").addEventListener("click", () => { stop(); status("Cancelled."); $("#q").focus(); });
+start().then(() => {
+  // a shared link fills the question in; the reader decides whether to run it
+  const shared = new URLSearchParams(location.search);
+  if (!shared.get("q")) return;
+  $("#q").value = shared.get("q").slice(0, 1000);
+  if (shared.get("company")) $("#ticker").value = shared.get("company");
+  status("Question filled in from the link. Press Ask to run it.");
+});
 </script>
 </body>
 </html>

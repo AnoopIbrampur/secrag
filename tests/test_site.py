@@ -7,7 +7,7 @@ import re
 import numpy as np
 import pytest
 
-from secrag import config, site, store
+from secrag import config, facts, factstore, site, store, verified
 from secrag.retrieve import Retriever
 from test_store import FakeEmbedder
 
@@ -30,6 +30,12 @@ def base(tmp_path_factory):
 @pytest.fixture
 def index(base):
     return store.load("v2u", True, base=base, model_name=FakeEmbedder.model_name)
+
+
+def fixture_facts():
+    filings = store.read_manifest(store.manifest_path(True))
+    return factstore.FactStore([r for f in filings for r in factstore.normalize(
+        f["filing_id"], facts.extract_facts(factstore._raw(f, True)))], filings)
 
 
 class Inputs:
@@ -66,7 +72,7 @@ class Inputs:
         out.mkdir(exist_ok=True)
         return site.export(out, run_path=self.run, index=self.index, tickers=TICKERS,
                            filings=store.read_manifest(store.manifest_path(True)),
-                           config_path=self.config, results_dir=self.results)
+                           config_path=self.config, results_dir=self.results, facts=fixture_facts())
 
 
 @pytest.fixture
@@ -278,3 +284,31 @@ def test_committed_site_is_small_and_holds_nothing_private():
     for path in files:
         if path.suffix in (".json", ".html"):
             assert not PRIVATE.search(path.read_text()), path.name
+
+
+def test_live_files_answer_like_the_server_and_hold_nothing_private(inputs, tmp_path):
+    out = tmp_path / "out"
+    inputs.export(out)
+    live = read(out, "live.json")
+    data = (out / "facts.bin").read_bytes()
+    assert live["facts_sha256"] == hashlib.sha256(data).hexdigest()
+    assert {f"src/secrag/{n}.py" for n in site.LIVE_CODE} <= set(live["files"])
+    assert not any("eval" in path or ".env" in path for path in live["files"])
+    filing = live["filings"][0]
+    question = f"What was {filing['company']}'s total revenue in fiscal {filing['fiscal_year']}?"
+    assert verified.ask(question, verified.unpack(data, live["filings"])) == verified.ask(question, fixture_facts())
+
+
+def test_published_live_code_is_the_code_in_the_repository():
+    live = json.loads((config.ROOT / "site" / "live.json").read_text())
+    for path, text in live["files"].items():
+        assert (config.ROOT / path).read_text(encoding="utf-8") == text, f"{path} changed: run python -m secrag.site"
+    data = (config.ROOT / "site" / "facts.bin").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == live["facts_sha256"]
+
+
+def test_contrast_is_a_recorded_answer_beside_a_verified_one():
+    shown = json.loads((config.ROOT / "site" / "contrast.json").read_text())
+    _, records = site.read_run(config.ROOT / shown["before"]["run"])
+    assert shown["before"]["answer"] == records[shown["before"]["id"]]["answer"]
+    assert shown["after"]["verification"] == "verified" and shown["after"]["question"] == shown["question"]

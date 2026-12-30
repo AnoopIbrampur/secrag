@@ -1,0 +1,250 @@
+{
+ "interrupted_question": {
+  "right": {
+   "wrong": {
+    "facts": 11,
+    "passages": 19,
+    "interval": [
+     -0.08426966292134831,
+     -0.011235955056179775
+    ]
+   },
+   "right": {
+    "facts": 146,
+    "passages": 126,
+    "interval": [
+     0.0449438202247191,
+     0.1797752808988764
+    ]
+   }
+  },
+  "wrong": {
+   "wrong": {
+    "facts": 11,
+    "passages": 20,
+    "interval": [
+     -0.0898876404494382,
+     -0.011235955056179775
+    ]
+   },
+   "right": {
+    "facts": 146,
+    "passages": 125,
+    "interval": [
+     0.05056179775280899,
+     0.1853932584269663
+    ]
+   }
+  }
+ },
+ "causes": {
+  "facts": {
+   "line": 6,
+   "unit": 3,
+   "key": 1,
+   "year": 1
+  },
+  "passages": {
+   "line": 8,
+   "unit": 5,
+   "key": 1,
+   "side": 3,
+   "year": 1,
+   "rounding": 1
+  }
+ },
+ "changed": {
+  "wrong -> right": 6,
+  "right -> wrong": 2,
+  "refused -> right": 17,
+  "error -> right": 1,
+  "wrong -> refused": 3,
+  "right -> refused": 7,
+  "refused -> asked": 1,
+  "wrong -> asked": 1,
+  "unfinished -> right": 6
+ },
+ "smaller_groups": {
+  "close to the label": {
+   "n": 91,
+   "right": {
+    "passages": 72,
+    "facts": 79,
+    "interval": [
+     -0.01098901098901099,
+     0.16483516483516483
+    ]
+   },
+   "wrong": {
+    "passages": 6,
+    "facts": 4,
+    "interval": [
+     -0.06593406593406594,
+     0.02197802197802198
+    ]
+   }
+  },
+  "everyday words": {
+   "n": 87,
+   "right": {
+    "passages": 53,
+    "facts": 67,
+    "interval": [
+     0.05747126436781609,
+     0.26436781609195403
+    ]
+   },
+   "wrong": {
+    "passages": 13,
+    "facts": 7,
+    "interval": [
+     -0.13793103448275862,
+     -0.011494252873563218
+    ]
+   }
+  },
+  "one part of a company": {
+   "n": 20,
+   "right": {
+    "passages": 17,
+    "facts": 11,
+    "interval": [
+     -0.5,
+     -0.1
+    ]
+   },
+   "wrong": {
+    "passages": 1,
+    "facts": 1,
+    "interval": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "by_label": {
+  "supported": {
+   "verified": {
+    "value": 0.02,
+    "n": 50,
+    "low": 0.0035391680889764604,
+    "high": 0.10495686471836953
+   },
+   "interpreted": {
+    "value": 0.02040816326530612,
+    "n": 49,
+    "low": 0.003611579538530696,
+    "high": 0.10693768467754147
+   },
+   "text_supported": {
+    "value": 0.15517241379310345,
+    "n": 58,
+    "low": 0.08384397416750201,
+    "high": 0.26934223058787304
+   }
+  },
+  "all_but_text": {
+   "verified": {
+    "value": 0.07547169811320754,
+    "n": 53,
+    "low": 0.029739073598901808,
+    "high": 0.17858722263484245
+   },
+   "interpreted": {
+    "value": 0.02040816326530612,
+    "n": 49,
+    "low": 0.003611579538530696,
+    "high": 0.10693768467754147
+   },
+   "text_supported": {
+    "value": 0.18666666666666668,
+    "n": 75,
+    "low": 0.11458005622312066,
+    "high": 0.2892879525438247
+   }
+  }
+ },
+ "by_choice_of_metric": {
+  "model": {
+   "right": 48,
+   "wrong": 1
+  },
+  "label": {
+   "right": 20,
+   "wrong": 1
+  },
+  "rules": {
+   "right": 29,
+   "refused": 4,
+   "asked": 2
+  },
+  "text": {
+   "right": 49,
+   "refused": 15,
+   "wrong": 9
+  }
+ },
+ "same_cell": {
+  "True": 95,
+  "False": 2
+ },
+ "same_name_other_tag": [
+  "h1-companies-021",
+  "h1-companies-039"
+ ],
+ "figures_printed_in_cited_passage": {
+  "passages": {
+   "right": {
+    "True": 118,
+    "False": 7
+   },
+   "wrong": {
+    "True": 17,
+    "False": 2
+   }
+  },
+  "facts": {
+   "right": {
+    "True": 44,
+    "False": 5
+   },
+   "wrong": {
+    "True": 8,
+    "False": 1
+   }
+  }
+ },
+ "latency_ms_same_questions": {
+  "passages": {
+   "n": 183,
+   "p50": 22669.9,
+   "p95": 45125.350000000006
+  },
+  "tags": {
+   "n": 183,
+   "p50": 5.0,
+   "p95": 8.5
+  },
+  "facts": {
+   "n": 183,
+   "p50": 14322.6,
+   "p95": 53395.65000000001
+  }
+ },
+ "model_calls": {
+  "passages": 243,
+  "tags": 0,
+  "facts": 340
+ },
+ "output_tokens": {
+  "passages": 16383,
+  "tags": 0,
+  "facts": 10702
+ },
+ "prompt_tokens": {
+  "passages": 600592,
+  "tags": 0,
+  "facts": 695646
+ }
+}
