@@ -191,7 +191,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   <header>
     <p class="kicker">secrag · SEC 10-K questions and answers</p>
     <h1>Get the number from the right filing</h1>
-    <p class="lede">10-K filings repeat the same line items every year and at every company, so it is easy to cite a real number that answers a different question. This system reads reported figures from the filing's own tags, shows the exact cell, and says so when evidence is missing or the question has two readings.</p>
+    <p class="lede">10-K filings repeat the same line items every year and at every company, so it is easy to cite a real number that answers a different question. This system reads reported figures from the filing's own tags, shows the exact cell, and says so when evidence is missing.</p>
     <div class="toplinks">
       <a href="#ask">Ask</a>
       <a href="#recorded">Recorded answers</a>
@@ -690,8 +690,8 @@ function showExample(x) {
 
 // --- ask: verified figures, computed in a worker ---
 const STATES = {
-  verified: ["good", "\u2713", "Verified figures", "The figures are read from the company's own filing, and no language model wrote them. Your question could still have meant another line, so check the reading below."],
-  interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means, so check the reading below."],
+  verified: ["good", "\u2713", "Verified figures", "The figures are read from the company's own filing, and no language model wrote them. Your question could still have meant another line: in a test on new companies 4 of 53 answers with this label were wrong. Check the reading below."],
+  interpreted: ["", "\u2248", "Verified figures, interpreted question", "The figures are read from the filing's own tags. A language model decided which measure your wording means. In a test on new companies 1 of 49 answers with this label was wrong. Check the reading below."],
   text_supported: ["", "\u00b6", "Supported by the text", "Written by a language model and matched to the cited passages. What each figure measures was not verified."],
   ambiguous: ["", "?", "More than one reading", null],
   insufficient: ["bad", "\u2715", "Not enough evidence", null],

@@ -9,7 +9,8 @@ figure that is not in the passage it cites. Of the 31 wrong answers that got thr
 measure. (A language model sorted them by cause. No person has checked that.)
 
 SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number,
-does the arithmetic in code, and links to the exact cell. If evidence is missing, or a question has two readings, it says so.
+does the arithmetic in code, and links to the exact cell. If evidence is missing it says so. When a question has two readings it should
+ask which one you mean, but it often doesn't: it handled 5 of 13 such questions correctly in the last test.
 
 ![The same question answered by passage search, cited and wrong, and by verified figures](docs/contrast.png)
 
@@ -19,8 +20,9 @@ large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** On 11 companies the system had never seen, 7% of its answers about reported figures were wrong, down from 13%
-> for the released version. The goal of under 5% was missed. On FinanceBench, whose questions are broader, it was no better. No person has reviewed the questions or the grading. This is a research tool,
-> not investment advice.
+> for the released version. The goal of under 5% was missed. On FinanceBench, whose
+> questions are broader, it was no better. No person has reviewed the questions or the grading. This is a research tool, not investment
+> advice.
 
 ## Results: verified figures
 
