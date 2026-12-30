@@ -90,8 +90,8 @@ for those filings to be downloaded.
 - **Then 359 of 360 right.** The questions repeated the filing's words. A separate writer put 60 in everyday words, and the rules settled
   one, wrongly. Everything else hung on the model's choice, so now it has to choose twice.
 - **Then no wrong comparison in 30.** Those were in the filing's words too. In everyday words the same rows gave 11 right and 9 wrong of
-  29. "Did UnitedHealth or Verizon have the bigger pile of cash?" has no "how much" in it, so it had skipped every check. After the
-  repair, new questions gave the table above.
+  29. "At the end of fiscal 2025, did UnitedHealth or Verizon have the bigger pile of cash and cash-like holdings?" has no
+  "how much" in it, so it had skipped every check. After the repair, new questions gave the table above.
 - **The scoring favoured the new system** more than once. It marked right answers of the old one as wrong, for example when they gave
   the change and not both figures.
 
