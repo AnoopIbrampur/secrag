@@ -1,0 +1,202 @@
+{
+ "1": {
+  "id": "h1-years-007",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "2": {
+  "id": "h1-years-025",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "3": {
+  "id": "h1-note-002",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "4": {
+  "id": "h1-note-005",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "5": {
+  "id": "h1-statement-030",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "6": {
+  "id": "h1-companies-008",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "7": {
+  "id": "h1-companies-034",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "8": {
+  "id": "h1-statement-030",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "9": {
+  "id": "h1-ambiguous-003",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "10": {
+  "id": "h1-statement-020",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "11": {
+  "id": "h1-part-011",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "12": {
+  "id": "h1-years-012",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "13": {
+  "id": "h1-ambiguous-011",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "14": {
+  "id": "h1-statement-023",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "15": {
+  "id": "h1-calculation-010",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "16": {
+  "id": "h1-companies-024",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "17": {
+  "id": "h1-part-009",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "18": {
+  "id": "h1-years-038",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "19": {
+  "id": "h1-statement-035",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "20": {
+  "id": "h1-note-017",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "21": {
+  "id": "h1-years-010",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "22": {
+  "id": "h1-statement-012",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "23": {
+  "id": "h1-statement-035",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "24": {
+  "id": "h1-ambiguous-008",
+  "system": "facts",
+  "scorer": "wrong"
+ },
+ "25": {
+  "id": "h1-companies-036",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "26": {
+  "id": "h1-note-024",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "27": {
+  "id": "h1-years-040",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "28": {
+  "id": "h1-companies-012",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "29": {
+  "id": "h1-ambiguous-008",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "30": {
+  "id": "h1-companies-005",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "31": {
+  "id": "h1-companies-032",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "32": {
+  "id": "h1-ambiguous-001",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "33": {
+  "id": "h1-years-029",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "34": {
+  "id": "h1-ambiguous-027",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "35": {
+  "id": "h1-statement-044",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "36": {
+  "id": "h1-part-013",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "37": {
+  "id": "h1-years-037",
+  "system": "facts",
+  "scorer": "right"
+ },
+ "38": {
+  "id": "h1-part-018",
+  "system": "passages",
+  "scorer": "right"
+ },
+ "39": {
+  "id": "h1-calculation-010",
+  "system": "passages",
+  "scorer": "wrong"
+ },
+ "40": {
+  "id": "h1-companies-032",
+  "system": "facts",
+  "scorer": "wrong"
+ }
+}

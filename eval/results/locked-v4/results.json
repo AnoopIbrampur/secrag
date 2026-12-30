@@ -1,0 +1,4909 @@
+{
+ "systems": {
+  "passages": {
+   "header": {
+    "system": "passages",
+    "commit": "7a0bfc4f872c5ecd7b3fa60724cb2f3adecf1373",
+    "questions_sha256": "8c0b8ab0a73d2b11637afd76af7b4cb174cae368ed48cd65a4c477d3c1a1d341",
+    "manifest_sha256": "3a9e8266f91c6aa742d7d99092e1da5422a90a9bb6bf790e616c81c240e1183d",
+    "provider": "ollama",
+    "model": "qwen3.5:9b",
+    "k": 5,
+    "temperature": 0.0,
+    "seed": 0,
+    "num_ctx": 12288
+   },
+   "groups": {
+    "statement": {
+     "right": 48,
+     "wrong": 4,
+     "refused": 6
+    },
+    "note": {
+     "wrong": 4,
+     "right": 23,
+     "error": 1
+    },
+    "part": {
+     "right": 17,
+     "refused": 2,
+     "wrong": 1
+    },
+    "companies": {
+     "right": 27,
+     "refused": 4,
+     "wrong": 7
+    },
+    "years": {
+     "refused": 9,
+     "right": 27,
+     "wrong": 3
+    },
+    "calculation": {
+     "refused": 8,
+     "unfinished": 6,
+     "wrong": 1
+    },
+    "ambiguous": {
+     "wrong": 7,
+     "refused": 3,
+     "right": 3
+    },
+    "unanswerable": {
+     "refused": 24,
+     "wrong": 1
+    },
+    "text": {
+     "right": 19,
+     "wrong": 1,
+     "refused": 2,
+     "partly": 1
+    }
+   },
+   "supported": {
+    "n": 178,
+    "right": {
+     "value": 0.702247191011236,
+     "n": 178,
+     "low": 0.6313739299787651,
+     "high": 0.7645750717898072
+    },
+    "wrong": 19,
+    "refused": 27,
+    "error": 1,
+    "unfinished": 6,
+    "wrong_among_answers": {
+     "value": 0.13194444444444445,
+     "n": 144,
+     "low": 0.08612219243467514,
+     "high": 0.19689422513656327
+    },
+    "coverage": {
+     "value": 0.8089887640449438,
+     "n": 178,
+     "low": 0.7449533180599053,
+     "high": 0.8599687679754133
+    }
+   },
+   "by_wording": {
+    "everyday": {
+     "right": 53,
+     "wrong": 13,
+     "refused": 17,
+     "error": 1,
+     "unfinished": 3
+    },
+    "plain": {
+     "right": 72,
+     "wrong": 6,
+     "refused": 10,
+     "unfinished": 3
+    }
+   },
+   "by_label": {},
+   "refusals": {
+    "precision": {
+     "value": 0.43636363636363634,
+     "n": 55,
+     "low": 0.31373238636001305,
+     "high": 0.5673041592131869
+    },
+    "recall": {
+     "value": 0.96,
+     "n": 25,
+     "low": 0.8045552759497747,
+     "high": 0.9929039496133008
+    }
+   },
+   "latency_ms": {
+    "n": 258,
+    "p50": 29188.25,
+    "p95": 58357.38999999995
+   },
+   "prompt_tokens": {
+    "n": 259,
+    "p50": 1989.0,
+    "p95": 4793.0
+   },
+   "without_model": {
+    "value": 0.06177606177606178,
+    "n": 259,
+    "low": 0.03837926404986469,
+    "high": 0.09798271213655327
+   },
+   "rows": {
+    "h1-statement-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-012": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-022": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-028": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-030": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-031": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-032": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-033": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-034": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-035": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-036": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-037": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-038": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-039": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-040": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-041": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-042": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-043": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-044": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-045": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-046": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-047": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-048": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-049": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-050": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-051": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-052": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-053": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-055": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-056": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-057": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-058": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-059": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-060": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-002": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-006": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-008": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-010": {
+     "outcome": "error",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-017": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-022": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-028": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-030": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-002": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-007": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-008": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-009": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-012": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-013": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-014": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-022": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-024": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-025": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-026": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-028": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-030": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-031": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-032": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-033": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-034": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-035": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-036": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-037": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-039": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-001": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-012": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-022": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-028": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-031": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale",
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-032": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-033": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-034": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-035": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-036": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-037": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-038": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-039": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-040": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-001": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-002": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-003": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-005": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-006": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-007": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-008": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-009": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-010": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-012": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-013": {
+     "outcome": "unfinished",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-015": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-001": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-003": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-005": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-006": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-008": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-011": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-014": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-027": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-001": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-002": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-003": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-005": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-006": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-007": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-009": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-012": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-013": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-015": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-019": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-020": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-021": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-022": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-023": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-024": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-025": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-006": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-019": {
+     "outcome": "partly",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-022": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    }
+   }
+  },
+  "tags": {
+   "header": {
+    "system": "tags",
+    "commit": "2d1ceb65e337490e887f5ddf848a349ac500ef4b",
+    "questions_sha256": "8c0b8ab0a73d2b11637afd76af7b4cb174cae368ed48cd65a4c477d3c1a1d341",
+    "manifest_sha256": "3a9e8266f91c6aa742d7d99092e1da5422a90a9bb6bf790e616c81c240e1183d",
+    "provider": "ollama",
+    "model": "qwen3.5:9b",
+    "k": 5,
+    "temperature": 0.0,
+    "seed": 0,
+    "num_ctx": 12288
+   },
+   "groups": {
+    "statement": {
+     "right": 29,
+     "wrong": 28,
+     "refused": 1
+    },
+    "note": {
+     "wrong": 18,
+     "right": 9,
+     "refused": 1
+    },
+    "part": {
+     "wrong": 18,
+     "right": 2
+    },
+    "companies": {
+     "right": 20,
+     "wrong": 17,
+     "refused": 1
+    },
+    "years": {
+     "wrong": 13,
+     "right": 26
+    },
+    "calculation": {
+     "wrong": 15
+    },
+    "ambiguous": {
+     "wrong": 13
+    },
+    "unanswerable": {
+     "refused": 18,
+     "wrong": 7
+    },
+    "text": {
+     "wrong": 20,
+     "refused": 3
+    }
+   },
+   "supported": {
+    "n": 178,
+    "right": {
+     "value": 0.47191011235955055,
+     "n": 178,
+     "low": 0.39994182616070295,
+     "high": 0.5450652569269954
+    },
+    "wrong": 91,
+    "refused": 3,
+    "wrong_among_answers": {
+     "value": 0.52,
+     "n": 175,
+     "low": 0.4463467087505921,
+     "high": 0.5927940728125343
+    },
+    "coverage": {
+     "value": 0.9831460674157303,
+     "n": 178,
+     "low": 0.9516262014965415,
+     "high": 0.9942519693950476
+    }
+   },
+   "by_wording": {
+    "everyday": {
+     "wrong": 55,
+     "right": 29,
+     "refused": 3
+    },
+    "plain": {
+     "right": 55,
+     "wrong": 36
+    }
+   },
+   "by_label": {},
+   "refusals": {
+    "precision": {
+     "value": 0.75,
+     "n": 24,
+     "low": 0.5510017468789357,
+     "high": 0.8800079652065766
+    },
+    "recall": {
+     "value": 0.72,
+     "n": 25,
+     "low": 0.5242302810344169,
+     "high": 0.8571632616261843
+    }
+   },
+   "latency_ms": {
+    "n": 259,
+    "p50": 4.9,
+    "p95": 8.32
+   },
+   "prompt_tokens": {
+    "n": 259,
+    "p50": 0.0,
+    "p95": 0.0
+   },
+   "without_model": {
+    "value": 1.0,
+    "n": 259,
+    "low": 0.985384353161752,
+    "high": 0.9999999999999999
+   },
+   "rows": {
+    "h1-statement-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-002": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-004": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-009": {
+     "outcome": "wrong",
+     "why": [
+      "sign_wrong"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-014": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-016": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-019": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-020": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-022": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-023": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-024": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-025": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-028": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-030": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-031": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-032": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-033": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-034": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-035": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-036": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-037": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-038": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-039": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-040": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-041": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-042": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-043": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-044": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-045": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-046": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-047": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-048": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-049": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-050": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-051": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-052": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-053": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-055": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-056": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-057": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-058": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-059": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-statement-060": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-002": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-003": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-004": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-005": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-006": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-007": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-013": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-015": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-016": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-018": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-019": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-020": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-021": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-022": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-026": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-028": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-note-030": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-001": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-002": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-003": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-004": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-006": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-007": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-009": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-010": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-012": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-013": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-014": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-015": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-016": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-017": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-018": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-019": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-part-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-004": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-008": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-010": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-012": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-014": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-016": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-019": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-020": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-021": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-022": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-023": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-026": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-028": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-030": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-031": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-032": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-033": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-034": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-035": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-036": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-037": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-companies-039": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-001": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-002": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-006": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-008": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-009": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-010": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-016": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-022": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-025": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-028": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-031": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-032": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing",
+      "wrong_direction"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-033": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-034": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-035": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-036": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-037": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-038": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-039": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-years-040": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-001": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-002": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-003": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-004": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-005": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-006": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-007": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-008": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-009": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-010": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-011": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-012": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-013": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-014": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-calculation-015": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-001": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-003": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-005": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-006": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-008": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-010": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-011": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-013": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-014": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-016": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-017": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-024": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-ambiguous-027": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-001": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-002": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-003": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-005": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-006": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-007": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-009": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-011": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-012": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-013": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-014": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-015": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-019": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-020": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-021": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-022": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-023": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-024": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-unanswerable-025": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-001": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-002": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-003": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-004": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-005": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-006": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-007": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-008": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-009": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-010": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-011": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-012": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-013": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-014": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-015": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-017": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-018": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-019": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-020": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-021": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-022": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    },
+    "h1-text-023": {
+     "outcome": "wrong",
+     "same_cell": null,
+     "label": null
+    }
+   }
+  },
+  "facts": {
+   "header": {
+    "system": "facts",
+    "commit": "2d1ceb65e337490e887f5ddf848a349ac500ef4b",
+    "questions_sha256": "8c0b8ab0a73d2b11637afd76af7b4cb174cae368ed48cd65a4c477d3c1a1d341",
+    "manifest_sha256": "3a9e8266f91c6aa742d7d99092e1da5422a90a9bb6bf790e616c81c240e1183d",
+    "provider": "ollama",
+    "model": "qwen3.5:9b",
+    "k": 5,
+    "temperature": 0.0,
+    "seed": 0,
+    "num_ctx": 12288
+   },
+   "groups": {
+    "statement": {
+     "right": 51,
+     "wrong": 4,
+     "refused": 3
+    },
+    "note": {
+     "wrong": 4,
+     "right": 24
+    },
+    "part": {
+     "right": 11,
+     "refused": 8,
+     "wrong": 1
+    },
+    "companies": {
+     "right": 29,
+     "refused": 8,
+     "wrong": 1
+    },
+    "years": {
+     "right": 31,
+     "refused": 5,
+     "asked": 2,
+     "wrong": 1
+    },
+    "calculation": {
+     "right": 11,
+     "refused": 3,
+     "wrong": 1
+    },
+    "ambiguous": {
+     "asked": 4,
+     "wrong": 6,
+     "refused": 2,
+     "right": 1
+    },
+    "unanswerable": {
+     "refused": 24,
+     "wrong": 1
+    },
+    "text": {
+     "right": 19,
+     "wrong": 1,
+     "refused": 2,
+     "partly": 1
+    }
+   },
+   "supported": {
+    "n": 178,
+    "right": {
+     "value": 0.8202247191011236,
+     "n": 178,
+     "low": 0.7572374216262175,
+     "high": 0.8696818311740219
+    },
+    "wrong": 11,
+    "refused": 19,
+    "asked": 2,
+    "wrong_among_answers": {
+     "value": 0.07006369426751592,
+     "n": 157,
+     "low": 0.039569380258200004,
+     "high": 0.12109552235405951
+    },
+    "coverage": {
+     "value": 0.8820224719101124,
+     "n": 178,
+     "low": 0.8263756827901925,
+     "high": 0.9215279872171107
+    }
+   },
+   "by_wording": {
+    "everyday": {
+     "right": 67,
+     "refused": 13,
+     "wrong": 7
+    },
+    "plain": {
+     "right": 79,
+     "wrong": 4,
+     "refused": 6,
+     "asked": 2
+    }
+   },
+   "by_label": {
+    "interpreted": {
+     "right": 48,
+     "wrong": 1,
+     "wrong_among_answers": {
+      "value": 0.02040816326530612,
+      "n": 49,
+      "low": 0.003611579538530696,
+      "high": 0.10693768467754147
+     }
+    },
+    "verified": {
+     "right": 49,
+     "wrong": 1,
+     "wrong_among_answers": {
+      "value": 0.02,
+      "n": 50,
+      "low": 0.0035391680889764604,
+      "high": 0.10495686471836953
+     }
+    },
+    "text_supported": {
+     "right": 49,
+     "wrong": 9,
+     "wrong_among_answers": {
+      "value": 0.15517241379310345,
+      "n": 58,
+      "low": 0.08384397416750201,
+      "high": 0.26934223058787304
+     }
+    }
+   },
+   "refusals": {
+    "precision": {
+     "value": 0.43636363636363634,
+     "n": 55,
+     "low": 0.31373238636001305,
+     "high": 0.5673041592131869
+    },
+    "recall": {
+     "value": 0.96,
+     "n": 25,
+     "low": 0.8045552759497747,
+     "high": 0.9929039496133008
+    }
+   },
+   "latency_ms": {
+    "n": 259,
+    "p50": 16085.9,
+    "p95": 50026.36999999999
+   },
+   "prompt_tokens": {
+    "n": 259,
+    "p50": 2264.0,
+    "p95": 6804.9
+   },
+   "without_model": {
+    "value": 0.2972972972972973,
+    "n": 259,
+    "low": 0.24492318150484735,
+    "high": 0.3555966753214693
+   },
+   "rows": {
+    "h1-statement-001": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-002": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-003": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-004": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-005": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-007": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-008": {
+     "outcome": "right",
+     "same_cell": false,
+     "label": "interpreted"
+    },
+    "h1-statement-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-011": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": false,
+     "label": "verified"
+    },
+    "h1-statement-012": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-016": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-017": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-statement-019": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-020": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-022": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-023": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-026": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-027": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-028": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-029": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-030": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-031": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-032": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-033": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-034": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-035": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-036": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-037": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-038": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-039": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-040": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-041": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-042": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": false,
+     "label": "interpreted"
+    },
+    "h1-statement-043": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-044": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-045": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-statement-046": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-047": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-048": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-049": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-050": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-051": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-052": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-statement-053": {
+     "outcome": "right",
+     "same_cell": false,
+     "label": "interpreted"
+    },
+    "h1-statement-055": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-056": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-statement-057": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-058": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-statement-059": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-statement-060": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-002": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-006": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-008": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-017": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-022": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-025": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-026": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-027": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-028": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-note-030": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-part-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-002": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-007": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-009": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_scale"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-part-018": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-019": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-part-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-001": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-003": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-004": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-005": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-007": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-009": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-010": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-011": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-012": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-013": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-015": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-016": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-017": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-018": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-019": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-020": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-021": {
+     "outcome": "refused",
+     "same_cell": true,
+     "label": "insufficient"
+    },
+    "h1-companies-022": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-023": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-024": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-025": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-026": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-027": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-028": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-029": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-030": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-031": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-032": {
+     "outcome": "wrong",
+     "why": [
+      "missing"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-033": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-companies-034": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-companies-035": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-036": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-companies-037": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-companies-039": {
+     "outcome": "refused",
+     "same_cell": true,
+     "label": "insufficient"
+    },
+    "h1-years-001": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-002": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-003": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-004": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-005": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-years-007": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-years-009": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-010": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-011": {
+     "outcome": "asked",
+     "same_cell": true,
+     "label": "ambiguous"
+    },
+    "h1-years-012": {
+     "outcome": "wrong",
+     "why": [
+      "missing",
+      "missing"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-years-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-years-014": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-015": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-016": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-017": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-years-019": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-020": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-021": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-022": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-years-023": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-years-025": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-026": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-027": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-028": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-years-029": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-years-031": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-032": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-033": {
+     "outcome": "asked",
+     "same_cell": true,
+     "label": "ambiguous"
+    },
+    "h1-years-034": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-035": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-036": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-037": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-years-038": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-039": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-years-040": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "interpreted"
+    },
+    "h1-calculation-001": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-calculation-003": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-calculation-005": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-006": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-calculation-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-calculation-008": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-calculation-009": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-010": {
+     "outcome": "wrong",
+     "why": [
+      "wrong_result"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-calculation-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-calculation-012": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-calculation-013": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-014": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-calculation-015": {
+     "outcome": "right",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-ambiguous-001": {
+     "outcome": "asked",
+     "same_cell": false,
+     "label": "ambiguous"
+    },
+    "h1-ambiguous-003": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-ambiguous-005": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": false,
+     "label": "verified"
+    },
+    "h1-ambiguous-006": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-ambiguous-008": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": false,
+     "label": "verified"
+    },
+    "h1-ambiguous-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-ambiguous-011": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-ambiguous-013": {
+     "outcome": "asked",
+     "same_cell": true,
+     "label": "ambiguous"
+    },
+    "h1-ambiguous-014": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-ambiguous-016": {
+     "outcome": "asked",
+     "same_cell": true,
+     "label": "ambiguous"
+    },
+    "h1-ambiguous-017": {
+     "outcome": "wrong",
+     "why": [
+      "one_reading"
+     ],
+     "same_cell": false,
+     "label": "verified"
+    },
+    "h1-ambiguous-024": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-ambiguous-027": {
+     "outcome": "asked",
+     "same_cell": false,
+     "label": "ambiguous"
+    },
+    "h1-unanswerable-001": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-002": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-003": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-004": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-005": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-006": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-007": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-009": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-010": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-011": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-012": {
+     "outcome": "wrong",
+     "why": [
+      "answered"
+     ],
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-unanswerable-013": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-014": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-015": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-016": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-017": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-019": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-020": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-021": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-022": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-023": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-024": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-unanswerable-025": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-text-001": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-002": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-003": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-004": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-005": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-006": {
+     "outcome": "wrong",
+     "same_cell": true,
+     "label": "verified"
+    },
+    "h1-text-007": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-008": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-text-009": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-010": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-011": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-012": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-013": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-014": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-015": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-016": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-017": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-018": {
+     "outcome": "refused",
+     "same_cell": null,
+     "label": "insufficient"
+    },
+    "h1-text-019": {
+     "outcome": "partly",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-020": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-021": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-022": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    },
+    "h1-text-023": {
+     "outcome": "right",
+     "same_cell": null,
+     "label": "text_supported"
+    }
+   }
+  }
+ },
+ "compared": {
+  "facts minus passages": {
+   "wrong": {
+    "difference": -0.0449438202247191,
+    "interval": [
+     -0.08426966292134831,
+     -0.011235955056179775
+    ]
+   },
+   "right": {
+    "difference": 0.11797752808988764,
+    "interval": [
+     0.05056179775280899,
+     0.1853932584269663
+    ]
+   }
+  },
+  "facts minus tags": {
+   "wrong": {
+    "difference": -0.449438202247191,
+    "interval": [
+     -0.5337078651685393,
+     -0.3707865168539326
+    ]
+   },
+   "right": {
+    "difference": 0.34831460674157305,
+    "interval": [
+     0.2640449438202247,
+     0.43258426966292135
+    ]
+   }
+  }
+ }
+}

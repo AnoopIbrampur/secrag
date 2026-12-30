@@ -1,0 +1,21 @@
+{
+ "how": "Assigned by hand after scoring, by reading each wrong answer beside the printed row. Not reviewed by a second person.",
+ "names": {
+  "line": "a real figure from another line of the filing",
+  "unit": "the right digits with no unit, such as $17 for $17 million",
+  "side": "one side of a comparison is missing or replaced",
+  "year": "a figure for another date",
+  "rounding": "rounded wrongly by the text it was read from",
+  "key": "the answer key gives the wrong unit; the answer matches the filing"
+ },
+ "facts": {
+  "h1-statement-011": "line", "h1-statement-035": "unit", "h1-statement-042": "line", "h1-statement-055": "line", "h1-note-002": "unit",
+  "h1-note-006": "key", "h1-note-017": "unit", "h1-note-022": "line", "h1-companies-032": "year", "h1-years-012": "line", "h1-calculation-010": "line"
+ },
+ "passages": {
+  "h1-statement-008": "line", "h1-statement-012": "unit", "h1-statement-035": "unit", "h1-statement-055": "line", "h1-note-002": "unit",
+  "h1-note-006": "key", "h1-note-017": "unit", "h1-note-022": "line", "h1-companies-008": "line", "h1-companies-012": "line", "h1-companies-013": "side",
+  "h1-companies-014": "line", "h1-companies-024": "side", "h1-companies-026": "side", "h1-companies-032": "year", "h1-years-012": "line",
+  "h1-years-031": "unit", "h1-years-033": "rounding", "h1-calculation-010": "line"
+ }
+}
