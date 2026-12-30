@@ -6,13 +6,16 @@
 
 **A figure can be real, correctly cited, and still answer a different question.** The released version already rejects any
 figure that is not in the passage it cites. Of the 31 wrong answers that got through, 24 gave a real figure for the wrong
-measure. (A language model sorted them by cause. No person has checked that.) SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number, does the
-arithmetic in code, and links to the exact cell. If evidence is missing, or a question has two readings, it says so.
+measure. (A language model sorted them by cause. No person has checked that.)
+
+SEC RAG answers questions about annual reports. For reported figures it reads the tag the company attached to each number,
+does the arithmetic in code, and links to the exact cell. If evidence is missing, or a question has two readings, it says so.
 
 ![The same question answered by passage search, cited and wrong, and by verified figures](docs/contrast.png)
 
 **[Open the demo](https://anoopibrampur.github.io/secrag/)** and ask for a figure. The answer is worked out in your
-browser, so there is nothing to sign up for and your question isn't sent to a server. It covers 42 annual reports from 14 large US companies. One-page write-up:
+browser, so there is nothing to sign up for and your question isn't sent to a server. It covers 42 annual reports from 14
+large US companies. One-page write-up:
 [a real number, correctly cited, and still the wrong answer](docs/verified-figures.md).
 
 > **How far to trust this.** Search has been through three locked tests, below. Verified figures are newer and have been
