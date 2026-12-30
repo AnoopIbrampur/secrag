@@ -65,8 +65,8 @@ old companies before any held-out filing was opened:
 An earlier draft took these three groups from 15 line names written by the author of the rules. All 15 were names the rules
 knew, so the groups could not have shown a misreading. The rehearsal below shows what the change revealed.
 
-A writer who has not seen the resolver, the metric list or their names gets the company, caption, row label and year, and no
-value. A second reader gets each question with the row labels of that filing and says which rows answer it. A question
+`eval/heldout/wording.py` prepares each step and applies the reader's choices. A writer who has not seen the resolver, the metric list
+or their names gets the company, caption, row label and year, and no value. A second reader gets each question with the row labels of that filing and says which rows answer it. A question
 whose reader does not pick the drawn row alone is dropped and listed. Dropped questions are not replaced, and the n of each group
 is what is left. Writer and reader are language models in fresh sessions that receive only their own file. No person has
 reviewed the set.
@@ -96,6 +96,12 @@ no system is scored on its own structure. A correct rounding counts. An answer i
 *wrong* if it is given and a needed figure, order, direction or sign is not right. An error or a timeout is not an answer and is not
 repeated. If the model server itself is down, the run is resumed and the gap is noted. "Which did you mean?" is not
 an answer, even when the right figure is among those shown; those cases are counted separately.
+
+Four scoring rules were added after the small run below, before any held-out filing was opened. They apply to every system:
+- For two years or two companies, the size of the gap with the right direction is a right answer ("fell by $54 million").
+- "Compared to" and "versus" are read like "than", and a full stop in "Inc." does not end a sentence.
+- For a question with two readings, giving both figures is as good as asking which was meant.
+- The direction check knows the names of the held-out companies. Without them it let a reversed comparison pass.
 
 **Primary measures**, on supported numeric questions:
 1. Wrong answers as a share of answers given (selective risk).
@@ -149,6 +155,24 @@ Of the first 19, 7 were misreadings and 12 were faults in the key or the scorer,
 language model, not checked by a person). The
 one left is "gross margin": the filings print dollars and the system compares percentages. Later draws up to seed 29
 turned up two more misreadings. The draws share companies and many lines, so the last row is not independent evidence.
+
+**The whole procedure, once, on a small scale.** 41 rows from all nine groups of the old companies (seed 40) went through writer,
+reader, the three systems, the scorer, the blind reading of text answers and the review packet. The reader dropped 6 questions.
+It is a check of the procedure. With 19 supported questions it cannot rank the systems, and the code was changed afterwards.
+
+| 19 supported numeric questions | Right | Wrong | Refused |
+|---|---|---|---|
+| A, passages | 12 | 3 | 4 |
+| B, simple tag lookup | 12 | 7 | 0 |
+| C, verified facts, as it was then | 14 | 3 | 2 |
+
+It found faults that would have spoiled the real run:
+- Neither A nor C knew the names of the held-out companies, so both would have refused most questions.
+- The first scoring marked four correct answers of A as wrong, which made C look better than it was.
+- Paragraph questions did not say which company they were about.
+- On everyday wording the rules settle very little, so most questions depend on the model's choice of line. C now answers from such a choice
+  only if a second one, made from the company's own statement lines, agrees with it. Calculated measures such as a margin are not
+  checked this way. Both choices come from the same model, so they can share a mistake.
 
 ## Limits known in advance
 - The author of the resolver also wrote this protocol and the sampling script.
